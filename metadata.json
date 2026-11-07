@@ -1,0 +1,6 @@
+{
+  "name": "Q-Sandbox - Quantum Sandbox for Schools",
+  "description": "An interactive quantum computing sandbox for Class 10 students. Drag gates, run superposition experiments, observe measurements across shots, and complete reflection cards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

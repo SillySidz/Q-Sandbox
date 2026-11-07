@@ -1,0 +1,65 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-handwriting: 'Caveat', cursive;
+  --font-sketch: 'Patrick Hand', cursive;
+
+  /* Pastel edu learn palette */
+  --color-cream-50: #FDFAF6;
+  --color-cream-100: #F9F5EE;
+  --color-cream-200: #F3ECE1;
+  --color-cream-300: #E8DECE;
+
+  --color-edublue-50: #F0F6FC;
+  --color-edublue-100: #E1EFFE;
+  --color-edublue-200: #C3DDFD;
+  --color-edublue-500: #0284C7;
+  --color-edublue-700: #0369A1;
+  --color-edublue-900: #0F2A4A;
+  --color-edublue-950: #091A2E;
+}
+
+/* Custom scrollbars for educational workstations */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #F3ECE1;
+}
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+/* Notebook Ruled Paper Effect */
+.notebook-ruled {
+  background-color: #FFFDF9;
+  background-image: 
+    linear-gradient(90deg, transparent 44px, rgba(239, 68, 68, 0.3) 45px, rgba(239, 68, 68, 0.3) 46px, transparent 47px),
+    linear-gradient(rgba(203, 213, 225, 0.45) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 30px;
+  line-height: 30px;
+}
+
+/* Qubit pulse animation */
+@keyframes qubitGlow {
+  0%, 100% {
+    box-shadow: 0 0 10px rgba(2, 132, 199, 0.4), 0 0 20px rgba(2, 132, 199, 0.2);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(2, 132, 199, 0.7), 0 0 35px rgba(2, 132, 199, 0.4);
+    transform: scale(1.1);
+  }
+}
+
+.qubit-particle {
+  animation: qubitGlow 1.8s infinite ease-in-out;
+}
