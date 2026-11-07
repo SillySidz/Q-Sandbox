@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { Header } from './components/Header';
 import { HomePage } from './components/HomePage';
 import { LearnFromTeachers } from './components/LearnFromTeachers';
@@ -262,6 +263,9 @@ export default function App() {
         onClose={() => setIsCertificateOpen(false)}
         profile={studentProfile}
       />
+
+      {/* Vercel Web Analytics */}
+      <Analytics />
     </div>
   );
 }
