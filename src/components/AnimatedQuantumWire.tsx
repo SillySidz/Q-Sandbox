@@ -134,6 +134,10 @@ export const AnimatedQuantumWire: React.FC<AnimatedQuantumWireProps> = ({
 
         {/* Playback & Manual Flow Controls */}
         <div className="flex items-center gap-2">
+          <span className="sm:hidden text-[10px] text-cyan-800 font-medium bg-cyan-50 px-2 py-0.5 rounded-full border border-cyan-200">
+            Swipe wire ⇄
+          </span>
+
           <button
             onClick={triggerElectronFlow}
             disabled={isElectronFlowing}
@@ -141,7 +145,7 @@ export const AnimatedQuantumWire: React.FC<AnimatedQuantumWireProps> = ({
             title="Launch an electron down the quantum wire"
           >
             <Zap className="w-3.5 h-3.5 fill-current text-cyan-200" />
-            <span>{isElectronFlowing ? 'Electron Flowing...' : 'Fire Circle Electron'}</span>
+            <span>{isElectronFlowing ? 'Flowing...' : 'Fire Electron'}</span>
           </button>
 
           <div className="flex items-center gap-1.5 text-xs bg-white border border-[#E2D8C6] px-2 py-1 rounded-lg shadow-2xs">
@@ -150,14 +154,14 @@ export const AnimatedQuantumWire: React.FC<AnimatedQuantumWireProps> = ({
               className="text-[10px] font-mono font-bold text-sky-800 hover:text-sky-950 px-1 cursor-pointer"
               title="Toggle Flow Speed"
             >
-              Speed: {playbackSpeed}x
+              {playbackSpeed}x
             </button>
           </div>
         </div>
       </div>
 
       {/* The Physical Wire Canvas */}
-      <div className="relative bg-white border border-[#E8DFC9] rounded-2xl p-6 min-h-[190px] flex items-center overflow-x-auto shadow-inner select-none">
+      <div className="relative bg-white border border-[#E8DFC9] rounded-2xl p-6 min-h-[190px] flex items-center overflow-x-auto touch-pan-x shadow-inner select-none">
         {/* Baseline Copper Superconducting Circuit Line */}
         <div className="absolute left-10 right-10 top-1/2 -translate-y-1/2 h-1.5 bg-gradient-to-r from-sky-200 via-cyan-300 to-indigo-200 rounded-full z-0 shadow-inner" />
 

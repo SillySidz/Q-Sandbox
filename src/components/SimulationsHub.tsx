@@ -257,13 +257,13 @@ export const SimulationsHub: React.FC<SimulationsHubProps> = ({
 
         {/* Repeat-Run Shots Selector & Electron Traversal Run Action */}
         <div className="pt-4 border-t border-[#F0E8DC] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-slate-700">Repeat-Run Shots:</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-bold text-slate-700">Repeat Shots:</span>
             {[1, 10, 100, 1000].map((num) => (
               <button
                 key={num}
                 onClick={() => setShots(num)}
-                className={`px-3 py-1.5 text-xs font-mono font-bold rounded-lg border transition-colors cursor-pointer ${
+                className={`flex-1 sm:flex-initial px-3 py-1.5 text-xs font-mono font-bold rounded-lg border transition-colors cursor-pointer ${
                   shots === num
                     ? 'bg-sky-800 border-sky-900 text-white shadow-2xs'
                     : 'bg-[#FAF8F5] border-slate-200 text-slate-700 hover:bg-slate-100'
@@ -277,10 +277,10 @@ export const SimulationsHub: React.FC<SimulationsHubProps> = ({
           <button
             onClick={handleFireElectronSimulation}
             disabled={isRunning}
-            className={`flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-md ${
+            className={`w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 rounded-full text-xs font-bold transition-all cursor-pointer shadow-md active:scale-98 ${
               isRunning
                 ? 'bg-cyan-700 text-white animate-pulse'
-                : 'bg-sky-800 hover:bg-sky-900 text-white hover:shadow-lg'
+                : 'bg-[#0071e3] hover:bg-[#0077ed] text-white hover:shadow-lg'
             }`}
           >
             <Zap className={`w-4 h-4 fill-current ${isRunning ? 'animate-bounce text-cyan-200' : 'text-amber-300'}`} />
