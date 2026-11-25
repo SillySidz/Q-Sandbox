@@ -1,20 +1,69 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Q-Sandbox - Quantum Learning Platform for Schools</title>
-    <meta name="description" content="A professional 1-month quantum education platform for Class 10 students. Interactive qubit propagation, drag-and-drop circuit lab, teacher video masterclasses, AI concept summaries, and community doubt forum." />
-    <meta property="og:title" content="Q-Sandbox - Quantum Learning Platform for Schools" />
-    <meta property="og:description" content="A professional 1-month quantum education platform for Class 10 students. Interactive qubit propagation, drag-and-drop circuit lab, teacher video masterclasses, AI concept summaries, and community doubt forum." />
+    <title>Q-Sandbox: Free Online Quantum Circuit Simulator for Students</title>
+    <meta
+      name="description"
+      content="Thousands of students are already building quantum circuits in their browser—don't get left behind with outdated textbooks. Drag, drop, and simulate qubits live with zero setup."
+    />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Q-Sandbox" />
+    <meta property="og:title" content="Q-Sandbox: Free Online Quantum Circuit Simulator for Students" />
+    <meta
+      property="og:description"
+      content="Thousands of students are already building quantum circuits in their browser—don't get left behind with outdated textbooks. Drag, drop, and simulate qubits live with zero setup."
+    />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Q-Sandbox: Free Online Quantum Circuit Simulator for Students" />
+    <meta
+      name="twitter:description"
+      content="Thousands of students are already building quantum circuits in their browser—don't get left behind with outdated textbooks. Drag, drop, and simulate qubits live with zero setup."
+    />
     <link rel="icon" type="image/png" href="/assets/aistudio/Q-Sandbox_educational_logo_6b9c2445.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Patrick+Hand&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "name": "Q-Sandbox Quantum Circuit Simulator",
+            "url": "https://q-sandbox1.ai.studio",
+            "applicationCategory": "EducationalApplication",
+            "operatingSystem": "All",
+            "browserRequirements": "Requires JavaScript. Works in all modern desktop and mobile browsers.",
+            "description": "Free online quantum circuit simulator and visual statevector builder for students. Drag, drop, and simulate 2 to 4 qubits with live Bloch sphere visualization, curated video masterclasses, and 1,000-shot Monte Carlo sampling.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          },
+          {
+            "@type": "Course",
+            "name": "Free Self-Paced Quantum Computing Bootcamp for High Schoolers (2026)",
+            "description": "A structured 5-module self-paced quantum computing bootcamp and 8-level curated video masterclass for high school and CBSE Class 9-12 students covering superposition, Bloch sphere rotations, Bell states, quantum entanglement, and quantum teleportation.",
+            "provider": {
+              "@type": "Organization",
+              "name": "Q-Sandbox",
+              "url": "https://q-sandbox1.ai.studio"
+            },
+            "isAccessibleForFree": true,
+            "educationalLevel": "High School",
+            "numberOfCredits": 5
+          }
+        ]
+      }
+    </script>
   </head>
-  <body class="bg-[#FAF8F5] text-slate-800 antialiased font-sans selection:bg-sky-200 selection:text-sky-950">
+  <body class="bg-[#F1FAEE] text-[#1D3557] antialiased font-sans selection:bg-[#A8DADC]/70 selection:text-[#1D3557]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

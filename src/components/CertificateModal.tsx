@@ -1,53 +1,122 @@
-import React from 'react';
-import { Award, CheckCircle, Download, Printer, ShieldCheck, Sparkles, X } from 'lucide-react';
-import { StudentProfile } from '../types/quantum';
+import React, { useState } from 'react';
+import { Award, Check, Edit3, Printer, ShieldCheck, X } from 'lucide-react';
+import { DeviceBootcampRecord } from '../lib/deviceCredential';
 
 interface CertificateModalProps {
   isOpen: boolean;
   onClose: () => void;
-  profile: StudentProfile;
+  record: DeviceBootcampRecord;
+  onUpdateHolderName: (name: string) => void;
 }
 
 export const CertificateModal: React.FC<CertificateModalProps> = ({
   isOpen,
   onClose,
-  profile,
+  record,
+  onUpdateHolderName,
 }) => {
+  const [isEditingName, setIsEditingName] = useState(false);
+  const [draftName, setDraftName] = useState(record.holderName);
+
   if (!isOpen) return null;
 
   const handlePrint = () => {
     window.print();
   };
 
-  const certificateDate = new Date().toLocaleDateString('en-US', {
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-  });
+  const handleSaveName = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = draftName.trim() || 'Quantum Explorer';
+    onUpdateHolderName(cleaned);
+    setDraftName(cleaned);
+    setIsEditingName(false);
+  };
+
+  const issuedDate = record.credentialIssuedAt
+    ? new Date(record.credentialIssuedAt).toLocaleDateString('en-US', {
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric',
+      })
+    : new Date().toLocaleDateString('en-US', {
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric',
+      });
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-[#FAF8F5] border border-[#E8DEC8] rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+    <div
+      className="fixed inset-0 z-50 bg-[#1D3557]/60 backdrop-blur-xs flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="certificate-modal-title"
+    >
+      <div className="bg-[#F1FAEE] border border-[#CFE3E2] rounded-2xl max-w-3xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[94vh]">
         {/* Top Control Bar */}
-        <div className="p-4 bg-white border-b border-[#E8DFC9] flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Award className="w-5 h-5 text-amber-600" />
-            <span className="font-bold text-slate-800 text-sm">
-              Official Q-Sandbox Explorer Certificate
-            </span>
+        <div className="p-4 bg-white border-b border-[#CFE3E2] flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <Award className="w-5 h-5 text-[#457B9D]" />
+            <div>
+              <span
+                id="certificate-modal-title"
+                className="font-display font-bold text-[#1D3557] text-sm block"
+              >
+                Verified Device Quantum Credential
+              </span>
+              <span className="text-[11px] font-mono text-[#4A6884]">
+                Device Token: {record.deviceId}
+              </span>
+            </div>
           </div>
 
           <div className="flex items-center gap-2">
+            {!isEditingName ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setDraftName(record.holderName);
+                  setIsEditingName(true);
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#F7FCF9] hover:bg-[#A8DADC]/30 text-[#1D3557] border border-[#CFE3E2] rounded-lg text-xs font-semibold cursor-pointer transition-colors"
+              >
+                <Edit3 className="w-3.5 h-3.5 text-[#457B9D]" />
+                <span>Personalize Name</span>
+              </button>
+            ) : (
+              <form onSubmit={handleSaveName} className="flex items-center gap-1.5">
+                <input
+                  type="text"
+                  value={draftName}
+                  onChange={(e) => setDraftName(e.target.value)}
+                  maxLength={48}
+                  placeholder="Enter full name"
+                  className="px-2.5 py-1 text-xs rounded-lg border border-[#457B9D] bg-white text-[#1D3557] focus:outline-none"
+                  autoFocus
+                />
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#457B9D] text-white text-xs font-semibold cursor-pointer"
+                >
+                  <Check className="w-3.5 h-3.5" />
+                  <span>Save</span>
+                </button>
+              </form>
+            )}
+
             <button
+              type="button"
               onClick={handlePrint}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-sky-800 hover:bg-sky-900 text-white rounded-lg text-xs font-semibold cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#1D3557] hover:bg-[#457B9D] text-white rounded-lg text-xs font-semibold cursor-pointer transition-colors"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>Print / Save PDF</span>
             </button>
+
             <button
+              type="button"
               onClick={onClose}
-              className="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-100 cursor-pointer"
+              aria-label="Close certificate modal"
+              className="text-[#4A6884] hover:text-[#1D3557] p-1.5 rounded-lg hover:bg-[#F1FAEE] cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -55,82 +124,100 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
         </div>
 
         {/* Certificate Printable Canvas */}
-        <div className="p-6 overflow-y-auto flex items-center justify-center bg-slate-100/70">
-          <div className="bg-white border-8 border-double border-[#C9B996] rounded-xl p-8 max-w-xl w-full shadow-md text-center space-y-4 relative overflow-hidden">
-            {/* Subtle background crest / watermark */}
-            <div className="absolute inset-0 flex items-center justify-center opacity-5 pointer-events-none">
+        <div className="p-5 sm:p-8 overflow-y-auto flex items-center justify-center bg-[#E7F4EB]/70">
+          <div className="bg-white border-[6px] border-double border-[#457B9D] rounded-xl p-6 sm:p-10 max-w-2xl w-full shadow-md text-center space-y-5 relative overflow-hidden">
+            {/* Subtle watermark crest */}
+            <div className="absolute inset-0 flex items-center justify-center opacity-[0.04] pointer-events-none">
               <img
                 src="/assets/aistudio/Q-Sandbox_educational_logo_6b9c2445.png"
                 alt=""
-                className="w-96"
+                className="w-80"
               />
             </div>
 
-            {/* Certificate Header */}
-            <div className="space-y-1">
+            {/* Header */}
+            <div className="relative space-y-1.5">
               <img
                 src="/assets/aistudio/Q-Sandbox_educational_logo_6b9c2445.png"
-                alt="Q-Sandbox"
-                className="h-10 mx-auto object-contain"
+                alt="Q-Sandbox Logo"
+                className="h-11 mx-auto object-contain"
               />
-              <span className="text-[11px] font-mono tracking-widest text-sky-900 uppercase font-bold block pt-2">
-                ACADEMIC PILOT CREDENTIAL
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-mono tracking-widest text-[#457B9D] uppercase font-bold pt-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#E63946]" aria-hidden="true" />
+                <span>VERIFIED 5-LAB BOOTCAMP CREDENTIAL</span>
               </span>
-              <h1 className="text-2xl font-serif font-bold text-slate-900 tracking-tight">
-                Certificate of Quantum Achievement
-              </h1>
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#1D3557] tracking-tight">
+                Certificate of Quantum Mastery
+              </h2>
             </div>
 
-            <p className="text-xs text-slate-500 italic">
-              This certifies that
+            <p className="relative text-xs text-[#4A6884] italic">
+              This officially certifies that this workstation’s verified learner
             </p>
 
             {/* Recipient Name */}
-            <div className="py-1 border-b-2 border-slate-300 max-w-md mx-auto">
-              <span className="text-2xl sm:text-3xl font-serif font-bold text-sky-950">
-                {profile.nickname || 'Class 10 Student'}
+            <div className="relative py-1.5 border-b-2 border-[#A8DADC] max-w-md mx-auto">
+              <span className="font-display text-2xl sm:text-3xl font-bold text-[#1D3557]">
+                {record.holderName}
               </span>
             </div>
 
-            <p className="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
-              of <strong className="text-slate-900">{profile.schoolClass || 'Class 10-A'}</strong> has successfully demonstrated competency in single-qubit mechanics, statevector superposition, Pauli gates, and quantum wave interference in the Q-Sandbox laboratory.
+            <p className="relative text-xs sm:text-sm text-[#3B5875] max-w-lg mx-auto leading-relaxed">
+              has successfully built, executed, and verified all five live quantum circuit assessments—spanning{' '}
+              <strong className="text-[#1D3557]">
+                Hadamard Superposition, Phase Interference, Bell-State Entanglement, Quantum Teleportation, and 3-Qubit GHZ Algorithms
+              </strong>{' '}
+              inside the Q-Sandbox browser statevector laboratory.
             </p>
 
-            {/* Stats row */}
-            <div className="flex items-center justify-center gap-6 py-2 text-xs border-y border-[#EDE3CF] bg-[#FDFBF7] rounded-lg">
+            {/* Credential Verification Stats */}
+            <div className="relative grid grid-cols-3 gap-3 py-3 px-4 text-xs border border-[#CFE3E2] bg-[#F7FCF9] rounded-xl">
               <div>
-                <span className="text-slate-400 block text-[10px] uppercase font-bold">Earned Score</span>
-                <span className="font-bold text-sky-800 font-mono">{profile.xp} XP</span>
-              </div>
-              <div className="h-6 w-px bg-slate-300" />
-              <div>
-                <span className="text-slate-400 block text-[10px] uppercase font-bold">Curriculum Level</span>
-                <span className="font-bold text-emerald-800">
-                  {profile.completedLevels?.length || 0} / 8 Completed
+                <span className="text-[#4A6884] block text-[10px] uppercase font-mono font-bold">
+                  Lab Tests Passed
+                </span>
+                <span className="font-bold text-[#1D3557] font-mono tabular-nums">
+                  5 / 5 Verified
                 </span>
               </div>
-              <div className="h-6 w-px bg-slate-300" />
+              <div className="border-x border-[#CFE3E2]">
+                <span className="text-[#4A6884] block text-[10px] uppercase font-mono font-bold">
+                  Device Credential ID
+                </span>
+                <span className="font-bold text-[#457B9D] font-mono">
+                  {record.credentialId || 'PENDING'}
+                </span>
+              </div>
               <div>
-                <span className="text-slate-400 block text-[10px] uppercase font-bold">Date Issued</span>
-                <span className="font-bold text-slate-700">{certificateDate}</span>
+                <span className="text-[#4A6884] block text-[10px] uppercase font-mono font-bold">
+                  Date Issued
+                </span>
+                <span className="font-bold text-[#1D3557]">{issuedDate}</span>
               </div>
             </div>
 
-            {/* Signatures */}
-            <div className="pt-4 grid grid-cols-2 gap-8 text-xs">
-              <div className="border-t border-slate-400 pt-1.5">
-                <span className="font-serif italic text-base text-slate-800 block">Dr. Aris Thorne</span>
-                <span className="text-[10px] text-slate-500 uppercase tracking-wider block">Lead Quantum Educator</span>
+            {/* Footer Verification Seal */}
+            <div className="relative pt-4 grid grid-cols-1 sm:grid-cols-2 gap-6 items-end text-xs">
+              <div className="border-t border-[#CFE3E2] pt-2 text-left">
+                <span className="font-display font-bold text-sm text-[#1D3557] block">
+                  Q-Sandbox Statevector Verifier
+                </span>
+                <span className="text-[10px] font-mono text-[#4A6884] uppercase tracking-wider block">
+                  Automated Circuit Assessment · q-sandbox1.ai.studio
+                </span>
               </div>
-              <div className="border-t border-slate-400 pt-1.5">
-                <span className="font-serif italic text-base text-slate-800 block">Ms. Sunita Rao</span>
-                <span className="text-[10px] text-slate-500 uppercase tracking-wider block">Physics Faculty Advisor</span>
-              </div>
-            </div>
 
-            {/* Credential ID */}
-            <div className="text-[10px] font-mono text-slate-400 pt-1">
-              Credential ID: QSANDBOX-2026-X10-{profile.id?.slice(0, 8) || 'VERIFIED'}
+              <div className="flex items-center sm:justify-end gap-2 text-[#457B9D]">
+                <ShieldCheck className="w-5 h-5 text-[#457B9D]" />
+                <div className="text-left">
+                  <span className="font-mono text-[10px] font-bold uppercase text-[#1D3557] block">
+                    Device Signature
+                  </span>
+                  <span className="font-mono text-[11px] text-[#457B9D]">
+                    {record.deviceId}
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
