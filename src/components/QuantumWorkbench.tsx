@@ -35,6 +35,7 @@ import {
 import { BlochSphereSVG } from './BlochSphereSVG';
 
 interface QuantumWorkbenchProps {
+  compactHero?: boolean;
   numQubits: number;
   grid: CircuitGrid;
   inspectQubit: number;
@@ -55,9 +56,11 @@ interface QuantumWorkbenchProps {
   onOpenCertificate: () => void;
   onJumpToVideos: () => void;
   onJumpToBootcamp: () => void;
+  onJumpToBasics?: () => void;
 }
 
 export const QuantumWorkbench: React.FC<QuantumWorkbenchProps> = ({
+  compactHero = false,
   numQubits,
   grid,
   inspectQubit,
@@ -78,6 +81,7 @@ export const QuantumWorkbench: React.FC<QuantumWorkbenchProps> = ({
   onOpenCertificate,
   onJumpToVideos,
   onJumpToBootcamp,
+  onJumpToBasics,
 }) => {
   const [selectedGate, setSelectedGate] = useState<WorkbenchGateType>('H');
   const [hoveredGate, setHoveredGate] = useState<WorkbenchGateType | null>(null);
@@ -250,12 +254,36 @@ export const QuantumWorkbench: React.FC<QuantumWorkbenchProps> = ({
     <section
       id="simulator"
       aria-labelledby="simulator-heading"
-      className="pt-8 sm:pt-12 pb-14 border-b border-[#CFE3E2]"
+      className={`${compactHero ? 'pt-6 sm:pt-8 pb-12' : 'pt-8 sm:pt-12 pb-14'} border-b border-[#CFE3E2]`}
     >
-      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        {/* =====================================================================
-            EXPANDED EDITORIAL HERO SHOWCASE (Explains what we do + Keywords)
-           ===================================================================== */}
+      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        {compactHero ? (
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#D6E9E8] pb-5">
+            <div className="space-y-2 max-w-3xl">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#457B9D]/30 bg-[#A8DADC]/35 text-[11px] font-mono font-semibold tracking-wider text-[#1D3557]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#E63946]" aria-hidden="true" />
+                <span>ONLINE QUANTUM CIRCUIT SIMULATOR • 2–4 QUBITS</span>
+              </div>
+              <h1
+                id="simulator-heading"
+                className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#1D3557]"
+              >
+                Quantum Circuit Drawer &amp; 3D Bloch Sphere Workbench
+              </h1>
+              <p className="text-xs sm:text-sm text-[#3B5875] leading-relaxed">
+                Drag and drop quantum logic gates onto live qubit wires, step forward column by column, and sample 1,000 Monte Carlo shots directly in your browser.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={onJumpToBootcamp}
+              className="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white hover:bg-[#A8DADC]/30 text-[#1D3557] border border-[#CFE3E2] text-xs font-semibold transition-colors cursor-pointer"
+            >
+              <span>Open 10-Lab Bootcamp Tests &rarr;</span>
+            </button>
+          </div>
+        ) : (
         <div className="space-y-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-8 space-y-5">
@@ -306,12 +334,22 @@ export const QuantumWorkbench: React.FC<QuantumWorkbenchProps> = ({
                   <span>Watch 24 Curated Video Lessons</span>
                 </button>
 
+                {onJumpToBasics && (
+                  <button
+                    type="button"
+                    onClick={onJumpToBasics}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#A8DADC]/45 hover:bg-[#A8DADC]/70 text-[#1D3557] border border-[#457B9D]/30 text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <span>Level 1: New to Quantum?</span>
+                  </button>
+                )}
+
                 <button
                   type="button"
                   onClick={onJumpToBootcamp}
                   className="inline-flex items-center gap-1.5 px-3 py-2.5 text-xs sm:text-sm font-semibold text-[#457B9D] hover:text-[#1D3557] transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  <span>Explore 5-Lab Bootcamp &rarr;</span>
+                  <span>Explore Levels 2–3 Labs &rarr;</span>
                 </button>
               </div>
             </div>
@@ -373,6 +411,7 @@ export const QuantumWorkbench: React.FC<QuantumWorkbenchProps> = ({
             </div>
           </div>
         </div>
+        )}
 
         {/* =====================================================================
             THE LIVE WORKBENCH (Left Gate Palette | Center Circuit | Right Visuals)
@@ -386,7 +425,10 @@ export const QuantumWorkbench: React.FC<QuantumWorkbenchProps> = ({
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-[#1D3557] text-white">
                       <Target className="w-3.5 h-3.5" />
-                      <span>Lab Test {activeTestModule.id} / 5</span>
+                      <span>
+                        {activeTestModule.track === 'advanced' ? 'Advanced Lab' : 'Lab Test'}{' '}
+                        {activeTestModule.id} / 10
+                      </span>
                     </span>
                     <span className="text-sm font-display font-bold text-[#1D3557]">
                       {activeTestModule.title}

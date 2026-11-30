@@ -32,8 +32,19 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
     setIsEditingName(false);
   };
 
-  const issuedDate = record.credentialIssuedAt
-    ? new Date(record.credentialIssuedAt).toLocaleDateString('en-US', {
+  const hasAdvancedHonors =
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].every((id) =>
+      record.completedModules.includes(id)
+    ) && Boolean(record.advancedCredentialId);
+
+  const issuedDate = (
+    hasAdvancedHonors ? record.advancedIssuedAt : record.credentialIssuedAt
+  )
+    ? new Date(
+        (hasAdvancedHonors
+          ? record.advancedIssuedAt
+          : record.credentialIssuedAt) as string
+      ).toLocaleDateString('en-US', {
         month: 'long',
         day: 'numeric',
         year: 'numeric',
@@ -61,7 +72,9 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
                 id="certificate-modal-title"
                 className="font-display font-bold text-[#1D3557] text-sm block"
               >
-                Verified Device Quantum Credential
+                {hasAdvancedHonors
+                  ? 'Verified 10-Lab Advanced Quantum Honors Credential'
+                  : 'Verified Device Quantum Credential'}
               </span>
               <span className="text-[11px] font-mono text-[#4A6884]">
                 Device Token: {record.deviceId}
@@ -144,10 +157,16 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
               />
               <span className="inline-flex items-center gap-1.5 text-[11px] font-mono tracking-widest text-[#457B9D] uppercase font-bold pt-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#E63946]" aria-hidden="true" />
-                <span>VERIFIED 5-LAB BOOTCAMP CREDENTIAL</span>
+                <span>
+                  {hasAdvancedHonors
+                    ? 'VERIFIED 10-LAB ADVANCED QUANTUM HONORS'
+                    : 'VERIFIED 5-LAB BOOTCAMP CREDENTIAL'}
+                </span>
               </span>
               <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#1D3557] tracking-tight">
-                Certificate of Quantum Mastery
+                {hasAdvancedHonors
+                  ? 'Certificate of Advanced Quantum Engineering'
+                  : 'Certificate of Quantum Mastery'}
               </h2>
             </div>
 
@@ -163,11 +182,23 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
             </div>
 
             <p className="relative text-xs sm:text-sm text-[#3B5875] max-w-lg mx-auto leading-relaxed">
-              has successfully built, executed, and verified all five live quantum circuit assessments—spanning{' '}
-              <strong className="text-[#1D3557]">
-                Hadamard Superposition, Phase Interference, Bell-State Entanglement, Quantum Teleportation, and 3-Qubit GHZ Algorithms
-              </strong>{' '}
-              inside the Q-Sandbox browser statevector laboratory.
+              {hasAdvancedHonors ? (
+                <>
+                  has successfully built, executed, and verified all ten live quantum circuit assessments—spanning{' '}
+                  <strong className="text-[#1D3557]">
+                    Superposition, Phase Kickback, Bell &amp; GHZ Entanglement, Teleportation, Deutsch-Jozsa Oracles, Superdense Coding, 3-CNOT Swap Routing, Error Syndromes, and 4-Qubit Repeater Swapping
+                  </strong>{' '}
+                  inside the Q-Sandbox browser statevector laboratory.
+                </>
+              ) : (
+                <>
+                  has successfully built, executed, and verified all five foundational quantum circuit assessments—spanning{' '}
+                  <strong className="text-[#1D3557]">
+                    Hadamard Superposition, Phase Interference, Bell-State Entanglement, Quantum Teleportation, and 3-Qubit GHZ Algorithms
+                  </strong>{' '}
+                  inside the Q-Sandbox browser statevector laboratory.
+                </>
+              )}
             </p>
 
             {/* Credential Verification Stats */}
@@ -177,7 +208,9 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
                   Lab Tests Passed
                 </span>
                 <span className="font-bold text-[#1D3557] font-mono tabular-nums">
-                  5 / 5 Verified
+                  {hasAdvancedHonors
+                    ? '10 / 10 Honors'
+                    : `${record.completedModules.length} / 10 (${Math.min(5, record.completedModules.length)}/5 Core)`}
                 </span>
               </div>
               <div className="border-x border-[#CFE3E2]">
@@ -185,7 +218,9 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
                   Device Credential ID
                 </span>
                 <span className="font-bold text-[#457B9D] font-mono">
-                  {record.credentialId || 'PENDING'}
+                  {(hasAdvancedHonors
+                    ? record.advancedCredentialId
+                    : record.credentialId) || 'PENDING'}
                 </span>
               </div>
               <div>
@@ -203,7 +238,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
                   Q-Sandbox Statevector Verifier
                 </span>
                 <span className="text-[10px] font-mono text-[#4A6884] uppercase tracking-wider block">
-                  Automated Circuit Assessment · q-sandbox1.ai.studio
+                  Automated Circuit Assessment · q-sandbox.vercel.app
                 </span>
               </div>
 

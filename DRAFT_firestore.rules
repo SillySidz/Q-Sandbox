@@ -1,0 +1,181 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // Hardened Global Helpers
+    // =========================================================================
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isCreatorAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'sidz.official1@gmail.com';
+    }
+
+    // =========================================================================
+    // Entity Validation Blueprints
+    // =========================================================================
+    function isValidSubscriber(data) {
+      return data.keys().hasAll([
+          'name',
+          'email',
+          'interestedTrack',
+          'sourcePage',
+          'recipientCreator',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'name',
+          'email',
+          'interestedTrack',
+          'sourcePage',
+          'recipientCreator',
+          'createdAt'
+        ])
+        && data.name is string
+        && data.name.size() >= 2
+        && data.name.size() <= 80
+        && data.email is string
+        && data.email.size() >= 6
+        && data.email.size() <= 120
+        && data.email.matches('^[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,}$')
+        && data.interestedTrack is string
+        && data.interestedTrack.size() >= 2
+        && data.interestedTrack.size() <= 80
+        && data.sourcePage is string
+        && data.sourcePage.size() >= 1
+        && data.sourcePage.size() <= 80
+        && data.recipientCreator is string
+        && data.recipientCreator == 'sidz.official1@gmail.com'
+        && data.createdAt is timestamp
+        && data.createdAt == request.time;
+    }
+
+    function isValidPostCategory(cat) {
+      return cat is string && cat in [
+        'Quantum Careers',
+        'Quantum Algorithms',
+        'Quantum Hardware',
+        'CBSE & College Prep',
+        'Creator Dispatch'
+      ];
+    }
+
+    function isValidNewsletterPost(data) {
+      return data.keys().hasAll([
+          'title',
+          'slug',
+          'category',
+          'summary',
+          'content',
+          'published',
+          'authorEmail',
+          'authorUid',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title',
+          'slug',
+          'category',
+          'summary',
+          'content',
+          'published',
+          'authorEmail',
+          'authorUid',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.title is string
+        && data.title.size() >= 4
+        && data.title.size() <= 160
+        && data.slug is string
+        && data.slug.size() >= 2
+        && data.slug.size() <= 120
+        && data.slug.matches('^[a-zA-Z0-9_\\-]+$')
+        && isValidPostCategory(data.category)
+        && data.summary is string
+        && data.summary.size() >= 10
+        && data.summary.size() <= 400
+        && data.content is string
+        && data.content.size() >= 20
+        && data.content.size() <= 15000
+        && data.published is bool
+        && data.authorEmail is string
+        && data.authorEmail.size() <= 120
+        && data.authorEmail == 'sidz.official1@gmail.com'
+        && data.authorEmail == request.auth.token.email
+        && data.authorUid is string
+        && data.authorUid.size() <= 128
+        && data.authorUid == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // =========================================================================
+    // Collections
+    // =========================================================================
+
+    // Boot connectivity probe document
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // Newsletter Subscribers (PII isolated: public validated create only; creator-only read/delete)
+    match /newsletter_subscribers/{subscriberId} {
+      allow get: if isValidId(subscriberId) && isCreatorAdmin();
+      allow list: if isCreatorAdmin();
+      allow create: if isValidId(subscriberId) && isValidSubscriber(incoming());
+      allow update: if false;
+      allow delete: if isValidId(subscriberId) && isCreatorAdmin();
+    }
+
+    // Creator Newsletter Blogs (public read for published posts; creator-only create/update/delete)
+    match /newsletter_posts/{postId} {
+      allow get: if isValidId(postId) && (existing().published == true || isCreatorAdmin());
+      allow list: if existing().published == true || isCreatorAdmin();
+      allow create: if isCreatorAdmin()
+        && isValidId(postId)
+        && isValidNewsletterPost(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isCreatorAdmin()
+        && isValidId(postId)
+        && isValidNewsletterPost(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().authorUid == existing().authorUid
+        && incoming().authorEmail == existing().authorEmail
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'slug',
+          'category',
+          'summary',
+          'content',
+          'published',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(postId) && isCreatorAdmin();
+    }
+  }
+}

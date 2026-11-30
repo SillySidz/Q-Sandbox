@@ -1,0 +1,145 @@
+{
+  "entities": {
+    "NewsletterSubscriber": {
+      "title": "NewsletterSubscriber",
+      "description": "Student or visitor Name and Gmail registration sent to creator sidz.official1@gmail.com to unlock the Quantum Careers roadmap and receive newsletter updates.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Full name of the student or reader.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Gmail or email address submitted by the subscriber.",
+          "minLength": 6,
+          "maxLength": 120
+        },
+        "interestedTrack": {
+          "type": "string",
+          "description": "Selected quantum career or learning interest track.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "sourcePage": {
+          "type": "string",
+          "description": "Route path where the user signed up.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "recipientCreator": {
+          "type": "string",
+          "format": "email",
+          "description": "Creator inbox destination (sidz.official1@gmail.com)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of subscription."
+        }
+      },
+      "required": [
+        "name",
+        "email",
+        "interestedTrack",
+        "sourcePage",
+        "recipientCreator",
+        "createdAt"
+      ]
+    },
+    "NewsletterPost": {
+      "title": "NewsletterPost",
+      "description": "Creator-authored newsletter blog articles displayed inside the Quantum Computing Career Options hub.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Headline of the newsletter issue or career blog post.",
+          "minLength": 4,
+          "maxLength": 160
+        },
+        "slug": {
+          "type": "string",
+          "description": "URL-friendly slug identifier for the post.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "description": "Career track or topic category.",
+          "enum": [
+            "Quantum Careers",
+            "Quantum Algorithms",
+            "Quantum Hardware",
+            "CBSE & College Prep",
+            "Creator Dispatch"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "description": "Short teaser summary shown on the newsletter feed card.",
+          "minLength": 10,
+          "maxLength": 400
+        },
+        "content": {
+          "type": "string",
+          "description": "Full newsletter blog body text written by the creator.",
+          "minLength": 20,
+          "maxLength": 15000
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Whether the newsletter blog post is visible to public readers."
+        },
+        "authorEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified creator email (sidz.official1@gmail.com)."
+        },
+        "authorUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the creator who published the post."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last edit."
+        }
+      },
+      "required": [
+        "title",
+        "slug",
+        "category",
+        "summary",
+        "content",
+        "published",
+        "authorEmail",
+        "authorUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/newsletter_subscribers/{subscriberId}": {
+      "schema": {
+        "$ref": "#/entities/NewsletterSubscriber"
+      },
+      "description": "PII-isolated subscriber list. Any visitor can create a validated subscriber record addressed to sidz.official1@gmail.com; only verified creator admins can read, list, or delete subscriber emails."
+    },
+    "/newsletter_posts/{postId}": {
+      "schema": {
+        "$ref": "#/entities/NewsletterPost"
+      },
+      "description": "Publicly readable published newsletter blog posts authored exclusively by the verified creator (sidz.official1@gmail.com)."
+    }
+  }
+}

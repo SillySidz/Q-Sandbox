@@ -446,8 +446,12 @@ export interface BootcampVerificationResult {
   feedback: string;
 }
 
+export type BootcampTrack = 'foundations' | 'advanced';
+
 export interface BootcampModule {
   id: number;
+  track: BootcampTrack;
+  skillTag: string;
   title: string;
   summary: string;
   duration: string;
@@ -460,9 +464,92 @@ export interface BootcampModule {
   buildGrid: () => CircuitGrid;
 }
 
+export interface QuantumSkillDef {
+  id: string;
+  name: string;
+  domain: 'Foundations' | 'Algorithms' | 'Architecture';
+  description: string;
+  moduleId: number;
+}
+
+export const QUANTUM_SKILLS: QuantumSkillDef[] = [
+  {
+    id: 'superposition',
+    name: 'Wave Superposition & Measurement',
+    domain: 'Foundations',
+    description: 'Rotating |0⟩ onto the Bloch equator and reading Born-rule probability collapses.',
+    moduleId: 1,
+  },
+  {
+    id: 'phase-interference',
+    name: 'Phase Kickback & Interference',
+    domain: 'Foundations',
+    description: 'Using Z, S, and T phase shifts with Hadamards for deterministic wave cancellation.',
+    moduleId: 2,
+  },
+  {
+    id: 'bell-entanglement',
+    name: 'Bell Pairs & Non-Local Correlation',
+    domain: 'Foundations',
+    description: 'Coupling qubits via CNOT so measurement outcomes lock instantaneously.',
+    moduleId: 3,
+  },
+  {
+    id: 'teleportation',
+    name: 'Quantum State Teleportation',
+    domain: 'Foundations',
+    description: 'Transferring unknown payloads across entangled channels without cloning.',
+    moduleId: 4,
+  },
+  {
+    id: 'ghz-states',
+    name: 'Multi-Qubit GHZ Coherence',
+    domain: 'Foundations',
+    description: 'Scaling entanglement across 3-qubit registers for N-party correlations.',
+    moduleId: 5,
+  },
+  {
+    id: 'deutsch-jozsa',
+    name: 'Deutsch-Jozsa Oracle Interference',
+    domain: 'Algorithms',
+    description: 'Evaluating global function parity in a single quantum query via phase kickback.',
+    moduleId: 6,
+  },
+  {
+    id: 'superdense-coding',
+    name: 'Superdense Classical Compression',
+    domain: 'Algorithms',
+    description: 'Encoding two classical bits onto one physical qubit using local Pauli rotations.',
+    moduleId: 7,
+  },
+  {
+    id: 'swap-routing',
+    name: 'CNOT Decomposition & Qubit Routing',
+    domain: 'Architecture',
+    description: 'Synthesizing arbitrary state swaps across hardware wires without native SWAP gates.',
+    moduleId: 8,
+  },
+  {
+    id: 'error-syndrome',
+    name: 'Bit-Flip Quantum Error Syndromes',
+    domain: 'Architecture',
+    description: 'Protecting logical qubits with redundancy and diagnosing bit-flip decoherence.',
+    moduleId: 9,
+  },
+  {
+    id: 'entanglement-swapping',
+    name: '4-Qubit Quantum Repeater Networks',
+    domain: 'Architecture',
+    description: 'Linking non-adjacent nodes into correlated pairs for quantum internet hardware.',
+    moduleId: 10,
+  },
+];
+
 export const BOOTCAMP_MODULES: BootcampModule[] = [
   {
     id: 1,
+    track: 'foundations',
+    skillTag: 'Wave Superposition',
     title: 'Module 1: Superposition & Hadamard Gates',
     summary: 'Split a deterministic |0⟩ qubit into an equal wave superposition and observe 50/50 collapse across 1,000 shots.',
     duration: '20 min',
@@ -509,6 +596,8 @@ export const BOOTCAMP_MODULES: BootcampModule[] = [
   },
   {
     id: 2,
+    track: 'foundations',
+    skillTag: 'Phase Interference',
     title: 'Module 2: Phase Kickback & Bloch Sphere Rotations',
     summary: 'Rotate state |+⟩ around the Z-axis using S, T, and Z gates, then convert invisible phase into interference with a second H.',
     duration: '25 min',
@@ -565,6 +654,8 @@ export const BOOTCAMP_MODULES: BootcampModule[] = [
   },
   {
     id: 3,
+    track: 'foundations',
+    skillTag: 'Bell Entanglement',
     title: 'Module 3: Bell States & Quantum Entanglement',
     summary: 'Pair Hadamard and CNOT gates to lock two qubits together so measuring q[0] instantaneously determines q[1].',
     duration: '25 min',
@@ -611,6 +702,8 @@ export const BOOTCAMP_MODULES: BootcampModule[] = [
   },
   {
     id: 4,
+    track: 'foundations',
+    skillTag: 'Teleportation Protocol',
     title: 'Module 4: Quantum Teleportation Protocol',
     summary: 'Use an entangled pair and Alice-to-Bob Bell basis transfer to reconstruct an unknown qubit state across wires.',
     duration: '35 min',
@@ -679,6 +772,8 @@ export const BOOTCAMP_MODULES: BootcampModule[] = [
   },
   {
     id: 5,
+    track: 'foundations',
+    skillTag: '3-Qubit GHZ Logic',
     title: 'Module 5: Capstone — High School Quantum Projects & Mini-Algorithms',
     summary: 'Build a 3-qubit GHZ multi-particle entangled state and verify genuine quantum correlation on your project portfolio.',
     duration: '40 min',
@@ -734,6 +829,366 @@ export const BOOTCAMP_MODULES: BootcampModule[] = [
       grid[0][4] = { type: 'M' };
       grid[1][4] = { type: 'M' };
       grid[2][4] = { type: 'M' };
+      return grid;
+    },
+  },
+  {
+    id: 6,
+    track: 'advanced',
+    skillTag: 'Deutsch-Jozsa Oracle',
+    title: 'Module 6: Deutsch-Jozsa Balanced Oracle Algorithm',
+    summary: 'Distinguish a balanced oracle from a constant function in one single query using ancilla phase kickback.',
+    duration: '35 min',
+    numQubits: 3,
+    inspectQubit: 0,
+    testPrompt:
+      'Advanced Task (3Q): Prepare ancilla q[2] in |-⟩ (X then H), put query wires q[0], q[1] in |+⟩ (H), apply a balanced CNOT oracle (q[0]→q[2] and q[1]→q[2]), then apply final Hadamards on q[0] and q[1] so the query register deterministically reads |11⟩ (z = -1.00 on q[0] and q[1]).',
+    answerSteps: [
+      '1. Ensure Qubits is set to 3Q.',
+      '2. Step t1: Place H on q[0], H on q[1], and X on q[2].',
+      '3. Step t2: Place H on q[2] (ancilla is now in |-⟩).',
+      '4. Step t3–t4: Place CNOT(q[0]→q[2]) at t3, then CNOT(q[1]→q[2]) at t4 (balanced oracle).',
+      '5. Step t5: Place H on q[0] and H on q[1] to convert kicked-back phases into deterministic |11⟩.',
+    ],
+    answerExplanation:
+      'Classical computers need up to 3 evaluations to certify a 2-bit function is balanced vs. constant. By setting ancilla q[2] to |-⟩, each CNOT kicks a -1 phase back onto the control qubit whenever that qubit is |1⟩, flipping q[0] and q[1] from |+⟩ to |-⟩. Final Hadamards deterministically output |11⟩ in one oracle call.',
+    verifyCircuit: (grid, numQubits) => {
+      if (numQubits < 3) {
+        return {
+          passed: false,
+          feedback: 'Switch Qubits to 3Q to build the 2-query-bit + 1-ancilla Deutsch-Jozsa circuit.',
+        };
+      }
+      const hasXOnQ2 = grid[2]?.some((c) => c?.type === 'X') ?? false;
+      const hasHOnQ2 = grid[2]?.some((c) => c?.type === 'H') ?? false;
+      const cnot0to2 = grid[0]?.some((c) => c?.type === 'CNOT' && c.targetQubit === 2) ?? false;
+      const cnot1to2 = grid[1]?.some((c) => c?.type === 'CNOT' && c.targetQubit === 2) ?? false;
+      const snaps = evaluateCircuitSteps(grid, numQubits);
+      const finalSnap = snaps[snaps.length - 1];
+      const b0 = finalSnap.blochVectors[0];
+      const b1 = finalSnap.blochVectors[1];
+
+      if (!hasXOnQ2 || !hasHOnQ2 || !cnot0to2 || !cnot1to2) {
+        return {
+          passed: false,
+          feedback:
+            'Build the balanced oracle circuit: prepare q[2] with X + H, place H on q[0] & q[1], add CNOT(q[0]→q[2]) and CNOT(q[1]→q[2]), then finish with H on q[0] & q[1].',
+        };
+      }
+      if (!b0 || !b1 || b0.z > -0.95 || b1.z > -0.95) {
+        return {
+          passed: false,
+          feedback: `Query wires currently sit at q[0] z=${b0?.z.toFixed(2) ?? '0.00'}, q[1] z=${b1?.z.toFixed(2) ?? '0.00'}. Make sure final Hadamards on q[0] & q[1] interfere both into |1⟩ (z = -1.00).`,
+        };
+      }
+      return {
+        passed: true,
+        feedback:
+          'Test Passed! Both query qubits deterministically read |11⟩, certifying a balanced oracle in one quantum query.',
+      };
+    },
+    buildGrid: () => {
+      const grid = createEmptyGrid(3);
+      grid[0][0] = { type: 'H' };
+      grid[1][0] = { type: 'H' };
+      grid[2][0] = { type: 'X' };
+      grid[2][1] = { type: 'H' };
+      grid[0][2] = { type: 'CNOT', targetQubit: 2 };
+      grid[1][3] = { type: 'CNOT', targetQubit: 2 };
+      grid[0][4] = { type: 'H' };
+      grid[1][4] = { type: 'H' };
+      grid[0][5] = { type: 'M' };
+      grid[1][5] = { type: 'M' };
+      return grid;
+    },
+  },
+  {
+    id: 7,
+    track: 'advanced',
+    skillTag: 'Superdense Coding',
+    title: 'Module 7: Superdense Coding — 2 Classical Bits in 1 Qubit',
+    summary: 'Encode the 2-bit message "11" onto a single shared Bell qubit using local Z and X operations, then decode deterministically.',
+    duration: '30 min',
+    numQubits: 2,
+    inspectQubit: 0,
+    testPrompt:
+      'Advanced Task (2Q): Create a Bell pair on q[0] & q[1] (H on q[0], CNOT q[0]→q[1]), encode message "11" on q[0] ONLY (using Z and X, or Y—do not place single-qubit gates on q[1]), then decode with CNOT(q[0]→q[1]) followed by H on q[0] to output 100% |11⟩.',
+    answerSteps: [
+      '1. Ensure Qubits is set to 2Q.',
+      '2. Step t1–t2: Create shared Bell pair with H on q[0] (t1) and CNOT(q[0]→q[1]) (t2).',
+      '3. Step t3–t4: Alice encodes "11" by touching ONLY q[0]: place Z on q[0] (t3) and X on q[0] (t4).',
+      '4. Step t5–t6: Bob decodes with CNOT(q[0]→q[1]) (t5), then H on q[0] (t6), and Measure (M) both.',
+    ],
+    answerExplanation:
+      'Normally one qubit carries at most one classical bit. Sharing an entangled Bell pair changes the rules: Alice applies local Pauli rotations (Z then X, or Y) to her single qubit q[0] alone—transforming |Φ+⟩ into |Ψ−⟩—and Bob recovers all 2 classical bits ("11") with 100% certainty.',
+    verifyCircuit: (grid, numQubits) => {
+      const q1SingleGates = (grid[1] || []).filter(
+        (c) => c && c.type !== 'M' && c.type !== 'CNOT'
+      );
+      const q0HasHCount = (grid[0] || []).filter((c) => c?.type === 'H').length;
+      const cnot0to1Count = (grid[0] || []).filter(
+        (c) => c?.type === 'CNOT' && c.targetQubit === 1
+      ).length;
+      const snaps = evaluateCircuitSteps(grid, numQubits);
+      const finalSnap = snaps[snaps.length - 1];
+      const p11 =
+        finalSnap.probabilities.find((p) => p.label.startsWith('|11'))?.probability ?? 0;
+
+      if (q1SingleGates.length > 0) {
+        return {
+          passed: false,
+          feedback:
+            'Keep Alice’s encoding strictly on q[0]! Remove single-qubit gates from q[1] so only entanglement transfers the second bit.',
+        };
+      }
+      if (q0HasHCount < 2 || cnot0to1Count < 2) {
+        return {
+          passed: false,
+          feedback:
+            'Include both the Bell encoder (H + CNOT q[0]→q[1]) and Bob’s Bell decoder (CNOT q[0]→q[1] + H) around Alice’s Z & X encoding on q[0].',
+        };
+      }
+      if (p11 < 0.96) {
+        return {
+          passed: false,
+          feedback: `Output probability on |11⟩ is ${(p11 * 100).toFixed(1)}% instead of 100%. Encode "11" with Z and X on q[0] between the two CNOTs.`,
+        };
+      }
+      return {
+        passed: true,
+        feedback:
+          'Test Passed! Superdense coding transmitted 2 classical bits ("11" at 100% probability) by manipulating only q[0].',
+      };
+    },
+    buildGrid: () => {
+      const grid = createEmptyGrid(2);
+      grid[0][0] = { type: 'H' };
+      grid[0][1] = { type: 'CNOT', targetQubit: 1 };
+      grid[0][2] = { type: 'Z' };
+      grid[0][3] = { type: 'X' };
+      grid[0][4] = { type: 'CNOT', targetQubit: 1 };
+      grid[0][5] = { type: 'H' };
+      grid[0][6] = { type: 'M' };
+      grid[1][6] = { type: 'M' };
+      return grid;
+    },
+  },
+  {
+    id: 8,
+    track: 'advanced',
+    skillTag: 'CNOT Swap Routing',
+    title: 'Module 8: Qubit Routing — Build a SWAP Gate from 3 CNOTs',
+    summary: 'Route quantum information across hardware qubits by decomposing a full SWAP operation into three alternating CNOT gates.',
+    duration: '30 min',
+    numQubits: 2,
+    inspectQubit: 1,
+    testPrompt:
+      'Advanced Task (2Q): Initialize q[0] to |+⟩ (H on q[0]) and q[1] to |1⟩ (X on q[1]) at t1, then swap their states using 3 alternating CNOT gates (q[0]→q[1], q[1]→q[0], q[0]→q[1]) so q[0] finishes in |1⟩ (z = -1.00) and q[1] finishes in |+⟩ (x = +1.00).',
+    answerSteps: [
+      '1. Ensure Qubits is set to 2Q.',
+      '2. Step t1: Place H on q[0] (|+⟩) and X on q[1] (|1⟩).',
+      '3. Step t2: Place CNOT on q[0] targeting q[1].',
+      '4. Step t3: Place CNOT on q[1] targeting q[0] (click the CNOT cell or place on q[1]—target defaults to q[0]).',
+      '5. Step t4: Place CNOT on q[0] targeting q[1] to complete the SWAP!',
+    ],
+    answerExplanation:
+      'Real superconducting quantum processors only connect neighboring qubits with CNOT/CZ gates, not native SWAP. Three alternating CNOT gates (0→1, 1→0, 0→1) cleanly exchange arbitrary superpositions and phase states between two wires without cloning.',
+    verifyCircuit: (grid, numQubits) => {
+      const cnot0to1 = (grid[0] || []).filter(
+        (c) => c?.type === 'CNOT' && c.targetQubit === 1
+      ).length;
+      const cnot1to0 = (grid[1] || []).filter(
+        (c) => c?.type === 'CNOT' && c.targetQubit === 0
+      ).length;
+      const snaps = evaluateCircuitSteps(grid, numQubits);
+      const finalSnap = snaps[snaps.length - 1];
+      const b0 = finalSnap.blochVectors[0];
+      const b1 = finalSnap.blochVectors[1];
+
+      if (cnot0to1 < 2 || cnot1to0 < 1) {
+        return {
+          passed: false,
+          feedback:
+            'Use the 3-CNOT decomposition after preparing q[0]=|+⟩ and q[1]=|1⟩: place CNOT(q[0]→q[1]), CNOT(q[1]→q[0]), and CNOT(q[0]→q[1]).',
+        };
+      }
+      if (!b0 || !b1 || b0.z > -0.95 || b1.x < 0.94) {
+        return {
+          passed: false,
+          feedback: `States have not cleanly swapped yet (q[0] z=${b0?.z.toFixed(2) ?? '0.00'}, q[1] x=${b1?.x.toFixed(2) ?? '0.00'}). Ensure q[0] starts with H, q[1] starts with X, and the 3 alternating CNOTs follow.`,
+        };
+      }
+      return {
+        passed: true,
+        feedback:
+          'Test Passed! Your 3-CNOT router swapped |+⟩ onto q[1] and |1⟩ onto q[0].',
+      };
+    },
+    buildGrid: () => {
+      const grid = createEmptyGrid(2);
+      grid[0][0] = { type: 'H' };
+      grid[1][0] = { type: 'X' };
+      grid[0][1] = { type: 'CNOT', targetQubit: 1 };
+      grid[1][2] = { type: 'CNOT', targetQubit: 0 };
+      grid[0][3] = { type: 'CNOT', targetQubit: 1 };
+      grid[0][5] = { type: 'M' };
+      grid[1][5] = { type: 'M' };
+      return grid;
+    },
+  },
+  {
+    id: 9,
+    track: 'advanced',
+    skillTag: 'Error Syndromes',
+    title: 'Module 9: 3-Qubit Bit-Flip Error Syndrome Circuit',
+    summary: 'Encode a logical |1⟩ payload across 3 physical wires, inject a hardware bit-flip noise error, and extract the syndrome.',
+    duration: '35 min',
+    numQubits: 3,
+    inspectQubit: 0,
+    testPrompt:
+      'Advanced Task (3Q): Prepare logical |1⟩ on q[0] (X), encode redundancy onto q[1] & q[2] (CNOT q[0]→q[1], CNOT q[0]→q[2]), inject a simulated bit-flip noise gate X on q[1], then decode parity syndromes (CNOT q[0]→q[1], CNOT q[0]→q[2]) so output reads 100% |110⟩ (payload q[0]=|1⟩ preserved, syndrome q[1]=1 flags wire 1 error).',
+    answerSteps: [
+      '1. Ensure Qubits is set to 3Q.',
+      '2. Step t1: Place X on q[0] (payload |1⟩).',
+      '3. Step t2–t3: Encode with CNOT(q[0]→q[1]) at t2 and CNOT(q[0]→q[2]) at t3.',
+      '4. Step t4: Inject simulated hardware noise by placing X on q[1].',
+      '5. Step t5–t6: Decode syndrome with CNOT(q[0]→q[1]) at t5 and CNOT(q[0]→q[2]) at t6 -> 100% |110⟩.',
+    ],
+    answerExplanation:
+      'Quantum hardware suffers random bit-flip noise, and directly measuring a data qubit destroys superposition. Quantum Error Correction spreads one logical qubit across three physical qubits and uses CNOT parity checks so syndrome bits (q[1], q[2]) = (1, 0) pinpoint which wire errored without collapsing the logical state.',
+    verifyCircuit: (grid, numQubits) => {
+      if (numQubits < 3) {
+        return {
+          passed: false,
+          feedback: 'Switch Qubits to 3Q for the 3-qubit repetition code syndrome test.',
+        };
+      }
+      const cnot0to1 = (grid[0] || []).filter(
+        (c) => c?.type === 'CNOT' && c.targetQubit === 1
+      ).length;
+      const cnot0to2 = (grid[0] || []).filter(
+        (c) => c?.type === 'CNOT' && c.targetQubit === 2
+      ).length;
+      const noiseOnQ1 = (grid[1] || []).some((c) => c?.type === 'X');
+      const snaps = evaluateCircuitSteps(grid, numQubits);
+      const finalSnap = snaps[snaps.length - 1];
+      const p110 =
+        finalSnap.probabilities.find((p) => p.label.startsWith('|110'))?.probability ?? 0;
+
+      if (cnot0to1 < 2 || cnot0to2 < 2 || !noiseOnQ1) {
+        return {
+          passed: false,
+          feedback:
+            'Include full encode + noise + syndrome decode: X on q[0], encode CNOTs (0→1, 0→2), noise X on q[1], and syndrome CNOTs (0→1, 0→2).',
+        };
+      }
+      if (p110 < 0.96) {
+        return {
+          passed: false,
+          feedback: `Register currently reads ${(p110 * 100).toFixed(1)}% on |110⟩. Place noise X on q[1] between the encode and syndrome CNOT pairs.`,
+        };
+      }
+      return {
+        passed: true,
+        feedback:
+          'Test Passed! Syndrome |110⟩ cleanly flagged the bit-flip on q[1] while preserving logical q[0] = |1⟩.',
+      };
+    },
+    buildGrid: () => {
+      const grid = createEmptyGrid(3);
+      grid[0][0] = { type: 'X' };
+      grid[0][1] = { type: 'CNOT', targetQubit: 1 };
+      grid[0][2] = { type: 'CNOT', targetQubit: 2 };
+      grid[1][3] = { type: 'X' };
+      grid[0][4] = { type: 'CNOT', targetQubit: 1 };
+      grid[0][5] = { type: 'CNOT', targetQubit: 2 };
+      grid[0][6] = { type: 'M' };
+      grid[1][6] = { type: 'M' };
+      grid[2][6] = { type: 'M' };
+      return grid;
+    },
+  },
+  {
+    id: 10,
+    track: 'advanced',
+    skillTag: 'Quantum Repeaters',
+    title: 'Module 10: 4-Qubit Quantum Repeater (Entanglement Swapping)',
+    summary: 'Link outer qubits q[0] and q[3] across a central repeater station without ever placing a direct gate between them.',
+    duration: '40 min',
+    numQubits: 4,
+    inspectQubit: 0,
+    testPrompt:
+      'Advanced Capstone (4Q): Build two independent Bell pairs on (q[0],q[1]) and (q[2],q[3]), then run a repeater Bell swap across middle wires (CNOT q[1]→q[2], H on q[1], plus recovery CNOT q[2]→q[3]) so distant q[0] and q[3] lock into 100% parity correlation (|0xx0⟩ or |1xx1⟩) with zero direct q[0]–q[3] gates.',
+    answerSteps: [
+      '1. Ensure Qubits is set to 4Q.',
+      '2. Step t1–t2: Create Pair A (H on q[0], CNOT q[0]→q[1]) and Pair B (H on q[2], CNOT q[2]→q[3]).',
+      '3. Step t3–t4: At middle repeater (q[1], q[2]), place CNOT(q[1]→q[2]) at t3 and H on q[1] at t4.',
+      '4. Step t5: Place recovery CNOT(q[2]→q[3]) so q[0] and q[3] synchronize (100% correlated!).',
+    ],
+    answerExplanation:
+      'Quantum repeaters are the backbone of the future Quantum Internet. Even though q[0] and q[3] never interact directly, swapping entanglement across the central repeater nodes q[1] and q[2] projects distant q[0] and q[3] into a shared correlated quantum link.',
+    verifyCircuit: (grid, numQubits) => {
+      if (numQubits < 4) {
+        return {
+          passed: false,
+          feedback: 'Switch Qubits to 4Q to build the 4-qubit Quantum Repeater network.',
+        };
+      }
+      const direct0to3 = (grid[0] || []).some(
+        (c) => c?.type === 'CNOT' && c.targetQubit === 3
+      );
+      const direct3to0 = (grid[3] || []).some(
+        (c) => c?.type === 'CNOT' && c.targetQubit === 0
+      );
+      if (direct0to3 || direct3to0) {
+        return {
+          passed: false,
+          feedback:
+            'No cheating! q[0] and q[3] must NEVER touch directly—swap entanglement via q[1] and q[2].',
+        };
+      }
+      const hasSwapCnot1to2 = (grid[1] || []).some(
+        (c) => c?.type === 'CNOT' && c.targetQubit === 2
+      );
+      const snaps = evaluateCircuitSteps(grid, numQubits);
+      const finalSnap = snaps[snaps.length - 1];
+      const b0 = finalSnap.blochVectors[0];
+      const b3 = finalSnap.blochVectors[3];
+
+      let correlatedProb = 0;
+      for (const p of finalSnap.probabilities) {
+        const bits = p.label.replace(/[|⟩]/g, '');
+        if (bits.length === 4 && bits[0] === bits[3]) {
+          correlatedProb += p.probability;
+        }
+      }
+
+      if (!hasSwapCnot1to2 || !b0?.isEntangled || !b3?.isEntangled || correlatedProb < 0.96) {
+        return {
+          passed: false,
+          feedback:
+            'Outer qubits q[0] and q[3] are not yet locked in entangled repeater correlation. Build two Bell pairs (0→1, 2→3), place middle swap CNOT(q[1]→q[2]) + H on q[1], then CNOT(q[2]→q[3]).',
+        };
+      }
+      return {
+        passed: true,
+        feedback:
+          'Advanced Capstone Passed! Distant q[0] and q[3] are now 100% repeater-correlated via entanglement swapping.',
+      };
+    },
+    buildGrid: () => {
+      const grid = createEmptyGrid(4);
+      grid[0][0] = { type: 'H' };
+      grid[2][0] = { type: 'H' };
+      grid[0][1] = { type: 'CNOT', targetQubit: 1 };
+      grid[2][1] = { type: 'CNOT', targetQubit: 3 };
+      grid[1][2] = { type: 'CNOT', targetQubit: 2 };
+      grid[1][3] = { type: 'H' };
+      grid[1][4] = { type: 'M' };
+      grid[2][4] = { type: 'CNOT', targetQubit: 3 };
+      grid[2][5] = { type: 'M' };
+      grid[0][6] = { type: 'M' };
+      grid[3][6] = { type: 'M' };
       return grid;
     },
   },

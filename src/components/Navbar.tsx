@@ -1,132 +1,147 @@
 import React, { useState } from 'react';
-import { Menu, X } from 'lucide-react';
-
-export type AppView = 'simulator' | 'videos' | 'bootcamp' | 'schools' | 'post-ai';
+import {
+  Award,
+  BookOpen,
+  Briefcase,
+  Compass,
+  Cpu,
+  Home,
+  Menu,
+  School,
+  User,
+  Video,
+  X,
+} from 'lucide-react';
+import { PageId, ROUTES, SITE_ORIGIN } from '../lib/routes';
 
 interface NavbarProps {
-  activeView: AppView;
-  onSelectView: (view: AppView) => void;
-  onJumpToWorkbench: () => void;
+  activePageId: PageId;
+  onNavigate: (path: string) => void;
 }
 
-const NAV_ITEMS: { id: AppView; label: string }[] = [
-  { id: 'simulator', label: 'Simulator (Home)' },
-  { id: 'videos', label: 'Video Masterclass' },
-  { id: 'bootcamp', label: '5-Lab Bootcamp' },
-  { id: 'schools', label: 'For Schools & CBSE' },
-  { id: 'post-ai', label: 'Post-AI Guide' },
-];
+const ROUTE_ICONS: Record<PageId, React.ComponentType<{ className?: string }>> = {
+  home: Home,
+  basics: Compass,
+  simulator: Cpu,
+  bootcamp: Award,
+  lessons: Video,
+  schools: School,
+  guides: BookOpen,
+  careers: Briefcase,
+  about: User,
+};
 
-export const Navbar: React.FC<NavbarProps> = ({
-  activeView,
-  onSelectView,
-  onJumpToWorkbench,
-}) => {
+export const Navbar: React.FC<NavbarProps> = ({ activePageId, onNavigate }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const handleNav = (view: AppView) => {
-    onSelectView(view);
+  const handleLinkClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    path: string
+  ) => {
+    e.preventDefault();
+    onNavigate(path);
     setMobileOpen(false);
   };
 
   return (
     <header className="sticky top-0 z-50 border-b border-[#CFE3E2] bg-[#F1FAEE]/95 backdrop-blur-md">
-      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
-        {/* Zone 1: Q-Sandbox Logo from previous version */}
-        <button
-          type="button"
-          onClick={() => handleNav('simulator')}
-          className="flex items-center gap-2.5 text-left cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#457B9D] rounded-lg"
+      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        {/* Zone 1: Q-Sandbox Logo */}
+        <a
+          href={`${SITE_ORIGIN}/`}
+          onClick={(e) => handleLinkClick(e, '/')}
+          className="flex items-center gap-2 text-left cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#457B9D] rounded-lg"
           aria-label="Q-Sandbox Home"
         >
           <img
             src="/assets/aistudio/Q-Sandbox_educational_logo_6b9c2445.png"
             alt="Q-Sandbox Logo"
-            className="h-10 sm:h-11 w-auto object-contain"
+            className="h-9 sm:h-10 w-auto object-contain"
           />
-        </button>
+        </a>
 
-        {/* Zone 2: Single-line view switchers */}
+        {/* Zone 2: Single-line icon + label navigation tabs */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden lg:flex items-center gap-6 text-xs font-medium"
+          className="hidden lg:flex items-center gap-1 overflow-x-auto py-1"
         >
-          {NAV_ITEMS.map((item) => {
-            const isActive = activeView === item.id;
+          {ROUTES.map((route) => {
+            const isActive = activePageId === route.id;
+            const Icon = ROUTE_ICONS[route.id];
+            const fullHref =
+              route.canonicalPath === '/'
+                ? `${SITE_ORIGIN}/`
+                : `${SITE_ORIGIN}${route.canonicalPath}`;
+
             return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleNav(item.id)}
-                className={`relative py-5 whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:text-[#1D3557] ${
+              <a
+                key={route.id}
+                href={fullHref}
+                onClick={(e) => handleLinkClick(e, route.canonicalPath)}
+                aria-current={isActive ? 'page' : undefined}
+                className={`relative inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#457B9D] ${
                   isActive
-                    ? 'text-[#1D3557] font-semibold'
-                    : 'text-[#3B5875] hover:text-[#1D3557]'
+                    ? 'bg-[#A8DADC]/45 text-[#1D3557] font-semibold border border-[#457B9D]/35 shadow-2xs'
+                    : 'text-[#3B5875] hover:text-[#1D3557] hover:bg-white/80 border border-transparent font-medium'
                 }`}
               >
-                {item.label}
-                {isActive && (
-                  <span className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-[#457B9D] rounded-full" />
-                )}
-              </button>
+                <Icon
+                  className={`w-3.5 h-3.5 shrink-0 ${
+                    isActive ? 'text-[#1D3557]' : 'text-[#457B9D]'
+                  }`}
+                />
+                <span>{route.navLabel}</span>
+              </a>
             );
           })}
         </nav>
 
-        {/* Zone 3: 1 primary CTA + mobile drawer button */}
-        <div className="flex items-center gap-3 shrink-0">
-          <button
-            type="button"
-            onClick={() => {
-              setMobileOpen(false);
-              onJumpToWorkbench();
-            }}
-            className="hidden sm:inline-flex items-center justify-center px-4 py-2 text-xs font-semibold text-white bg-[#1D3557] hover:bg-[#457B9D] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#457B9D]"
-          >
-            Open Circuit Drawer
-          </button>
-
+        {/* Mobile Menu Toggle */}
+        <div className="flex lg:hidden items-center shrink-0">
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="lg:hidden p-2 rounded-lg border border-[#CFE3E2] bg-white text-[#1D3557] hover:border-[#457B9D] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#CFE3E2] bg-white text-xs font-semibold text-[#1D3557] hover:border-[#457B9D] transition-colors cursor-pointer"
           >
             {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            <span>Menu</span>
           </button>
         </div>
       </div>
 
       {/* Compact mobile navigation drawer */}
       {mobileOpen && (
-        <div className="lg:hidden border-t border-[#CFE3E2] bg-[#F1FAEE] px-4 py-3 space-y-1.5 shadow-md">
-          {NAV_ITEMS.map((item) => {
-            const isActive = activeView === item.id;
+        <div className="lg:hidden border-t border-[#CFE3E2] bg-[#F1FAEE] px-4 py-3 grid grid-cols-1 sm:grid-cols-2 gap-1.5 shadow-md">
+          {ROUTES.map((route) => {
+            const isActive = activePageId === route.id;
+            const Icon = ROUTE_ICONS[route.id];
+            const fullHref =
+              route.canonicalPath === '/'
+                ? `${SITE_ORIGIN}/`
+                : `${SITE_ORIGIN}${route.canonicalPath}`;
+
             return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleNav(item.id)}
-                className={`w-full text-left px-3 py-2.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+              <a
+                key={route.id}
+                href={fullHref}
+                onClick={(e) => handleLinkClick(e, route.canonicalPath)}
+                aria-current={isActive ? 'page' : undefined}
+                className={`flex items-center gap-2.5 w-full text-left px-3 py-2.5 rounded-lg text-xs transition-colors cursor-pointer ${
                   isActive
                     ? 'bg-[#A8DADC]/45 text-[#1D3557] border border-[#457B9D]/40 font-semibold'
-                    : 'text-[#3B5875] hover:bg-white'
+                    : 'text-[#3B5875] hover:bg-white font-medium'
                 }`}
               >
-                {item.label}
-              </button>
+                <Icon
+                  className={`w-4 h-4 shrink-0 ${
+                    isActive ? 'text-[#1D3557]' : 'text-[#457B9D]'
+                  }`}
+                />
+                <span>{route.navLabel}</span>
+              </a>
             );
           })}
-          <button
-            type="button"
-            onClick={() => {
-              setMobileOpen(false);
-              onJumpToWorkbench();
-            }}
-            className="w-full mt-2 px-3 py-2.5 rounded-lg text-xs font-semibold bg-[#1D3557] text-white hover:bg-[#457B9D] transition-colors cursor-pointer"
-          >
-            Open Circuit Drawer
-          </button>
         </div>
       )}
     </header>
