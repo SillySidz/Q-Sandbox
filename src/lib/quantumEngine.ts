@@ -1238,3 +1238,181 @@ export const BOOTCAMP_MODULES: BootcampModule[] = [
     },
   },
 ];
+
+const VALID_GATE_CODES: Record<string, WorkbenchGateType> = {
+  H: 'H',
+  X: 'X',
+  Y: 'Y',
+  Z: 'Z',
+  S: 'S',
+  T: 'T',
+  C: 'CNOT',
+  M: 'M',
+};
+
+export function encodeCircuitCompact(grid: CircuitGrid, numQubits: number): string {
+  const parts: string[] = [];
+  for (let q = 0; q < numQubits; q++) {
+    for (let s = 0; s < MAX_STEPS; s++) {
+      const cell = grid[q]?.[s];
+      if (!cell) continue;
+      if (cell.type === 'CNOT') {
+        const tgt = cell.targetQubit ?? (q + 1 < numQubits ? q + 1 : 0);
+        parts.push(`${q}.${s}.C${tgt}`);
+      } else {
+        parts.push(`${q}.${s}.${cell.type}`);
+      }
+    }
+  }
+  return parts.join(',');
+}
+
+export function decodeCircuitCompact(
+  encoded: string,
+  numQubits: number
+): CircuitGrid | null {
+  const clampedQ = Math.max(2, Math.min(4, numQubits));
+  const next = createEmptyGrid(clampedQ, MAX_STEPS);
+  const trimmed = encoded.trim();
+  if (!trimmed) return next;
+
+  const tokens = trimmed.split(',').filter(Boolean);
+  for (const token of tokens) {
+    const [qStr, sStr, opStr] = token.split('.');
+    const q = Number(qStr);
+    const s = Number(sStr);
+    if (
+      !Number.isInteger(q) ||
+      !Number.isInteger(s) ||
+      q < 0 ||
+      q >= clampedQ ||
+      s < 0 ||
+      s >= MAX_STEPS ||
+      !opStr
+    ) {
+      continue;
+    }
+
+    if (opStr.startsWith('C')) {
+      const target = Number(opStr.slice(1));
+      const safeTarget =
+        Number.isInteger(target) && target >= 0 && target < clampedQ && target !== q
+          ? target
+          : q + 1 < clampedQ
+          ? q + 1
+          : 0;
+      next[q][s] = { type: 'CNOT', targetQubit: safeTarget };
+    } else {
+      const gateType = VALID_GATE_CODES[opStr];
+      if (gateType && gateType !== 'CNOT') {
+        next[q][s] = { type: gateType };
+      }
+    }
+  }
+
+  return next;
+}
+
+export function buildShareableCircuitUrl(
+  grid: CircuitGrid,
+  numQubits: number,
+  inspectQubit: number
+): string {
+  if (typeof window === 'undefined') return '';
+  const url = new URL(`${window.location.origin}/studio`);
+  url.searchParams.set('q', String(numQubits));
+  url.searchParams.set('i', String(inspectQubit));
+  url.searchParams.set('c', encodeCircuitCompact(grid, numQubits));
+  return url.toString();
+}
+
+export function parseShareableCircuitFromUrl(search: string): {
+  numQubits: number;
+  inspectQubit: number;
+  grid: CircuitGrid;
+} | null {
+  if (!search) return null;
+  const params = new URLSearchParams(search);
+  if (!params.has('c')) return null;
+
+  const qRaw = Number(params.get('q') || '2');
+  const numQubits = Number.isFinite(qRaw) ? Math.max(2, Math.min(4, Math.round(qRaw))) : 2;
+  const iRaw = Number(params.get('i') || '0');
+  const inspectQubit =
+    Number.isFinite(iRaw) && iRaw >= 0 && iRaw < numQubits ? Math.round(iRaw) : 0;
+  const grid = decodeCircuitCompact(params.get('c') || '', numQubits);
+  if (!grid) return null;
+  return { numQubits, inspectQubit, grid };
+}
+
+/**
+ * Estimates how many gate additions remain compared to a module's reference circuit
+ * so lab verification can guide learners gently ("2 gates away") instead of harsh failure.
+ */
+export function evaluateLabWithGentleGuidance(
+  mod: BootcampModule,
+  grid: CircuitGrid,
+  numQubits: number
+): BootcampVerificationResult & { gatesAway: number } {
+  const baseResult = mod.verifyCircuit(grid, numQubits);
+  if (baseResult.passed) {
+    return { ...baseResult, gatesAway: 0 };
+  }
+
+  if (numQubits < mod.numQubits) {
+    return {
+      passed: false,
+      gatesAway: Math.max(1, mod.numQubits - numQubits),
+      feedback: `Almost ready — switch Qubits to ${mod.numQubits}Q above to start this circuit.`,
+    };
+  }
+
+  const refGrid = mod.buildGrid();
+  const buildBag = (g: CircuitGrid, qLimit: number) => {
+    const counts: Record<string, number> = {};
+    for (let q = 0; q < qLimit; q++) {
+      for (let s = 0; s < MAX_STEPS; s++) {
+        const cell = g[q]?.[s];
+        if (!cell) continue;
+        const key =
+          cell.type === 'CNOT' ? `${q}:CNOT->${cell.targetQubit ?? 0}` : `${q}:${cell.type}`;
+        counts[key] = (counts[key] || 0) + 1;
+      }
+    }
+    return counts;
+  };
+
+  const targetCounts = buildBag(refGrid, mod.numQubits);
+  const userCounts = buildBag(grid, Math.min(numQubits, mod.numQubits));
+
+  let missingCount = 0;
+  const missingLabels: string[] = [];
+
+  Object.entries(targetCounts).forEach(([key, needed]) => {
+    const have = userCounts[key] || 0;
+    if (have < needed) {
+      const diff = needed - have;
+      missingCount += diff;
+      const [rowStr, op] = key.split(':');
+      if (op.startsWith('CNOT->')) {
+        missingLabels.push(`CNOT(q[${rowStr}]→q[${op.slice(6)}])`);
+      } else {
+        missingLabels.push(`${op} on q[${rowStr}]`);
+      }
+    }
+  });
+
+  const gatesAway = Math.max(1, missingCount || 1);
+  const unit = gatesAway === 1 ? 'gate' : 'gates';
+  const nextHint =
+    missingLabels.length > 0
+      ? `Try adding ${missingLabels.slice(0, 2).join(', ')}.`
+      : baseResult.feedback;
+
+  return {
+    passed: false,
+    gatesAway,
+    feedback: `${gatesAway} ${unit} away — ${nextHint}`,
+  };
+}
+

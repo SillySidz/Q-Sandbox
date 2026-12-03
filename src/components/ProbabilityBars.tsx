@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Zap } from 'lucide-react';
 import { BasisProbability } from '../lib/quantumEngine';
+import { GlossaryConceptKey, GlossaryTooltip } from './GlossaryTooltip';
 
 interface ProbabilityBarsProps {
   probabilities: BasisProbability[];
@@ -9,12 +10,18 @@ interface ProbabilityBarsProps {
     lastCollapsedLabel: string;
     totalShots: number;
   } | null;
+  showMath?: boolean;
+  seenGlossaryTerms?: string[];
+  onMarkGlossarySeen?: (term: GlossaryConceptKey) => void;
   onRunShots: () => void;
 }
 
 export const ProbabilityBars: React.FC<ProbabilityBarsProps> = ({
   probabilities,
   shotResults,
+  showMath = false,
+  seenGlossaryTerms = [],
+  onMarkGlossarySeen,
   onRunShots,
 }) => {
   const [animatedShotDisplay, setAnimatedShotDisplay] = useState<number>(0);
@@ -66,19 +73,33 @@ export const ProbabilityBars: React.FC<ProbabilityBarsProps> = ({
                 <CheckCircle2 className="w-3.5 h-3.5 text-[#457B9D] animate-success-pop shrink-0" />
               )}
               <span>
-                {animatedShotDisplay.toLocaleString()} shots · Last:{' '}
-                <strong>{shotResults.lastCollapsedLabel}</strong>
+                {animatedShotDisplay.toLocaleString()}{' '}
+                <GlossaryTooltip
+                  term="Shots"
+                  label="shots"
+                  isFirstUseUnseen={!seenGlossaryTerms.includes('Shots')}
+                  onMarkSeen={onMarkGlossarySeen}
+                />{' '}
+                · Last: <strong>{shotResults.lastCollapsedLabel}</strong>
               </span>
             </div>
           ) : (
-            <span>Exact statevector probabilities</span>
+            <span className="inline-flex items-center gap-1.5">
+              <span>Outcome probabilities</span>
+              <GlossaryTooltip
+                term="Shots"
+                label="Shots?"
+                isFirstUseUnseen={!seenGlossaryTerms.includes('Shots')}
+                onMarkSeen={onMarkGlossarySeen}
+              />
+            </span>
           )}
         </div>
 
         <button
           type="button"
           onClick={onRunShots}
-          className="qsb-btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-white text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
+          className="qsb-btn-press min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-white text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
         >
           <Zap className="w-3.5 h-3.5 text-[#C7A66A]" />
           <span>Run 1,000 Shots</span>
@@ -88,11 +109,11 @@ export const ProbabilityBars: React.FC<ProbabilityBarsProps> = ({
       {samplingDone && shotResults && (
         <div className="animate-panel-enter rounded-xl bg-[#A8DADC]/25 border border-[#457B9D]/35 px-3 py-1.5 flex items-center justify-between text-[11px] font-medium text-[#123A57]">
           <span>Sampling complete (1,000 simulated readouts)</span>
-          <span className="font-mono font-bold">Bars = theory · Pin = shots</span>
+          <span className="font-mono font-bold">Bars = odds · Pin = shots</span>
         </div>
       )}
 
-      <div className="space-y-2.5 max-h-[275px] overflow-y-auto pr-1">
+      <div className="space-y-2.5 max-h-[250px] overflow-y-auto pr-1">
         {probabilities.map((item, idx) => {
           const pct = Math.round(item.probability * 1000) / 10;
           const shotCount = shotResults?.counts[item.label] ?? null;
@@ -104,7 +125,11 @@ export const ProbabilityBars: React.FC<ProbabilityBarsProps> = ({
               <div className="flex items-center justify-between text-xs font-mono tabular-nums">
                 <div className="flex items-center gap-2">
                   <span className="font-bold text-[#123A57]">{item.label}</span>
-                  <span className="text-[11px] text-[#457B9D]">ψ={item.amplitudeText}</span>
+                  {showMath && (
+                    <span className="text-[11px] text-[#457B9D] animate-panel-enter">
+                      ψ={item.amplitudeText}
+                    </span>
+                  )}
                 </div>
 
                 <div className="flex items-center gap-1.5">

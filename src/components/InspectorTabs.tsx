@@ -50,7 +50,7 @@ export const InspectorTabs: React.FC<InspectorTabsProps> = ({
             role="tab"
             aria-selected={selected}
             onClick={() => onSelectTab(tab.id)}
-            className={`relative z-10 py-2 px-1.5 rounded-lg text-[11px] font-semibold inline-flex items-center justify-center gap-1 cursor-pointer transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57] ${
+            className={`relative z-10 min-h-[44px] py-2 px-1.5 rounded-lg text-[11px] font-semibold inline-flex items-center justify-center gap-1 cursor-pointer transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57] ${
               selected ? 'text-[#123A57]' : 'text-[#457B9D] hover:text-[#123A57]'
             }`}
           >

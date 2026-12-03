@@ -2,20 +2,28 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Award,
   BarChart3,
+  Check,
   CheckCircle2,
+  ChevronDown,
+  Copy,
   Cpu,
   Eye,
   HelpCircle,
+  Link2,
+  Maximize2,
+  Minimize2,
   Pause,
   Play,
   SlidersHorizontal,
   Sparkles,
   StepBack,
   StepForward,
+  Volume2,
+  VolumeX,
   X,
-  XCircle,
   Zap,
 } from 'lucide-react';
+import { MotionIntensity, UserUxPreferences } from '../lib/deviceCredential';
 import {
   BootcampModule,
   BootcampVerificationResult,
@@ -25,12 +33,14 @@ import {
   WORKBENCH_GATES,
   WorkbenchGateType,
   buildPreset,
+  buildShareableCircuitUrl,
   cloneGrid,
   createEmptyGrid,
   evaluateCircuitSteps,
   getLastActiveStep,
   runMonteCarloShots,
 } from '../lib/quantumEngine';
+import { playUiSound } from '../lib/soundEffects';
 import { BreadcrumbItem } from '../lib/routes';
 import { GateTile } from './GateButton';
 import { CircuitCanvas } from './CircuitCanvas';
@@ -40,6 +50,8 @@ import { CoinFlipLab } from './CoinFlipLab';
 import { InspectorTabId, InspectorTabs } from './InspectorTabs';
 import { TransportBar } from './TransportBar';
 import { StudioToast } from './StudioToast';
+import { MilestoneConfetti } from './MilestoneConfetti';
+import { GlossaryConceptKey, GlossaryTooltip } from './GlossaryTooltip';
 
 interface StudioPageViewProps {
   breadcrumbs: BreadcrumbItem[];
@@ -53,6 +65,15 @@ interface StudioPageViewProps {
   isCurrentAnswerRevealed: boolean;
   testFeedback: BootcampVerificationResult | null;
   allTestsCompleted: boolean;
+  uxPrefs: UserUxPreferences;
+  onUpdateUxPrefs: (patch: Partial<UserUxPreferences>) => void;
+  restoredFromLastSession: boolean;
+  onRevertRestoredCircuit: () => void;
+  onDismissRestoredBanner: () => void;
+  savedIndicatorVisible: boolean;
+  isFocusMode: boolean;
+  onToggleFocusMode: () => void;
+  justPassedLabKey: number;
   onChangeNumQubits: (count: number) => void;
   onChangeGrid: (grid: CircuitGrid) => void;
   onChangeInspectQubit: (q: number) => void;
@@ -65,6 +86,20 @@ interface StudioPageViewProps {
 }
 
 type MobileSheetTab = 'gates' | 'circuit' | 'results';
+
+interface UndoEntry {
+  grid: CircuitGrid;
+  numQubits: number;
+  inspectQubit: number;
+  label: string;
+}
+
+interface ToastState {
+  message: string;
+  tone?: 'mint' | 'gold';
+  actionLabel?: string;
+  onAction?: () => void;
+}
 
 function describeCircuitState(
   grid: CircuitGrid,
@@ -89,7 +124,83 @@ function describeCircuitState(
     return `Flipped to |1⟩ — q[${inspectQubit}] now points to the South Pole.`;
   }
 
-  return `Active state on q[${inspectQubit}] — P(|0⟩) ${(bloch.prob0 * 100).toFixed(0)}% · P(|1⟩) ${(bloch.prob1 * 100).toFixed(0)}%.`;
+  return `Wire q[${inspectQubit}] odds: ${(bloch.prob0 * 100).toFixed(0)}% for 0 · ${(bloch.prob1 * 100).toFixed(0)}% for 1.`;
+}
+
+function describeWhatChanged(
+  prevSnap: StepSnapshot | undefined,
+  currSnap: StepSnapshot,
+  inspectQubit: number
+): string {
+  if (!prevSnap || prevSnap === currSnap) {
+    return 'Showing initial |0…0⟩ baseline. Place a gate or scrub steps t1–t8 to compare changes.';
+  }
+
+  const prevVec = prevSnap.blochVectors[inspectQubit] || prevSnap.blochVectors[0];
+  const currVec = currSnap.blochVectors[inspectQubit] || currSnap.blochVectors[0];
+  if (!prevVec || !currVec) {
+    return 'Circuit step applied to the quantum register.';
+  }
+
+  const parts: string[] = [];
+
+  if (!prevVec.isEntangled && currVec.isEntangled) {
+    parts.push(`q[${inspectQubit}] entered entanglement with a connected wire.`);
+  } else if (prevVec.isEntangled && !currVec.isEntangled) {
+    parts.push(`q[${inspectQubit}] separated back into an independent qubit state.`);
+  }
+
+  const prevP0 = Math.round(prevVec.prob0 * 100);
+  const currP0 = Math.round(currVec.prob0 * 100);
+  if (Math.abs(currP0 - prevP0) >= 2) {
+    parts.push(`P(|0⟩) on q[${inspectQubit}] shifted from ${prevP0}% → ${currP0}%.`);
+  }
+
+  const phaseMoved =
+    Math.hypot(currVec.x - prevVec.x, currVec.y - prevVec.y) > 0.15 &&
+    Math.abs(currP0 - prevP0) < 2;
+  if (phaseMoved) {
+    parts.push(
+      'Equator phase rotated cleanly while |0⟩/|1⟩ probabilities stayed unchanged.'
+    );
+  }
+
+  if (currSnap.stepIndex >= 0 && parts.length === 0) {
+    parts.push(`Evaluated through step t${currSnap.stepIndex + 1}.`);
+  }
+
+  if (parts.length === 0) {
+    return 'No measurable change on the selected wire during this empty step.';
+  }
+  return parts.join(' ');
+}
+
+function getNextStepHint(
+  nextGrid: CircuitGrid,
+  gateType: WorkbenchGateType,
+  q: number
+): string {
+  const hasM = nextGrid[q]?.some((c) => c?.type === 'M') ?? false;
+  const hasCnot = nextGrid.some((row) => row.some((c) => c?.type === 'CNOT'));
+
+  if (gateType === 'H') {
+    if (!hasCnot && nextGrid.length >= 2) {
+      return `H placed on q[${q}] — now add Measure (key 8) or CNOT (key 7).`;
+    }
+    return `H placed on q[${q}] — add Measure (key 8) or Run 1,000 Shots.`;
+  }
+
+  if (gateType === 'CNOT') {
+    return hasM
+      ? `CNOT linked on q[${q}] — click Run 1,000 Shots to see correlated pairs.`
+      : `CNOT placed — now add Measure (key 8) to inspect outcomes.`;
+  }
+
+  if (gateType === 'M') {
+    return `Measure placed on q[${q}] — click Run 1,000 Shots to sample outcomes.`;
+  }
+
+  return `${gateType} placed on q[${q}] — ${hasM ? 'try Run 1,000 Shots.' : 'add H, CNOT, or Measure (8).'}`;
 }
 
 export const StudioPageView: React.FC<StudioPageViewProps> = ({
@@ -103,6 +214,15 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
   isCurrentAnswerRevealed,
   testFeedback,
   allTestsCompleted,
+  uxPrefs,
+  onUpdateUxPrefs,
+  restoredFromLastSession,
+  onRevertRestoredCircuit,
+  onDismissRestoredBanner,
+  savedIndicatorVisible,
+  isFocusMode,
+  onToggleFocusMode,
+  justPassedLabKey,
   onChangeNumQubits,
   onChangeGrid,
   onChangeInspectQubit,
@@ -134,30 +254,64 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
     totalShots: number;
   } | null>(null);
 
-  const [toast, setToast] = useState<{ message: string; tone?: 'mint' | 'gold' } | null>(
+  const [undoStack, setUndoStack] = useState<UndoEntry[]>([]);
+  const [toast, setToast] = useState<ToastState | null>(
     activeBannerMessage ? { message: activeBannerMessage, tone: 'mint' } : null
   );
   const [showSolutionPanel, setShowSolutionPanel] = useState(false);
   const [showTaskDrawer, setShowTaskDrawer] = useState(true);
+  const [whatChangedOpen, setWhatChangedOpen] = useState(false);
+  const [prefsOpen, setPrefsOpen] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
 
   const presetTimersRef = useRef<number[]>([]);
   const toastTimerRef = useRef<number | null>(null);
+  const prefsRef = useRef<HTMLDivElement>(null);
 
-  const showToast = useCallback((message: string, tone: 'mint' | 'gold' = 'mint') => {
-    setToast({ message, tone });
+  const showToast = useCallback((nextToast: ToastState) => {
+    setToast(nextToast);
     if (toastTimerRef.current) {
       window.clearTimeout(toastTimerRef.current);
     }
     toastTimerRef.current = window.setTimeout(() => {
       setToast(null);
-    }, 3400);
+    }, nextToast.actionLabel ? 6200 : 3800);
   }, []);
 
   useEffect(() => {
-    if (activeBannerMessage) {
-      showToast(activeBannerMessage, 'mint');
+    if (restoredFromLastSession) {
+      showToast({
+        message: 'Restored your last circuit from this device.',
+        tone: 'mint',
+        actionLabel: 'Undo',
+        onAction: () => {
+          playUiSound('undo', uxPrefs.soundEnabled);
+          onRevertRestoredCircuit();
+          showToast({ message: 'Reverted to starter circuit.', tone: 'mint' });
+        },
+      });
+    } else if (activeBannerMessage) {
+      showToast({ message: activeBannerMessage, tone: 'mint' });
     }
-  }, [activeBannerMessage, showToast]);
+  }, [
+    activeBannerMessage,
+    onRevertRestoredCircuit,
+    restoredFromLastSession,
+    showToast,
+    uxPrefs.soundEnabled,
+  ]);
+
+  // Close preferences popover outside click
+  useEffect(() => {
+    if (!prefsOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (prefsRef.current && !prefsRef.current.contains(e.target as Node)) {
+        setPrefsOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, [prefsOpen]);
 
   const clearPresetTimers = useCallback(() => {
     presetTimersRef.current.forEach((id) => window.clearTimeout(id));
@@ -186,11 +340,30 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
   }, [stepCursor, snapshots.length]);
 
   const currentSnapshot = snapshots[effectiveStep] || snapshots[snapshots.length - 1];
+  const prevSnapshot = effectiveStep > 0 ? snapshots[effectiveStep - 1] : snapshots[0];
   const activeBloch =
     currentSnapshot.blochVectors[inspectQubit] || currentSnapshot.blochVectors[0];
   const q0Prob0 = currentSnapshot.blochVectors[0]?.prob0 ?? 1;
 
-  // Detect active Hadamard (H) on q[0] within currently evaluated steps
+  // Smart next-slot calculation on the inspected wire
+  const suggestedNextSlot = useMemo(() => {
+    const row = Math.min(inspectQubit, numQubits - 1);
+    let lastOccupied = -1;
+    for (let s = 0; s < MAX_STEPS; s++) {
+      const targetOfCnot = grid.some(
+        (r, rIdx) => rIdx !== row && r[s]?.type === 'CNOT' && r[s]?.targetQubit === row
+      );
+      if (grid[row]?.[s] || targetOfCnot) {
+        lastOccupied = s;
+      }
+    }
+    const candidateStep = lastOccupied + 1;
+    if (candidateStep < MAX_STEPS) {
+      return { q: row, s: candidateStep };
+    }
+    return null;
+  }, [grid, inspectQubit, numQubits]);
+
   const isHActiveOnQ0 = useMemo(() => {
     const limit = stepCursor === null ? MAX_STEPS - 1 : stepCursor;
     let hParity = 0;
@@ -212,26 +385,27 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
     [grid, currentSnapshot, inspectQubit]
   );
 
-  // Clear placement ripple
+  const whatChangedSummary = useMemo(
+    () => describeWhatChanged(prevSnapshot, currentSnapshot, inspectQubit),
+    [prevSnapshot, currentSnapshot, inspectQubit]
+  );
+
   useEffect(() => {
     if (!lastRippleKey) return;
     const t = window.setTimeout(() => setLastRippleKey(null), 440);
     return () => window.clearTimeout(t);
   }, [lastRippleKey]);
 
-  // Clear shortcut flash
   useEffect(() => {
     if (!shortcutFlashKey) return;
     const t = window.setTimeout(() => setShortcutFlashKey(null), 260);
     return () => window.clearTimeout(t);
   }, [shortcutFlashKey]);
 
-  // Clear Monte Carlo cache when circuit changes
   useEffect(() => {
     setShotResults(null);
   }, [grid, numQubits, stepCursor]);
 
-  // Sync assessment guide open state
   useEffect(() => {
     setShowSolutionPanel(isCurrentAnswerRevealed);
     if (activeTestModule) {
@@ -239,7 +413,6 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
     }
   }, [activeTestModule?.id, isCurrentAnswerRevealed, activeTestModule]);
 
-  // Step playback timer
   useEffect(() => {
     if (!isPlaying) return;
     const maxCursor = Math.max(0, lastActiveStep >= 0 ? lastActiveStep : MAX_STEPS - 1);
@@ -258,6 +431,54 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
     return () => window.clearInterval(timer);
   }, [isPlaying, lastActiveStep]);
 
+  const pushUndoSnapshot = useCallback(
+    (label: string) => {
+      onDismissRestoredBanner();
+      setUndoStack((prev) => [
+        ...prev.slice(-11),
+        {
+          grid: cloneGrid(grid),
+          numQubits,
+          inspectQubit,
+          label,
+        },
+      ]);
+    },
+    [grid, inspectQubit, numQubits, onDismissRestoredBanner]
+  );
+
+  const handleUndo = useCallback(() => {
+    setUndoStack((prev) => {
+      if (prev.length === 0) return prev;
+      const last = prev[prev.length - 1];
+      if (last.numQubits !== numQubits) {
+        onChangeNumQubits(last.numQubits);
+      }
+      onChangeInspectQubit(last.inspectQubit);
+      onChangeGrid(last.grid);
+      playUiSound('undo', uxPrefs.soundEnabled);
+      showToast({ message: `Undid: ${last.label}`, tone: 'mint' });
+      return prev.slice(0, -1);
+    });
+  }, [
+    numQubits,
+    onChangeGrid,
+    onChangeInspectQubit,
+    onChangeNumQubits,
+    showToast,
+    uxPrefs.soundEnabled,
+  ]);
+
+  const handleMarkGlossarySeen = useCallback(
+    (term: GlossaryConceptKey) => {
+      if (uxPrefs.seenGlossaryTerms.includes(term)) return;
+      onUpdateUxPrefs({
+        seenGlossaryTerms: [...uxPrefs.seenGlossaryTerms, term],
+      });
+    },
+    [onUpdateUxPrefs, uxPrefs.seenGlossaryTerms]
+  );
+
   const triggerRipple = useCallback((q: number, s: number) => {
     setLastRippleKey(`${q}-${s}`);
   }, []);
@@ -270,15 +491,19 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
       totalShots: 1000,
     });
     setCollapsePulseKey((k) => k + 1);
-    showToast(`Sampled 1,000 shots — collapsed to ${sim.lastCollapsedLabel}`, 'mint');
-  }, [currentSnapshot.probabilities, showToast]);
+    playUiSound('shots', uxPrefs.soundEnabled);
+    showToast({
+      message: `Sampled 1,000 shots — collapsed to ${sim.lastCollapsedLabel}`,
+      tone: 'mint',
+    });
+  }, [currentSnapshot.probabilities, showToast, uxPrefs.soundEnabled]);
 
   const handlePlaceGate = useCallback(
     (q: number, s: number, gateType: WorkbenchGateType) => {
       clearPresetTimers();
+      pushUndoSnapshot(`place ${gateType}`);
       const next = cloneGrid(grid);
 
-      // Clear any CNOT targeting this slot first
       for (let r = 0; r < numQubits; r++) {
         const existing = next[r]?.[s];
         if (existing?.type === 'CNOT' && existing.targetQubit === q) {
@@ -299,15 +524,24 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
       triggerRipple(q, s);
       setFocusedSlot({ q, s });
       onChangeGrid(next);
+      playUiSound('place', uxPrefs.soundEnabled);
 
-      if (gateType === 'M') {
-        setCollapsePulseKey((k) => k + 1);
-        showToast(`Measure placed on q[${q}] — try Run 1,000 Shots.`, 'gold');
-      } else {
-        showToast(`${gateType} placed on q[${q}] at t${s + 1} — try Run 1,000 Shots.`);
-      }
+      const hint = getNextStepHint(next, gateType, q);
+      showToast({
+        message: hint,
+        tone: gateType === 'M' ? 'gold' : 'mint',
+      });
     },
-    [clearPresetTimers, grid, numQubits, onChangeGrid, showToast, triggerRipple]
+    [
+      clearPresetTimers,
+      grid,
+      numQubits,
+      onChangeGrid,
+      pushUndoSnapshot,
+      showToast,
+      triggerRipple,
+      uxPrefs.soundEnabled,
+    ]
   );
 
   const handleQuickAppend = useCallback(
@@ -326,7 +560,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
       if (placedStep >= 0) {
         handlePlaceGate(row, placedStep, gateType);
       } else {
-        showToast(`Wire q[${row}] is full — remove a gate first.`, 'gold');
+        showToast({ message: `Wire q[${row}] is full — remove a gate first.`, tone: 'gold' });
       }
     },
     [grid, handlePlaceGate, inspectQubit, numQubits, showToast]
@@ -334,18 +568,39 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
 
   const handleRemoveGate = useCallback(
     (q: number, s: number) => {
-      if (!grid[q]?.[s]) return;
+      const removedGate = grid[q]?.[s]?.type;
+      if (!removedGate) return;
+
+      const snapshotBeforeRemove: UndoEntry = {
+        grid: cloneGrid(grid),
+        numQubits,
+        inspectQubit,
+        label: `remove ${removedGate}`,
+      };
 
       const reduced =
-        typeof window !== 'undefined' &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        uxPrefs.motionIntensity === 'off' ||
+        (typeof window !== 'undefined' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
       const performRemoval = () => {
-        const next = cloneGrid(grid);
+        onDismissRestoredBanner();
+        setUndoStack((prev) => [...prev.slice(-11), snapshotBeforeRemove]);
+        const next = cloneGrid(snapshotBeforeRemove.grid);
         if (next[q]?.[s]) {
           next[q][s] = null;
           onChangeGrid(next);
-          showToast(`Removed gate at q[${q}] t${s + 1}.`);
+          playUiSound('remove', uxPrefs.soundEnabled);
+          showToast({
+            message: `Removed ${removedGate} from q[${q}].`,
+            tone: 'mint',
+            actionLabel: 'Undo',
+            onAction: () => {
+              onChangeGrid(snapshotBeforeRemove.grid);
+              playUiSound('undo', uxPrefs.soundEnabled);
+              showToast({ message: `Restored ${removedGate} on q[${q}].`, tone: 'mint' });
+            },
+          });
         }
         setDissolvingKey(null);
       };
@@ -358,11 +613,21 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
       setDissolvingKey(`${q}-${s}`);
       window.setTimeout(performRemoval, 150);
     },
-    [grid, onChangeGrid, showToast]
+    [
+      grid,
+      inspectQubit,
+      numQubits,
+      onChangeGrid,
+      onDismissRestoredBanner,
+      showToast,
+      uxPrefs.motionIntensity,
+      uxPrefs.soundEnabled,
+    ]
   );
 
   const handleCycleCnotTarget = useCallback(
     (controlRow: number, s: number) => {
+      pushUndoSnapshot('retarget CNOT');
       const next = cloneGrid(grid);
       const cell = next[controlRow]?.[s];
       if (!cell || cell.type !== 'CNOT') return;
@@ -379,18 +644,81 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
       }
       triggerRipple(controlRow, s);
       onChangeGrid(next);
-      showToast(`CNOT target moved to q[${nextTarget}].`);
+      playUiSound('place', uxPrefs.soundEnabled);
+      showToast({ message: `CNOT target moved to q[${nextTarget}].`, tone: 'mint' });
     },
-    [grid, numQubits, onChangeGrid, showToast, triggerRipple]
+    [
+      grid,
+      numQubits,
+      onChangeGrid,
+      pushUndoSnapshot,
+      showToast,
+      triggerRipple,
+      uxPrefs.soundEnabled,
+    ]
   );
 
   const handleClearCircuit = useCallback(() => {
     clearPresetTimers();
+    const hadAnyGates = grid.some((row) => row.some((c) => c !== null));
+    const snapshotBeforeClear: UndoEntry = {
+      grid: cloneGrid(grid),
+      numQubits,
+      inspectQubit,
+      label: 'clear circuit',
+    };
+
+    if (hadAnyGates) {
+      onDismissRestoredBanner();
+      setUndoStack((prev) => [...prev.slice(-11), snapshotBeforeClear]);
+    }
+
     setIsPlaying(false);
     setStepCursor(null);
     onChangeGrid(createEmptyGrid(numQubits, MAX_STEPS));
-    showToast('Circuit reset to |0…0⟩.');
-  }, [clearPresetTimers, numQubits, onChangeGrid, showToast]);
+    playUiSound('remove', uxPrefs.soundEnabled);
+
+    showToast({
+      message: 'Circuit reset to |0…0⟩.',
+      tone: 'mint',
+      actionLabel: hadAnyGates ? 'Undo' : undefined,
+      onAction: hadAnyGates
+        ? () => {
+            onChangeGrid(snapshotBeforeClear.grid);
+            playUiSound('undo', uxPrefs.soundEnabled);
+            showToast({ message: 'Restored cleared gates.', tone: 'mint' });
+          }
+        : undefined,
+    });
+  }, [
+    clearPresetTimers,
+    grid,
+    inspectQubit,
+    numQubits,
+    onChangeGrid,
+    onDismissRestoredBanner,
+    showToast,
+    uxPrefs.soundEnabled,
+  ]);
+
+  const handleCopyCircuitLink = useCallback(async () => {
+    const shareUrl = buildShareableCircuitUrl(grid, numQubits, inspectQubit);
+    if (!shareUrl) return;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setLinkCopied(true);
+      window.setTimeout(() => setLinkCopied(false), 2200);
+      showToast({
+        message: 'Circuit link copied — anyone can open this exact circuit.',
+        tone: 'mint',
+      });
+    } catch {
+      showToast({
+        message: 'Copy link ready: use browser share menu to copy URL.',
+        tone: 'gold',
+      });
+    }
+  }, [grid, inspectQubit, numQubits, showToast]);
 
   const handleStepPrev = useCallback(() => {
     setIsPlaying(false);
@@ -409,10 +737,10 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
     });
   }, []);
 
-  // Step-by-step animated preset builder
   const handleAnimatedPreset = useCallback(
     (presetId: 'superposition' | 'bell' | 'teleportation') => {
       clearPresetTimers();
+      pushUndoSnapshot(`load ${presetId}`);
       if (activeTestModule) {
         onExitTest();
       }
@@ -424,17 +752,21 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
       onChangeInspectQubit(target.inspectQubit);
 
       const reduced =
-        typeof window !== 'undefined' &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        uxPrefs.motionIntensity === 'off' ||
+        (typeof window !== 'undefined' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
       if (reduced) {
         onChangeGrid(target.grid);
-        showToast(`${target.label} ready.`);
+        showToast({ message: `${target.label} ready.`, tone: 'mint' });
         return;
       }
 
-      // Collect non-null placements sorted by step time, then wire
-      const placements: { q: number; s: number; cell: { type: WorkbenchGateType; targetQubit?: number } }[] = [];
+      const placements: {
+        q: number;
+        s: number;
+        cell: { type: WorkbenchGateType; targetQubit?: number };
+      }[] = [];
       for (let s = 0; s < MAX_STEPS; s++) {
         for (let q = 0; q < target.numQubits; q++) {
           const cell = target.grid[q]?.[s];
@@ -446,7 +778,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
 
       let progressiveGrid = createEmptyGrid(target.numQubits, MAX_STEPS);
       onChangeGrid(progressiveGrid);
-      showToast(`Building ${target.label} step by step…`, 'gold');
+      showToast({ message: `Building ${target.label} step by step…`, tone: 'gold' });
 
       placements.forEach((item, index) => {
         const timerId = window.setTimeout(() => {
@@ -456,9 +788,12 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
           onChangeGrid(progressiveGrid);
 
           if (index === placements.length - 1) {
-            showToast(`${target.label} ready — inspect outcomes on the right.`);
+            showToast({
+              message: `${target.label} ready — inspect outcomes on the right.`,
+              tone: 'mint',
+            });
           }
-        }, 90 + index * 135);
+        }, 90 + index * 125);
         presetTimersRef.current.push(timerId);
       });
     },
@@ -469,25 +804,36 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
       onChangeInspectQubit,
       onChangeNumQubits,
       onExitTest,
+      pushUndoSnapshot,
       showToast,
+      uxPrefs.motionIntensity,
     ]
   );
 
-  // Global keyboard shortcuts inside Studio
+  // Global keyboard shortcuts inside Studio (1–8, Space, Arrows, R, Backspace, Ctrl/Cmd+Z)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
-      // Keys 1..8 select gates
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        handleUndo();
+        return;
+      }
+
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+
       if (/^[1-8]$/.test(e.key)) {
         const idx = Number(e.key) - 1;
         const gate = WORKBENCH_GATES[idx];
         if (gate) {
           setSelectedGate(gate.type);
           setShortcutFlashKey(gate.type);
-          showToast(`${gate.name} (${gate.symbol}) selected — click any + slot.`);
+          showToast({
+            message: `${gate.name} (${gate.symbol}) selected — click any + slot.`,
+            tone: 'mint',
+          });
         }
         return;
       }
@@ -525,7 +871,6 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
           handleRemoveGate(focusedSlot.q, focusedSlot.s);
           return;
         }
-        // Fallback: remove last occupied gate
         for (let s = MAX_STEPS - 1; s >= 0; s--) {
           for (let q = numQubits - 1; q >= 0; q--) {
             if (grid[q]?.[s]) {
@@ -546,17 +891,30 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
     handleRemoveGate,
     handleStepNext,
     handleStepPrev,
+    handleUndo,
     isPlaying,
     numQubits,
     showToast,
     stepCursor,
   ]);
 
+  const heightClass = isFocusMode
+    ? 'min-h-screen lg:h-screen lg:overflow-hidden'
+    : 'min-h-[calc(100vh-64px)] lg:h-[calc(100vh-64px)] lg:overflow-hidden';
+
   return (
-    <div className="min-h-[calc(100vh-64px)] lg:h-[calc(100vh-64px)] lg:overflow-hidden flex flex-col justify-between max-w-[1440px] mx-auto w-full px-3 sm:px-5 py-2.5 pb-20 lg:pb-2.5 gap-2.5 relative">
+    <div
+      className={`${heightClass} flex flex-col justify-between max-w-[1440px] mx-auto w-full px-3 sm:px-5 py-2 pb-20 lg:pb-2.5 gap-2 relative`}
+    >
+      {/* Subtle Pastel Milestone Confetti strictly on Lab pass */}
+      <MilestoneConfetti
+        triggerKey={justPassedLabKey}
+        motionIntensity={uxPrefs.motionIntensity}
+      />
+
       {/* Top Studio Header Toolbar */}
-      <div className="qsb-glass rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
-        <div className="flex items-center gap-3 min-w-0">
+      <div className="qsb-glass rounded-2xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0 relative z-20">
+        <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-9 h-9 rounded-xl bg-[#A8DADC]/35 border border-[#457B9D]/40 flex items-center justify-center shrink-0">
             <Cpu className="w-4 h-4 text-[#123A57]" />
           </div>
@@ -568,6 +926,12 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
               <span className="hidden sm:inline-flex px-2 py-0.5 rounded-md bg-[#F6FBF8] border border-[#CFE3E2] text-[10px] font-mono font-bold text-[#457B9D]">
                 2–4 Qubits
               </span>
+              {savedIndicatorVisible && (
+                <span className="animate-success-pop hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#A8DADC]/30 border border-[#457B9D]/35 text-[11px] font-semibold text-[#123A57]">
+                  <Check className="w-3 h-3 text-[#457B9D]" />
+                  <span>Saved on this device ✓</span>
+                </span>
+              )}
             </div>
             <p className="text-xs text-[#457B9D] leading-snug hidden sm:block">
               Place gates along wires and inspect quantum states live.
@@ -575,37 +939,56 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
           </div>
         </div>
 
-        {/* Status Toast in Toolbar */}
+        {/* Status / Undo / Next-Step Toast in Toolbar */}
         <div className="order-3 xl:order-2 flex-1 flex justify-start xl:justify-center min-w-[200px]">
-          <StudioToast message={toast?.message ?? null} tone={toast?.tone} />
+          <StudioToast
+            message={toast?.message ?? null}
+            tone={toast?.tone}
+            actionLabel={toast?.actionLabel}
+            onAction={toast?.onAction}
+          />
         </div>
 
-        {/* Presets + Qubit Register Size */}
-        <div className="order-2 xl:order-3 flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1.5">
-            <span className="hidden md:inline text-[11px] font-mono text-[#457B9D] pr-0.5">
-              Presets
-            </span>
+        {/* Presets + Register Size + Copy Link + Prefs + Focus Mode */}
+        <div className="order-2 xl:order-3 flex flex-wrap items-center gap-1.5">
+          <div className="hidden 2xl:flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => handleAnimatedPreset('superposition')}
-              className="qsb-btn-press min-h-[38px] px-3 py-1.5 rounded-xl bg-white hover:bg-[#A8DADC]/25 border border-[#CFE3E2] hover:border-[#457B9D] text-xs font-semibold text-[#123A57] cursor-pointer whitespace-nowrap"
+              className="qsb-btn-press min-h-[44px] px-2.5 rounded-xl bg-white hover:bg-[#A8DADC]/25 border border-[#CFE3E2] hover:border-[#457B9D] text-xs font-semibold text-[#123A57] cursor-pointer whitespace-nowrap"
             >
               Superposition
             </button>
             <button
               type="button"
               onClick={() => handleAnimatedPreset('bell')}
-              className="qsb-btn-press min-h-[38px] px-3 py-1.5 rounded-xl bg-white hover:bg-[#A8DADC]/25 border border-[#CFE3E2] hover:border-[#457B9D] text-xs font-semibold text-[#123A57] cursor-pointer whitespace-nowrap"
+              className="qsb-btn-press min-h-[44px] px-2.5 rounded-xl bg-white hover:bg-[#A8DADC]/25 border border-[#CFE3E2] hover:border-[#457B9D] text-xs font-semibold text-[#123A57] cursor-pointer whitespace-nowrap"
             >
               Bell State
             </button>
             <button
               type="button"
               onClick={() => handleAnimatedPreset('teleportation')}
-              className="qsb-btn-press min-h-[38px] px-3 py-1.5 rounded-xl bg-white hover:bg-[#A8DADC]/25 border border-[#CFE3E2] hover:border-[#457B9D] text-xs font-semibold text-[#123A57] cursor-pointer whitespace-nowrap"
+              className="qsb-btn-press min-h-[44px] px-2.5 rounded-xl bg-white hover:bg-[#A8DADC]/25 border border-[#CFE3E2] hover:border-[#457B9D] text-xs font-semibold text-[#123A57] cursor-pointer whitespace-nowrap"
             >
               Teleportation
+            </button>
+          </div>
+
+          <div className="flex 2xl:hidden items-center gap-1">
+            <button
+              type="button"
+              onClick={() => handleAnimatedPreset('superposition')}
+              className="qsb-btn-press min-h-[44px] px-2.5 rounded-xl bg-white hover:bg-[#A8DADC]/25 border border-[#CFE3E2] text-xs font-semibold text-[#123A57] cursor-pointer whitespace-nowrap"
+            >
+              H Preset
+            </button>
+            <button
+              type="button"
+              onClick={() => handleAnimatedPreset('bell')}
+              className="qsb-btn-press min-h-[44px] px-2.5 rounded-xl bg-white hover:bg-[#A8DADC]/25 border border-[#CFE3E2] text-xs font-semibold text-[#123A57] cursor-pointer whitespace-nowrap"
+            >
+              Bell
             </button>
           </div>
 
@@ -615,7 +998,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
                 key={qCount}
                 type="button"
                 onClick={() => onChangeNumQubits(qCount)}
-                className={`min-h-[34px] px-2.5 rounded-lg text-xs font-mono font-bold transition-colors cursor-pointer ${
+                className={`min-h-[38px] px-2.5 rounded-lg text-xs font-mono font-bold transition-colors cursor-pointer ${
                   numQubits === qCount
                     ? 'bg-[#123A57] text-white'
                     : 'text-[#457B9D] hover:text-[#123A57]'
@@ -625,12 +1008,121 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
               </button>
             ))}
           </div>
+
+          <button
+            type="button"
+            onClick={handleCopyCircuitLink}
+            title="Copy shareable circuit link"
+            className="qsb-btn-press min-h-[44px] px-2.5 rounded-xl bg-white hover:bg-[#F6FBF8] border border-[#CFE3E2] hover:border-[#457B9D] text-xs font-semibold text-[#123A57] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          >
+            {linkCopied ? (
+              <Check className="w-3.5 h-3.5 text-[#457B9D]" />
+            ) : (
+              <Link2 className="w-3.5 h-3.5 text-[#457B9D]" />
+            )}
+            <span className="hidden sm:inline">
+              {linkCopied ? 'Copied' : 'Copy link'}
+            </span>
+          </button>
+
+          {/* Compact Sound & Motion Popover */}
+          <div ref={prefsRef} className="relative">
+            <button
+              type="button"
+              aria-expanded={prefsOpen}
+              aria-label="Sound and motion preferences"
+              onClick={() => setPrefsOpen((v) => !v)}
+              className="qsb-btn-press min-h-[44px] min-w-[44px] px-2.5 rounded-xl bg-white hover:bg-[#F6FBF8] border border-[#CFE3E2] text-[#123A57] inline-flex items-center justify-center cursor-pointer"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[#457B9D]" />
+            </button>
+
+            {prefsOpen && (
+              <div className="animate-panel-enter absolute right-0 top-full mt-2 w-64 rounded-2xl bg-white border border-[#CFE3E2] p-3.5 shadow-xl z-50 space-y-3 text-xs">
+                <div className="font-mono font-bold text-[#123A57] text-[11px]">
+                  Studio Preferences
+                </div>
+
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[#457B9D] font-medium">Soft chimes</span>
+                  <button
+                    type="button"
+                    aria-pressed={uxPrefs.soundEnabled}
+                    onClick={() =>
+                      onUpdateUxPrefs({ soundEnabled: !uxPrefs.soundEnabled })
+                    }
+                    className={`min-h-[36px] px-2.5 rounded-lg border font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
+                      uxPrefs.soundEnabled
+                        ? 'bg-[#A8DADC]/40 border-[#457B9D] text-[#123A57]'
+                        : 'bg-[#F6FBF8] border-[#CFE3E2] text-[#457B9D]'
+                    }`}
+                  >
+                    {uxPrefs.soundEnabled ? (
+                      <>
+                        <Volume2 className="w-3.5 h-3.5" />
+                        <span>On</span>
+                      </>
+                    ) : (
+                      <>
+                        <VolumeX className="w-3.5 h-3.5" />
+                        <span>Off</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                <div className="space-y-1.5">
+                  <span className="text-[#457B9D] font-medium block">Motion intensity</span>
+                  <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#F6FBF8] border border-[#CFE3E2]">
+                    {(['full', 'gentle', 'off'] as MotionIntensity[]).map((mode) => (
+                      <button
+                        key={mode}
+                        type="button"
+                        onClick={() => onUpdateUxPrefs({ motionIntensity: mode })}
+                        className={`min-h-[34px] rounded-lg capitalize font-semibold cursor-pointer ${
+                          uxPrefs.motionIntensity === mode
+                            ? 'bg-[#123A57] text-white'
+                            : 'text-[#457B9D] hover:text-[#123A57]'
+                        }`}
+                      >
+                        {mode}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <button
+            type="button"
+            aria-pressed={isFocusMode}
+            onClick={onToggleFocusMode}
+            title={isFocusMode ? 'Exit Focus mode' : 'Focus mode — hide header and expand Studio'}
+            className={`qsb-btn-press min-h-[44px] px-2.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+              isFocusMode
+                ? 'bg-[#123A57] border-[#123A57] text-white'
+                : 'bg-white hover:bg-[#F6FBF8] border-[#CFE3E2] text-[#123A57]'
+            }`}
+          >
+            {isFocusMode ? (
+              <>
+                <Minimize2 className="w-3.5 h-3.5 text-[#A8DADC]" />
+                <span className="hidden sm:inline">Exit Focus</span>
+              </>
+            ) : (
+              <>
+                <Maximize2 className="w-3.5 h-3.5 text-[#457B9D]" />
+                <span className="hidden md:inline">Focus</span>
+              </>
+            )}
+          </button>
         </div>
       </div>
 
       {/* Compact Assessment Strip (when launching a Bootcamp Module Lab) */}
       {activeTestModule && (
-        <div className="qsb-glass rounded-2xl px-4 py-2 border-[#C7A66A]/65 shrink-0 relative z-20">
+        <div className="qsb-glass rounded-2xl px-4 py-2 border-[#C7A66A]/65 shrink-0 relative z-10">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <Sparkles className="w-4 h-4 text-[#C7A66A] shrink-0" />
@@ -649,7 +1141,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
               <button
                 type="button"
                 onClick={() => setShowTaskDrawer((v) => !v)}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#CFE3E2] text-xs font-semibold text-[#123A57] cursor-pointer"
+                className="min-h-[38px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[#CFE3E2] text-xs font-semibold text-[#123A57] cursor-pointer"
               >
                 <HelpCircle className="w-3.5 h-3.5 text-[#457B9D]" />
                 <span>{showTaskDrawer ? 'Hide Task' : 'Show Task'}</span>
@@ -658,7 +1150,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
               <button
                 type="button"
                 onClick={onVerifyTest}
-                className="qsb-btn-press inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#123A57] hover:bg-[#457B9D] text-white text-xs font-bold cursor-pointer"
+                className="qsb-btn-press min-h-[38px] inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[#123A57] hover:bg-[#457B9D] text-white text-xs font-bold cursor-pointer"
               >
                 <CheckCircle2 className="w-3.5 h-3.5 text-[#A8DADC]" />
                 <span>Verify Solution</span>
@@ -671,7 +1163,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
                   setShowSolutionPanel((v) => !v);
                   setShowTaskDrawer(true);
                 }}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#CFE3E2] text-xs font-semibold text-[#123A57] cursor-pointer"
+                className="min-h-[38px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[#CFE3E2] text-xs font-semibold text-[#123A57] cursor-pointer"
               >
                 <Eye className="w-3.5 h-3.5 text-[#457B9D]" />
                 <span>Guide</span>
@@ -680,7 +1172,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
               <button
                 type="button"
                 onClick={onExitTest}
-                className="p-1.5 rounded-lg text-[#457B9D] hover:text-[#123A57] cursor-pointer"
+                className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-lg text-[#457B9D] hover:text-[#123A57] cursor-pointer"
                 aria-label="Exit Lab Assessment"
                 title="Exit Lab"
               >
@@ -689,7 +1181,6 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
             </div>
           </div>
 
-          {/* Compact Collapsible Task / Solution Drawer — overlays cleanly without breaking 100vh */}
           {showTaskDrawer && (
             <div className="mt-2 pt-2 border-t border-[#CFE3E2]/80 space-y-2 text-xs animate-panel-enter">
               <p className="text-[#457B9D] leading-snug">{activeTestModule.testPrompt}</p>
@@ -699,14 +1190,14 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
                   className={`rounded-xl px-3 py-2 border flex flex-wrap items-center justify-between gap-2 ${
                     testFeedback.passed
                       ? 'bg-[#A8DADC]/25 border-[#457B9D]/45 text-[#123A57]'
-                      : 'bg-[#FFF5F5] border-[#E63946]/35 text-[#123A57]'
+                      : 'bg-[#FFE7A8]/35 border-[#C7A66A] text-[#123A57]'
                   }`}
                 >
                   <div className="flex items-center gap-2">
                     {testFeedback.passed ? (
                       <CheckCircle2 className="w-4 h-4 text-[#457B9D] shrink-0" />
                     ) : (
-                      <XCircle className="w-4 h-4 text-[#E63946] shrink-0" />
+                      <Sparkles className="w-4 h-4 text-[#C7A66A] shrink-0" />
                     )}
                     <span>{testFeedback.feedback}</span>
                   </div>
@@ -769,6 +1260,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
                 gate={gate}
                 isSelected={selectedGate === gate.type}
                 shortcutFlash={shortcutFlashKey === gate.type}
+                showMath={uxPrefs.showMath}
                 onSelect={setSelectedGate}
                 onQuickAppend={handleQuickAppend}
                 onInspectHover={setHoveredGate}
@@ -777,7 +1269,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
           </div>
 
           {/* Plain-English Active Gate Inspector Footer */}
-          <div className="mt-2 pt-2.5 border-t border-[#CFE3E2] shrink-0 space-y-2">
+          <div className="mt-2 pt-2 border-t border-[#CFE3E2] shrink-0 space-y-2">
             <p className="text-xs text-[#457B9D] leading-snug px-0.5">
               <strong className="text-[#123A57]">{activeGateDef.name}:</strong>{' '}
               {activeGateDef.plainEnglishTip}
@@ -785,7 +1277,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
             <button
               type="button"
               onClick={() => handleQuickAppend(selectedGate)}
-              className="qsb-btn-press w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-xs font-bold text-white cursor-pointer"
+              className="qsb-btn-press w-full min-h-[44px] px-3 py-1.5 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-xs font-bold text-white cursor-pointer"
             >
               + Add {selectedGate} to q[{inspectQubit}]
             </button>
@@ -794,23 +1286,44 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
 
         {/* CENTER WORKSPACE: Circuit Canvas */}
         <section className="qsb-glass rounded-2xl p-4 flex flex-col min-h-0">
-          <div className="flex items-center justify-between gap-2 pb-2.5 shrink-0">
+          <div className="flex items-center justify-between gap-2 pb-2 shrink-0">
             <div className="min-w-0">
-              <h2 className="font-display text-sm font-bold text-[#123A57]">
-                Circuit Wires
-              </h2>
+              <div className="flex items-center gap-2">
+                <h2 className="font-display text-sm font-bold text-[#123A57]">
+                  Circuit Wires
+                </h2>
+                <GlossaryTooltip
+                  term="Superposition"
+                  label="How gates work"
+                  isFirstUseUnseen={!uxPrefs.seenGlossaryTerms.includes('Superposition')}
+                  onMarkSeen={handleMarkGlossarySeen}
+                  className="text-[11px]"
+                />
+              </div>
               <p className="text-xs text-[#457B9D] leading-snug truncate">
                 {statusSummary}
               </p>
             </div>
 
-            <span className="px-2.5 py-1 rounded-lg bg-[#F6FBF8] border border-[#CFE3E2] text-xs font-mono font-semibold text-[#123A57] tabular-nums shrink-0">
-              {stepCursor === null
-                ? 'Final State'
-                : stepCursor < 0
-                ? 'Initial |0…0⟩'
-                : `Step t${stepCursor + 1} / ${MAX_STEPS}`}
-            </span>
+            <div className="flex items-center gap-1.5 shrink-0">
+              {undoStack.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleUndo}
+                  title="Undo last edit (Ctrl/Cmd+Z)"
+                  className="min-h-[36px] px-2.5 rounded-lg bg-white border border-[#CFE3E2] hover:border-[#457B9D] text-xs font-semibold text-[#123A57] cursor-pointer"
+                >
+                  Undo
+                </button>
+              )}
+              <span className="px-2.5 py-1.5 rounded-lg bg-[#F6FBF8] border border-[#CFE3E2] text-xs font-mono font-semibold text-[#123A57] tabular-nums shrink-0">
+                {stepCursor === null
+                  ? 'Final State'
+                  : stepCursor < 0
+                  ? 'Initial |0…0⟩'
+                  : `Step t${stepCursor + 1} / ${MAX_STEPS}`}
+              </span>
+            </div>
           </div>
 
           <CircuitCanvas
@@ -818,6 +1331,8 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
             grid={grid}
             inspectQubit={inspectQubit}
             selectedGate={selectedGate}
+            hoveredGate={hoveredGate}
+            suggestedNextSlot={suggestedNextSlot}
             stepCursor={stepCursor}
             isPlaying={isPlaying}
             lastRippleKey={lastRippleKey}
@@ -834,8 +1349,17 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
             onCycleCnotTarget={handleCycleCnotTarget}
           />
 
-          <div className="flex items-center justify-between pt-2.5 text-[11px] font-mono text-[#457B9D] shrink-0">
-            <span>Tip: Click ● or ⊕ on CNOT to retarget wire</span>
+          <div className="flex items-center justify-between pt-2 text-[11px] font-mono text-[#457B9D] shrink-0">
+            <span className="inline-flex items-center gap-1.5">
+              <span>Tip: Click ● or ⊕ on</span>
+              <GlossaryTooltip
+                term="CNOT"
+                label="CNOT"
+                isFirstUseUnseen={!uxPrefs.seenGlossaryTerms.includes('CNOT')}
+                onMarkSeen={handleMarkGlossarySeen}
+              />
+              <span>to retarget wire</span>
+            </span>
             <button
               type="button"
               onClick={() => onNavigate('/labs')}
@@ -847,10 +1371,10 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
         </section>
 
         {/* RIGHT INSPECTOR: Bloch Sphere | Probabilities | Coin Flip Lab */}
-        <aside className="qsb-glass rounded-2xl p-3.5 flex flex-col min-h-0">
+        <aside className="qsb-glass rounded-2xl p-3 flex flex-col min-h-0 gap-2">
           <InspectorTabs activeTab={inspectorTab} onSelectTab={setInspectorTab} />
 
-          <div className="flex-1 min-h-0 overflow-y-auto pt-3 pr-0.5">
+          <div className="flex-1 min-h-0 overflow-y-auto pt-1 pr-0.5 space-y-2.5">
             {inspectorTab === 'bloch' && (
               <BlochSphere
                 vector={activeBloch}
@@ -858,6 +1382,9 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
                 selectedQubit={inspectQubit}
                 collapsePulseKey={collapsePulseKey}
                 collapsedResultLabel={shotResults?.lastCollapsedLabel ?? null}
+                showMath={uxPrefs.showMath}
+                seenGlossaryTerms={uxPrefs.seenGlossaryTerms}
+                onMarkGlossarySeen={handleMarkGlossarySeen}
                 onSelectQubit={onChangeInspectQubit}
               />
             )}
@@ -866,6 +1393,9 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
               <ProbabilityBars
                 probabilities={currentSnapshot.probabilities}
                 shotResults={shotResults}
+                showMath={uxPrefs.showMath}
+                seenGlossaryTerms={uxPrefs.seenGlossaryTerms}
+                onMarkGlossarySeen={handleMarkGlossarySeen}
                 onRunShots={handleRunShots}
               />
             )}
@@ -873,6 +1403,44 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
             {inspectorTab === 'coin' && (
               <CoinFlipLab probZeroOnQ0={q0Prob0} isHActiveOnQ0={isHActiveOnQ0} />
             )}
+
+            {/* Plain-Language "What changed?" Expander + Unified Show Math Toggle */}
+            <div className="rounded-xl border border-[#CFE3E2] bg-white/90 overflow-hidden">
+              <div className="flex items-center justify-between gap-2 px-3 py-1.5 border-b border-[#CFE3E2]/60 bg-[#F6FBF8]/70">
+                <button
+                  type="button"
+                  aria-expanded={whatChangedOpen}
+                  onClick={() => setWhatChangedOpen((v) => !v)}
+                  className="inline-flex items-center gap-1.5 min-h-[34px] text-xs font-semibold text-[#123A57] cursor-pointer"
+                >
+                  <span>What changed?</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 text-[#457B9D] transition-transform ${
+                      whatChangedOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+
+                <button
+                  type="button"
+                  aria-pressed={uxPrefs.showMath}
+                  onClick={() => onUpdateUxPrefs({ showMath: !uxPrefs.showMath })}
+                  className={`min-h-[30px] px-2.5 rounded-lg border text-[11px] font-mono font-semibold cursor-pointer transition-colors ${
+                    uxPrefs.showMath
+                      ? 'bg-[#123A57] border-[#123A57] text-white'
+                      : 'bg-white border-[#CFE3E2] text-[#457B9D] hover:text-[#123A57]'
+                  }`}
+                >
+                  {uxPrefs.showMath ? 'Hide math' : 'Show math'}
+                </button>
+              </div>
+
+              {whatChangedOpen && (
+                <p className="px-3 py-2.5 text-xs text-[#457B9D] leading-relaxed animate-panel-enter">
+                  {whatChangedSummary}
+                </p>
+              )}
+            </div>
           </div>
         </aside>
       </div>
@@ -906,14 +1474,14 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
       <div className="lg:hidden space-y-3">
         {mobileTab === 'gates' && (
           <section className="qsb-glass rounded-2xl p-4 space-y-3 animate-panel-enter">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <h2 className="font-display text-sm font-bold text-[#123A57]">
                 Quantum Gates
               </h2>
               <button
                 type="button"
                 onClick={() => handleQuickAppend(selectedGate)}
-                className="min-h-[40px] px-3 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-xs font-bold text-white cursor-pointer"
+                className="min-h-[44px] px-3 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-xs font-bold text-white cursor-pointer"
               >
                 + Add {selectedGate} to q[{inspectQubit}]
               </button>
@@ -925,9 +1493,13 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
                   key={gate.type}
                   gate={gate}
                   isSelected={selectedGate === gate.type}
+                  showMath={uxPrefs.showMath}
                   onSelect={(type) => {
                     setSelectedGate(type);
-                    showToast(`${type} selected — switch to Circuit tab to place.`);
+                    showToast({
+                      message: `${type} selected — switch to Circuit tab to place.`,
+                      tone: 'mint',
+                    });
                   }}
                   onQuickAppend={handleQuickAppend}
                 />
@@ -940,13 +1512,24 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
           <section className="qsb-glass rounded-2xl p-4 space-y-3 animate-panel-enter">
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs font-medium text-[#123A57]">{statusSummary}</p>
-              <button
-                type="button"
-                onClick={handleClearCircuit}
-                className="min-h-[38px] px-2.5 rounded-lg border border-[#CFE3E2] bg-white text-xs font-semibold text-[#457B9D] cursor-pointer shrink-0"
-              >
-                Reset
-              </button>
+              <div className="flex items-center gap-1.5 shrink-0">
+                {undoStack.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleUndo}
+                    className="min-h-[44px] px-3 rounded-xl border border-[#CFE3E2] bg-white text-xs font-semibold text-[#123A57] cursor-pointer"
+                  >
+                    Undo
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={handleClearCircuit}
+                  className="min-h-[44px] px-3 rounded-xl border border-[#CFE3E2] bg-white text-xs font-semibold text-[#457B9D] cursor-pointer shrink-0"
+                >
+                  Reset
+                </button>
+              </div>
             </div>
 
             <CircuitCanvas
@@ -954,6 +1537,8 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
               grid={grid}
               inspectQubit={inspectQubit}
               selectedGate={selectedGate}
+              hoveredGate={hoveredGate}
+              suggestedNextSlot={suggestedNextSlot}
               stepCursor={stepCursor}
               isPlaying={isPlaying}
               lastRippleKey={lastRippleKey}
@@ -1028,6 +1613,9 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
                 selectedQubit={inspectQubit}
                 collapsePulseKey={collapsePulseKey}
                 collapsedResultLabel={shotResults?.lastCollapsedLabel ?? null}
+                showMath={uxPrefs.showMath}
+                seenGlossaryTerms={uxPrefs.seenGlossaryTerms}
+                onMarkGlossarySeen={handleMarkGlossarySeen}
                 onSelectQubit={onChangeInspectQubit}
               />
             )}
@@ -1035,12 +1623,51 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
               <ProbabilityBars
                 probabilities={currentSnapshot.probabilities}
                 shotResults={shotResults}
+                showMath={uxPrefs.showMath}
+                seenGlossaryTerms={uxPrefs.seenGlossaryTerms}
+                onMarkGlossarySeen={handleMarkGlossarySeen}
                 onRunShots={handleRunShots}
               />
             )}
             {inspectorTab === 'coin' && (
               <CoinFlipLab probZeroOnQ0={q0Prob0} isHActiveOnQ0={isHActiveOnQ0} />
             )}
+
+            <div className="rounded-xl border border-[#CFE3E2] bg-white/90 overflow-hidden">
+              <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-[#CFE3E2]/60 bg-[#F6FBF8]/70">
+                <button
+                  type="button"
+                  aria-expanded={whatChangedOpen}
+                  onClick={() => setWhatChangedOpen((v) => !v)}
+                  className="inline-flex items-center gap-1.5 min-h-[38px] text-xs font-semibold text-[#123A57] cursor-pointer"
+                >
+                  <span>What changed?</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 text-[#457B9D] transition-transform ${
+                      whatChangedOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+
+                <button
+                  type="button"
+                  aria-pressed={uxPrefs.showMath}
+                  onClick={() => onUpdateUxPrefs({ showMath: !uxPrefs.showMath })}
+                  className={`min-h-[38px] px-3 rounded-lg border text-xs font-mono font-semibold cursor-pointer ${
+                    uxPrefs.showMath
+                      ? 'bg-[#123A57] border-[#123A57] text-white'
+                      : 'bg-white border-[#CFE3E2] text-[#457B9D]'
+                  }`}
+                >
+                  {uxPrefs.showMath ? 'Hide math' : 'Show math'}
+                </button>
+              </div>
+              {whatChangedOpen && (
+                <p className="px-3 py-2.5 text-xs text-[#457B9D] leading-relaxed">
+                  {whatChangedSummary}
+                </p>
+              )}
+            </div>
           </section>
         )}
 

@@ -81,7 +81,7 @@ export const Hero: React.FC<HeroProps> = ({
           <button
             type="button"
             onClick={onOpenLevelSelector}
-            className="qsb-btn-press inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white/90 hover:bg-[#F6FBF8] border border-[#CFE3E2] hover:border-[#C7A66A] text-xs text-[#123A57] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57]"
+            className="qsb-btn-press min-h-[44px] inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/90 hover:bg-[#F6FBF8] border border-[#CFE3E2] hover:border-[#C7A66A] text-xs text-[#123A57] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57]"
           >
             <SlidersHorizontal className="w-3.5 h-3.5 text-[#C7A66A]" />
             <span className="font-medium">
@@ -103,7 +103,7 @@ export const Hero: React.FC<HeroProps> = ({
             <button
               type="button"
               onClick={onStartBasics}
-              className="qsb-btn-press inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-white text-sm font-bold cursor-pointer whitespace-nowrap shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57]"
+              className="qsb-btn-press min-h-[44px] inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-white text-sm font-bold cursor-pointer whitespace-nowrap shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57]"
             >
               <Compass className="w-4 h-4 text-[#A8DADC]" />
               <span>Start Level 0</span>
@@ -113,7 +113,7 @@ export const Hero: React.FC<HeroProps> = ({
             <button
               type="button"
               onClick={onOpenStudio}
-              className="qsb-btn-press inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/90 hover:bg-[#F6FBF8] border border-[#CFE3E2] hover:border-[#457B9D] text-[#123A57] text-sm font-semibold cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57]"
+              className="qsb-btn-press min-h-[44px] inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/90 hover:bg-[#F6FBF8] border border-[#CFE3E2] hover:border-[#457B9D] text-[#123A57] text-sm font-semibold cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57]"
             >
               <Cpu className="w-4 h-4 text-[#457B9D]" />
               <span>I already know the basics</span>

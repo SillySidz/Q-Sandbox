@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Analytics } from '@vercel/analytics/react';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
@@ -25,24 +25,37 @@ import {
   MAX_STEPS,
   buildPreset,
   createEmptyGrid,
+  decodeCircuitCompact,
+  encodeCircuitCompact,
+  evaluateLabWithGentleGuidance,
+  parseShareableCircuitFromUrl,
 } from './lib/quantumEngine';
 import {
   CareerAccessRecord,
   DeviceBootcampRecord,
   ExperienceLevel,
+  LastActivitySnapshot,
   PlacementChoice,
+  UserUxPreferences,
   generateAdvancedCredentialId,
   generateCredentialId,
   loadCareerAccessRecord,
   loadCompletedChapters,
   loadDeviceBootcampRecord,
   loadExperienceLevel,
+  loadLastActivity,
   loadPlacementChoice,
+  loadSavedCircuit,
+  loadUxPreferences,
+  saveCircuitSnapshot,
   saveCompletedChapters,
   saveDeviceBootcampRecord,
   saveExperienceLevel,
+  saveLastActivity,
   savePlacementChoice,
+  saveUxPreferences,
 } from './lib/deviceCredential';
+import { playUiSound } from './lib/soundEffects';
 import {
   SITE_ORIGIN,
   normalizeAppPath,
@@ -116,18 +129,71 @@ function upsertDynamicBreadcrumbSchema(
   script.textContent = JSON.stringify(schema);
 }
 
+interface InitialCircuitSetup {
+  numQubits: number;
+  inspectQubit: number;
+  grid: CircuitGrid;
+  banner: string | null;
+  restored: boolean;
+}
+
+function resolveInitialCircuit(): InitialCircuitSetup {
+  if (typeof window !== 'undefined') {
+    const shared = parseShareableCircuitFromUrl(window.location.search);
+    if (shared) {
+      return {
+        numQubits: shared.numQubits,
+        inspectQubit: shared.inspectQubit,
+        grid: shared.grid,
+        banner: 'Shared circuit loaded from link.',
+        restored: false,
+      };
+    }
+
+    const saved = loadSavedCircuit();
+    if (saved) {
+      const decoded = decodeCircuitCompact(saved.encodedCircuit, saved.numQubits);
+      if (decoded) {
+        return {
+          numQubits: saved.numQubits,
+          inspectQubit: Math.min(saved.inspectQubit, saved.numQubits - 1),
+          grid: decoded,
+          banner: null,
+          restored: true,
+        };
+      }
+    }
+  }
+
+  const preset = buildPreset('superposition');
+  return {
+    numQubits: preset.numQubits,
+    inspectQubit: preset.inspectQubit,
+    grid: preset.grid,
+    banner: 'Preset Loaded: Superposition (H Gate)',
+    restored: false,
+  };
+}
+
 export default function App() {
-  const initialPreset = buildPreset('superposition');
+  const initialSetupRef = useRef<InitialCircuitSetup | null>(null);
+  if (!initialSetupRef.current) {
+    initialSetupRef.current = resolveInitialCircuit();
+  }
+  const initialSetup = initialSetupRef.current;
 
   const [currentPath, setCurrentPath] = useState<string>(() => getInitialAppPath());
-  const [numQubits, setNumQubits] = useState<number>(initialPreset.numQubits);
-  const [grid, setGrid] = useState<CircuitGrid>(initialPreset.grid);
-  const [inspectQubit, setInspectQubit] = useState<number>(initialPreset.inspectQubit);
+  const [numQubits, setNumQubits] = useState<number>(initialSetup.numQubits);
+  const [grid, setGrid] = useState<CircuitGrid>(initialSetup.grid);
+  const [inspectQubit, setInspectQubit] = useState<number>(initialSetup.inspectQubit);
   const [activeBannerMessage, setActiveBannerMessage] = useState<string | null>(
-    'Preset Loaded: Superposition (H Gate)'
+    initialSetup.banner
+  );
+  const [restoredFromLastSession, setRestoredFromLastSession] = useState<boolean>(
+    initialSetup.restored
   );
 
-  // Per-device Bootcamp Assessment & Credential State
+  // Per-device Bootcamp Assessment, Resume & UX Preferences State
   const [deviceRecord, setDeviceRecord] = useState<DeviceBootcampRecord>(() =>
     loadDeviceBootcampRecord()
   );
@@ -143,7 +209,11 @@ export default function App() {
   const [completedChapters, setCompletedChapters] = useState<number[]>(() =>
     loadCompletedChapters()
   );
-  // Non-blocking: level switcher opens on demand from Hero or Header, never blocks entry
+  const [lastActivity, setLastActivity] = useState<LastActivitySnapshot | null>(() =>
+    loadLastActivity()
+  );
+  const [uxPrefs, setUxPrefs] = useState<UserUxPreferences>(() => loadUxPreferences());
+
   const [isLevelModalOpen, setIsLevelModalOpen] = useState<boolean>(false);
   const [bootcampTrackFilter, setBootcampTrackFilter] = useState<
     'all' | 'foundations' | 'advanced'
@@ -156,8 +226,75 @@ export default function App() {
   const [activeTestModuleId, setActiveTestModuleId] = useState<number | null>(null);
   const [testFeedback, setTestFeedback] = useState<BootcampVerificationResult | null>(null);
   const [isCertificateOpen, setIsCertificateOpen] = useState<boolean>(false);
+  const [isFocusMode, setIsFocusMode] = useState<boolean>(false);
+  const [justPassedLabKey, setJustPassedLabKey] = useState<number>(0);
+  const [savedIndicatorVisible, setSavedIndicatorVisible] = useState<boolean>(false);
+  const savedTimerRef = useRef<number | null>(null);
 
   const activeRoute = resolveRoute(currentPath);
+
+  const triggerSavedNotice = useCallback(() => {
+    setSavedIndicatorVisible(true);
+    if (savedTimerRef.current) {
+      window.clearTimeout(savedTimerRef.current);
+    }
+    savedTimerRef.current = window.setTimeout(() => {
+      setSavedIndicatorVisible(false);
+    }, 2600);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (savedTimerRef.current) {
+        window.clearTimeout(savedTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Sync UX Preferences to localStorage & document motion attribute
+  useEffect(() => {
+    saveUxPreferences(uxPrefs);
+    document.documentElement.dataset.motion = uxPrefs.motionIntensity;
+  }, [uxPrefs]);
+
+  const handleUpdateUxPrefs = useCallback((patch: Partial<UserUxPreferences>) => {
+    setUxPrefs((prev) => ({ ...prev, ...patch }));
+  }, []);
+
+  const recordActivity = useCallback(
+    (patch: Partial<LastActivitySnapshot> & { lastPath: string; lastTitle: string }) => {
+      setLastActivity((prev) => {
+        const next: LastActivitySnapshot = {
+          lastPath: patch.lastPath,
+          lastLevel:
+            patch.lastLevel !== undefined ? patch.lastLevel : prev?.lastLevel ?? experienceLevel,
+          lastLessonId:
+            patch.lastLessonId !== undefined ? patch.lastLessonId : prev?.lastLessonId ?? null,
+          lastLabId: patch.lastLabId !== undefined ? patch.lastLabId : prev?.lastLabId ?? null,
+          lastTitle: patch.lastTitle,
+          updatedAt: new Date().toISOString(),
+        };
+        saveLastActivity(next);
+        return next;
+      });
+    },
+    [experienceLevel]
+  );
+
+  // Auto-save circuit edits locally
+  const firstCircuitRenderRef = useRef(true);
+  useEffect(() => {
+    if (firstCircuitRenderRef.current) {
+      firstCircuitRenderRef.current = false;
+      return;
+    }
+    saveCircuitSnapshot({
+      numQubits,
+      inspectQubit,
+      encodedCircuit: encodeCircuitCompact(grid, numQubits),
+      updatedAt: new Date().toISOString(),
+    });
+  }, [grid, inspectQubit, numQubits]);
 
   const activeTestModule =
     activeTestModuleId !== null
@@ -225,7 +362,47 @@ export default function App() {
       window.history.pushState({}, '', route.canonicalPath);
     }
     setCurrentPath(route.canonicalPath);
+    if (route.id !== 'studio') {
+      setIsFocusMode(false);
+    }
+
+    if (route.id === 'basics') {
+      recordActivity({
+        lastPath: '/basics',
+        lastLevel: 'level0',
+        lastTitle: 'Level 0 · First Contact',
+      });
+    } else if (route.id === 'studio') {
+      recordActivity({
+        lastPath: '/studio',
+        lastTitle: activeTestModule
+          ? `Lab ${activeTestModule.id}: ${activeTestModule.skillTag}`
+          : 'Circuit Studio',
+      });
+    } else if (route.id === 'labs') {
+      recordActivity({
+        lastPath: '/labs',
+        lastTitle: '10-Lab Quantum Bootcamp',
+      });
+    } else if (route.id === 'learn') {
+      recordActivity({
+        lastPath: '/learn',
+        lastLevel: experienceLevel || 'level1',
+        lastTitle: 'Guided Learning Path',
+      });
+    }
+
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleRevertRestoredCircuit = () => {
+    const starter = buildPreset('superposition');
+    setRestoredFromLastSession(false);
+    setNumQubits(starter.numQubits);
+    setGrid(starter.grid);
+    setInspectQubit(starter.inspectQubit);
+    setTestFeedback(null);
+    triggerSavedNotice();
   };
 
   const handleChangeNumQubits = (nextCount: number) => {
@@ -247,6 +424,7 @@ export default function App() {
       }
     }
 
+    setRestoredFromLastSession(false);
     setNumQubits(clamped);
     setGrid(nextGrid);
     if (inspectQubit >= clamped) {
@@ -254,28 +432,37 @@ export default function App() {
     }
     setTestFeedback(null);
     setActiveBannerMessage(`${clamped}-Qubit Register Active`);
+    triggerSavedNotice();
   };
 
   const handleLoadPreset = (presetId: 'superposition' | 'bell' | 'teleportation') => {
     const preset = buildPreset(presetId);
+    setRestoredFromLastSession(false);
     setActiveTestModuleId(null);
     setTestFeedback(null);
     setNumQubits(preset.numQubits);
     setGrid(preset.grid);
     setInspectQubit(preset.inspectQubit);
     setActiveBannerMessage(`Preset: ${preset.label}`);
+    triggerSavedNotice();
     if (activeRoute.id !== 'studio') {
       navigateTo('/studio');
     }
   };
 
   const handleStartModuleTest = (mod: BootcampModule) => {
+    setRestoredFromLastSession(false);
     setNumQubits(mod.numQubits);
     setGrid(createEmptyGrid(mod.numQubits, MAX_STEPS));
     setInspectQubit(mod.inspectQubit);
     setActiveTestModuleId(mod.id);
     setTestFeedback(null);
     setActiveBannerMessage(`Assessment Mode: Lab ${mod.id}`);
+    recordActivity({
+      lastPath: '/studio',
+      lastLabId: mod.id,
+      lastTitle: `Lab ${mod.id}: ${mod.skillTag}`,
+    });
     navigateTo('/studio');
   };
 
@@ -288,10 +475,14 @@ export default function App() {
 
   const handleVerifyTest = () => {
     if (!activeTestModule) return;
-    const result = activeTestModule.verifyCircuit(grid, numQubits);
+    const result = evaluateLabWithGentleGuidance(activeTestModule, grid, numQubits);
     setTestFeedback(result);
 
     if (result.passed) {
+      setJustPassedLabKey((k) => k + 1);
+      playUiSound('success', uxPrefs.soundEnabled);
+      triggerSavedNotice();
+
       setDeviceRecord((prev) => {
         const nextCompleted = prev.completedModules.includes(activeTestModule.id)
           ? prev.completedModules
@@ -325,7 +516,7 @@ export default function App() {
         };
 
         if (justUnlockedCredential) {
-          setTimeout(() => setIsCertificateOpen(true), 450);
+          setTimeout(() => setIsCertificateOpen(true), 520);
         }
 
         return nextRecord;
@@ -346,11 +537,13 @@ export default function App() {
 
   const handleApplyTestSolution = () => {
     if (!activeTestModule) return;
+    setRestoredFromLastSession(false);
     setNumQubits(activeTestModule.numQubits);
     setGrid(activeTestModule.buildGrid());
     setInspectQubit(activeTestModule.inspectQubit);
     setTestFeedback(null);
     setActiveBannerMessage(`Solution Loaded for Lab ${activeTestModule.id}`);
+    triggerSavedNotice();
   };
 
   const handleExitTest = () => {
@@ -364,6 +557,7 @@ export default function App() {
       ...prev,
       holderName: name,
     }));
+    triggerSavedNotice();
   };
 
   const handlePracticeLevelInSimulator = (levelId: number) => {
@@ -383,6 +577,7 @@ export default function App() {
 
   const handleLaunchClassroomDemo = () => {
     const preset = buildPreset('bell');
+    setRestoredFromLastSession(false);
     setActiveTestModuleId(null);
     setTestFeedback(null);
     setNumQubits(preset.numQubits);
@@ -402,6 +597,7 @@ export default function App() {
       setPlacementChoice(placement);
       savePlacementChoice(placement);
     }
+    triggerSavedNotice();
     setIsLevelModalOpen(false);
 
     if (level === 'level0') {
@@ -424,6 +620,7 @@ export default function App() {
       choice === 'nothing' ? 'level0' : choice === 'bits' ? 'level1' : 'level2';
     setExperienceLevel(mappedLevel);
     saveExperienceLevel(mappedLevel);
+    triggerSavedNotice();
     if (!goNow) return;
     if (choice === 'nothing') {
       navigateTo('/basics');
@@ -442,6 +639,28 @@ export default function App() {
       saveCompletedChapters(next);
       return next;
     });
+    triggerSavedNotice();
+  };
+
+  const handleSelectLesson = (lessonId: number, title: string) => {
+    recordActivity({
+      lastPath: '/learn',
+      lastLevel: experienceLevel || 'level1',
+      lastLessonId: lessonId,
+      lastTitle: title,
+    });
+  };
+
+  const handleResumeActivity = () => {
+    if (!lastActivity) {
+      navigateTo('/studio');
+      return;
+    }
+    if (lastActivity.lastLabId && lastActivity.lastPath === '/studio') {
+      handleStartModuleTestById(lastActivity.lastLabId);
+      return;
+    }
+    navigateTo(lastActivity.lastPath);
   };
 
   const isStudioRoute = activeRoute.id === 'studio';
@@ -452,21 +671,54 @@ export default function App() {
         isStudioRoute ? 'min-h-screen lg:h-screen lg:overflow-hidden' : 'min-h-screen'
       }`}
     >
-      <Header
-        activePageId={activeRoute.id}
-        completedLabsCount={deviceRecord.completedModules.length}
-        totalLabsCount={BOOTCAMP_MODULES.length}
-        experienceLevel={experienceLevel}
-        onNavigate={navigateTo}
-        onOpenLevelSelector={() => setIsLevelModalOpen(true)}
-      />
+      {/* Accessible Skip Links for keyboard and screen reader users */}
+      <div className="sr-only focus-within:not-sr-only focus-within:fixed focus-within:top-2 focus-within:left-2 focus-within:z-50 focus-within:flex focus-within:gap-2">
+        <a
+          href="#main-workspace"
+          className="px-4 py-2.5 rounded-xl bg-[#123A57] text-white text-xs font-bold shadow-lg"
+        >
+          Skip to main content
+        </a>
+        <a
+          href="/studio"
+          onClick={(e) => {
+            e.preventDefault();
+            navigateTo('/studio');
+          }}
+          className="px-4 py-2.5 rounded-xl bg-[#457B9D] text-white text-xs font-bold shadow-lg"
+        >
+          Skip to Studio
+        </a>
+      </div>
 
-      <main className={isStudioRoute ? 'flex-1 min-h-0 overflow-hidden' : 'flex-1'}>
+      {!(isStudioRoute && isFocusMode) && (
+        <Header
+          activePageId={activeRoute.id}
+          completedLabsCount={deviceRecord.completedModules.length}
+          totalLabsCount={BOOTCAMP_MODULES.length}
+          experienceLevel={experienceLevel}
+          savedIndicatorVisible={savedIndicatorVisible}
+          onNavigate={navigateTo}
+          onOpenLevelSelector={() => setIsLevelModalOpen(true)}
+        />
+      )}
+
+      <main
+        id="main-workspace"
+        tabIndex={-1}
+        className={`outline-none ${
+          isStudioRoute ? 'flex-1 min-h-0 overflow-hidden' : 'flex-1'
+        }`}
+      >
         {activeRoute.id === 'home' && (
           <HomePageView
             experienceLevel={experienceLevel}
             placementChoice={placementChoice}
             completedLabsCount={deviceRecord.completedModules.length}
+            lastActivity={lastActivity}
+            uxPrefs={uxPrefs}
+            onUpdateUxPrefs={handleUpdateUxPrefs}
+            onResumeActivity={handleResumeActivity}
             onNavigate={navigateTo}
             onSelectPlacement={handleSelectPlacement}
             onOpenLevelSelector={() => setIsLevelModalOpen(true)}
@@ -497,10 +749,20 @@ export default function App() {
             isCurrentAnswerRevealed={isCurrentAnswerRevealed}
             testFeedback={testFeedback}
             allTestsCompleted={allTestsCompleted}
+            uxPrefs={uxPrefs}
+            onUpdateUxPrefs={handleUpdateUxPrefs}
+            restoredFromLastSession={restoredFromLastSession}
+            onRevertRestoredCircuit={handleRevertRestoredCircuit}
+            onDismissRestoredBanner={() => setRestoredFromLastSession(false)}
+            savedIndicatorVisible={savedIndicatorVisible}
+            isFocusMode={isFocusMode}
+            onToggleFocusMode={() => setIsFocusMode((v) => !v)}
+            justPassedLabKey={justPassedLabKey}
             onChangeNumQubits={handleChangeNumQubits}
             onChangeGrid={(next) => {
               setGrid(next);
               setTestFeedback(null);
+              triggerSavedNotice();
             }}
             onChangeInspectQubit={setInspectQubit}
             onLoadPreset={handleLoadPreset}
@@ -531,6 +793,9 @@ export default function App() {
             completedChapters={completedChapters}
             completedLabsCount={deviceRecord.completedModules.length}
             totalLabsCount={BOOTCAMP_MODULES.length}
+            uxPrefs={uxPrefs}
+            onUpdateUxPrefs={handleUpdateUxPrefs}
+            onSelectLesson={handleSelectLesson}
             onToggleChapterComplete={handleToggleChapterComplete}
             onNavigate={navigateTo}
             onPracticeLevelInSimulator={handlePracticeLevelInSimulator}

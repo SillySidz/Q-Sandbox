@@ -22,6 +22,8 @@ interface VideoExplainerSectionProps {
   initialVideoIndex?: number;
   initialMediaTab?: 'video' | 'handwritten_notes';
   selectionVersion?: number;
+  showMath?: boolean;
+  onToggleShowMath?: () => void;
   onUpdatePersonalNotes?: (levelId: number, notes: string) => void;
   onSelectLevel?: (levelId: number) => void;
   onPracticeInSimulator?: (levelId: number) => void;
@@ -33,6 +35,8 @@ export const VideoExplainerSection: React.FC<VideoExplainerSectionProps> = ({
   initialVideoIndex = 0,
   initialMediaTab = 'video',
   selectionVersion = 0,
+  showMath = false,
+  onToggleShowMath,
   onUpdatePersonalNotes,
   onSelectLevel,
   onPracticeInSimulator,
@@ -349,21 +353,35 @@ export const VideoExplainerSection: React.FC<VideoExplainerSectionProps> = ({
           </div>
         </div>
 
-        {/* Formulas in Plain English */}
-        <div className="pt-2 border-t border-[#D6E9E8]">
-          <span className="text-[11px] font-bold text-[#1D3557] uppercase tracking-wider block mb-1.5">
-            Formulas in Plain English:
-          </span>
-          <div className="flex flex-wrap gap-2 text-xs">
-            {data.aiSummary.examFormulasInPlainEnglish.map((formula, idx) => (
-              <span
-                key={idx}
-                className="bg-white border border-[#CFE3E2] px-3 py-1.5 rounded-md font-mono text-[#1D3557] text-[11px]"
+        {/* Formulas in Plain English — Hidden by default until Show Math is enabled */}
+        <div className="pt-2 border-t border-[#D6E9E8] space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold text-[#1D3557] uppercase tracking-wider">
+              Math &amp; Equations
+            </span>
+            {onToggleShowMath && (
+              <button
+                type="button"
+                aria-pressed={showMath}
+                onClick={onToggleShowMath}
+                className="min-h-[38px] px-3 py-1 rounded-lg border border-[#CFE3E2] bg-white hover:border-[#457B9D] text-xs font-semibold text-[#1D3557] cursor-pointer"
               >
-                {formula}
-              </span>
-            ))}
+                {showMath ? 'Hide math' : 'Show math'}
+              </button>
+            )}
           </div>
+          {showMath && (
+            <div className="flex flex-wrap gap-2 text-xs animate-panel-enter">
+              {data.aiSummary.examFormulasInPlainEnglish.map((formula, idx) => (
+                <span
+                  key={idx}
+                  className="bg-white border border-[#CFE3E2] px-3 py-1.5 rounded-md font-mono text-[#1D3557] text-[11px]"
+                >
+                  {formula}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { BlochVector } from '../lib/quantumEngine';
+import { GlossaryConceptKey, GlossaryTooltip } from './GlossaryTooltip';
 
 interface BlochSphereProps {
   vector: BlochVector;
@@ -8,6 +9,9 @@ interface BlochSphereProps {
   selectedQubit: number;
   collapsePulseKey?: number;
   collapsedResultLabel?: string | null;
+  showMath?: boolean;
+  seenGlossaryTerms?: string[];
+  onMarkGlossarySeen?: (term: GlossaryConceptKey) => void;
   onSelectQubit: (qubitIndex: number) => void;
 }
 
@@ -27,6 +31,9 @@ export const BlochSphere: React.FC<BlochSphereProps> = ({
   selectedQubit,
   collapsePulseKey = 0,
   collapsedResultLabel = null,
+  showMath = false,
+  seenGlossaryTerms = [],
+  onMarkGlossarySeen,
   onSelectQubit,
 }) => {
   const [animatedVec, setAnimatedVec] = useState({
@@ -37,7 +44,6 @@ export const BlochSphere: React.FC<BlochSphereProps> = ({
   const [trailVec, setTrailVec] = useState<{ x: number; y: number; z: number } | null>(
     null
   );
-  const [showMath, setShowMath] = useState(false);
   const [isPulsing, setIsPulsing] = useState(false);
   const currentRef = useRef({ x: vector.x, y: vector.y, z: vector.z });
 
@@ -76,7 +82,6 @@ export const BlochSphere: React.FC<BlochSphereProps> = ({
 
     const tick = (now: number) => {
       const t = Math.min(1, (now - startTime) / duration);
-      // Slight spring overshoot settle
       const eased =
         t < 0.78
           ? 1 - Math.pow(1 - t / 0.78, 3) * 1.03
@@ -116,7 +121,7 @@ export const BlochSphere: React.FC<BlochSphereProps> = ({
 
   return (
     <div className="space-y-3">
-      {/* Top Wire Picker + Pure/Mixed Animated State Chip */}
+      {/* Top Wire Picker + Pure/Linked Status */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1 p-0.5 bg-[#F6FBF8] border border-[#CFE3E2] rounded-xl">
           {Array.from({ length: numQubits }, (_, q) => (
@@ -124,7 +129,7 @@ export const BlochSphere: React.FC<BlochSphereProps> = ({
               key={q}
               type="button"
               onClick={() => onSelectQubit(q)}
-              className={`px-2.5 py-1 text-xs font-mono rounded-lg transition-colors cursor-pointer ${
+              className={`min-h-[36px] px-2.5 py-1 text-xs font-mono rounded-lg transition-colors cursor-pointer ${
                 selectedQubit === q
                   ? 'bg-[#123A57] text-white font-semibold'
                   : 'text-[#457B9D] hover:text-[#123A57]'
@@ -136,14 +141,28 @@ export const BlochSphere: React.FC<BlochSphereProps> = ({
         </div>
 
         <span
-          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors ${
+          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors ${
             vector.isEntangled
               ? 'bg-[#FFD6BE]/60 text-[#123A57] border border-[#DE8959]/50'
               : 'bg-[#A8DADC]/35 text-[#123A57] border border-[#457B9D]/40'
           }`}
         >
           <Sparkles className="w-3 h-3 text-[#C7A66A]" />
-          <span>{vector.isEntangled ? 'Mixed state' : 'Pure state'}</span>
+          {vector.isEntangled ? (
+            <GlossaryTooltip
+              term="Entanglement"
+              label="Mixed (Linked)"
+              isFirstUseUnseen={!seenGlossaryTerms.includes('Entanglement')}
+              onMarkSeen={onMarkGlossarySeen}
+            />
+          ) : (
+            <GlossaryTooltip
+              term="Bloch sphere"
+              label="Pure state"
+              isFirstUseUnseen={!seenGlossaryTerms.includes('Bloch sphere')}
+              onMarkSeen={onMarkGlossarySeen}
+            />
+          )}
         </span>
       </div>
 
@@ -161,9 +180,9 @@ export const BlochSphere: React.FC<BlochSphereProps> = ({
 
         <svg
           viewBox="0 0 240 206"
-          className="w-full max-w-[215px] h-auto select-none"
+          className="w-full max-w-[210px] h-auto select-none"
           role="img"
-          aria-label={`Bloch sphere for qubit ${selectedQubit} at x=${vector.x}, y=${vector.y}, z=${vector.z}`}
+          aria-label={`Bloch sphere for qubit ${selectedQubit} showing ${Math.round(vector.prob0 * 100)}% zero and ${Math.round(vector.prob1 * 100)}% one`}
         >
           <defs>
             <radialGradient id="qsbBlochGrad" cx="35%" cy="28%" r="72%">
@@ -314,45 +333,36 @@ export const BlochSphere: React.FC<BlochSphereProps> = ({
           </text>
         </svg>
 
-        {/* Clean Numeric Chips for x / y / z */}
-        <div className="w-full pt-2.5 mt-1 border-t border-[#CFE3E2] grid grid-cols-3 gap-1.5 text-center">
-          <div className="rounded-lg bg-white border border-[#CFE3E2] py-1 px-1.5 font-mono text-[11px] tabular-nums">
-            <span className="text-[#457B9D]">x </span>
-            <strong className="text-[#123A57]">{vector.x.toFixed(2)}</strong>
-          </div>
-          <div className="rounded-lg bg-white border border-[#CFE3E2] py-1 px-1.5 font-mono text-[11px] tabular-nums">
-            <span className="text-[#457B9D]">y </span>
-            <strong className="text-[#123A57]">{vector.y.toFixed(2)}</strong>
-          </div>
-          <div className="rounded-lg bg-white border border-[#CFE3E2] py-1 px-1.5 font-mono text-[11px] tabular-nums">
-            <span className="text-[#457B9D]">z </span>
-            <strong className="text-[#123A57]">{vector.z.toFixed(2)}</strong>
-          </div>
+        {/* Plain-English Odds Summary (always visible, calm) */}
+        <div className="w-full pt-2 mt-1 border-t border-[#CFE3E2] flex items-center justify-between px-1 text-xs font-mono tabular-nums text-[#457B9D]">
+          <span>
+            q[{selectedQubit}] · 0: <strong className="text-[#123A57]">{(vector.prob0 * 100).toFixed(0)}%</strong>
+          </span>
+          <span>
+            1: <strong className="text-[#123A57]">{(vector.prob1 * 100).toFixed(0)}%</strong>
+          </span>
         </div>
-      </div>
 
-      {/* Expandable Show Math Accordion */}
-      <div className="rounded-xl border border-[#CFE3E2] bg-white/85 overflow-hidden">
-        <button
-          type="button"
-          aria-expanded={showMath}
-          onClick={() => setShowMath((s) => !s)}
-          className="w-full px-3.5 py-2 flex items-center justify-between text-xs font-semibold text-[#123A57] cursor-pointer hover:bg-[#F6FBF8]"
-        >
-          <span>Show math &amp; qubit probabilities</span>
-          <ChevronDown
-            className={`w-3.5 h-3.5 text-[#457B9D] transition-transform ${
-              showMath ? 'rotate-180' : ''
-            }`}
-          />
-        </button>
+        {/* Numeric Vector Coordinates — Hidden until Show Math is toggled ON */}
         {showMath && (
-          <div className="px-3.5 pb-2.5 pt-1.5 border-t border-[#CFE3E2]/70 text-[11px] font-mono text-[#457B9D] space-y-1 animate-panel-enter tabular-nums">
-            <div>
-              q[{selectedQubit}] → P(|0⟩) = {(vector.prob0 * 100).toFixed(1)}% · P(|1⟩) ={' '}
-              {(vector.prob1 * 100).toFixed(1)}%
+          <div className="w-full pt-2 mt-2 border-t border-[#CFE3E2]/70 space-y-1.5 animate-panel-enter">
+            <div className="grid grid-cols-3 gap-1.5 text-center">
+              <div className="rounded-lg bg-white border border-[#CFE3E2] py-1 px-1.5 font-mono text-[11px] tabular-nums">
+                <span className="text-[#457B9D]">x </span>
+                <strong className="text-[#123A57]">{vector.x.toFixed(2)}</strong>
+              </div>
+              <div className="rounded-lg bg-white border border-[#CFE3E2] py-1 px-1.5 font-mono text-[11px] tabular-nums">
+                <span className="text-[#457B9D]">y </span>
+                <strong className="text-[#123A57]">{vector.y.toFixed(2)}</strong>
+              </div>
+              <div className="rounded-lg bg-white border border-[#CFE3E2] py-1 px-1.5 font-mono text-[11px] tabular-nums">
+                <span className="text-[#457B9D]">z </span>
+                <strong className="text-[#123A57]">{vector.z.toFixed(2)}</strong>
+              </div>
             </div>
-            <div>Purity radius |r| = {vector.radius.toFixed(2)}</div>
+            <div className="text-[11px] font-mono text-center text-[#457B9D] tabular-nums">
+              Bloch radius |r| = {vector.radius.toFixed(2)}
+            </div>
           </div>
         )}
       </div>

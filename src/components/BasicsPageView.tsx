@@ -17,6 +17,7 @@ import {
 import { BreadcrumbItem } from '../lib/routes';
 import { PageShell } from './PageShell';
 import { LessonThumbnailSvg } from './QuantumIllustrations';
+import { GlossaryTooltip } from './GlossaryTooltip';
 
 interface BasicsPageViewProps {
   breadcrumbs: BreadcrumbItem[];
@@ -237,7 +238,8 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
               Switches vs. Spinning Coins
             </h2>
             <p className="text-xs text-[#457B9D]">
-              Regular bits stay stuck at 0 or 1; a qubit spins smoothly between both until measured.
+              Regular bits stay stuck at 0 or 1; a qubit spins smoothly between both until measured.{' '}
+              <GlossaryTooltip term="Superposition" label="Superposition?" />
             </p>
           </div>
 
@@ -251,7 +253,8 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
               Waves Cancel Wrong Answers
             </h2>
             <p className="text-xs text-[#457B9D]">
-              Quantum ripples cancel wrong paths while boosting the solution you want.
+              Quantum ripples cancel wrong paths while boosting the solution you want.{' '}
+              <GlossaryTooltip term="Phase" label="Phase?" />
             </p>
           </div>
 
@@ -265,7 +268,8 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
               Twin Linked Coins
             </h2>
             <p className="text-xs text-[#457B9D]">
-              Two linked qubits stay unpredictable alone yet always agree when opened together.
+              Two linked qubits stay unpredictable alone yet always agree when opened together.{' '}
+              <GlossaryTooltip term="Entanglement" label="Entanglement?" />
             </p>
           </div>
         </div>

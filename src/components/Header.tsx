@@ -22,6 +22,7 @@ interface HeaderProps {
   completedLabsCount: number;
   totalLabsCount: number;
   experienceLevel: ExperienceLevel | null;
+  savedIndicatorVisible?: boolean;
   onNavigate: (path: string) => void;
   onOpenLevelSelector: () => void;
 }
@@ -141,6 +142,7 @@ export const Header: React.FC<HeaderProps> = ({
   completedLabsCount,
   totalLabsCount,
   experienceLevel,
+  savedIndicatorVisible = false,
   onNavigate,
   onOpenLevelSelector,
 }) => {
@@ -328,11 +330,21 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Right Zone: Subtle Progress + Open Studio + Start Level 0 */}
         <div className="hidden md:flex items-center gap-2 shrink-0">
+          {savedIndicatorVisible && (
+            <span
+              role="status"
+              aria-live="polite"
+              className="animate-success-pop hidden xl:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#A8DADC]/30 border border-[#457B9D]/35 text-[11px] font-semibold text-[#123A57]"
+            >
+              Saved on this device ✓
+            </span>
+          )}
+
           <button
             type="button"
             onClick={onOpenLevelSelector}
             title="Switch starting level or inspect lab progress"
-            className="qsb-btn-press inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[#CFE3E2] bg-white/85 hover:border-[#C7A66A] text-xs font-mono tabular-nums text-[#123A57] cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57]"
+            className="qsb-btn-press min-h-[44px] inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[#CFE3E2] bg-white/85 hover:border-[#C7A66A] text-xs font-mono tabular-nums text-[#123A57] cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57]"
           >
             <span className="font-bold text-[#123A57]">{levelBadge}</span>
             <span aria-hidden="true" className="text-[#CFE3E2]">
@@ -346,7 +358,7 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={() => handleLink('/studio')}
-            className={`qsb-btn-press inline-flex items-center gap-1 px-3.5 py-2 rounded-xl border text-xs font-bold cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57] ${
+            className={`qsb-btn-press min-h-[44px] inline-flex items-center gap-1 px-3.5 py-2 rounded-xl border text-xs font-bold cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57] ${
               activePageId === 'studio'
                 ? 'bg-[#A8DADC]/35 border-[#457B9D] text-[#123A57] shadow-2xs'
                 : 'border-[#CFE3E2] bg-white/90 hover:bg-[#F6FBF8] hover:border-[#457B9D] text-[#123A57]'
@@ -358,7 +370,7 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={() => handleLink('/basics')}
-            className="qsb-btn-press inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-white text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57]"
+            className="qsb-btn-press min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-white text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57]"
           >
             <span>Start Level 0</span>
             <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A]" />
@@ -370,7 +382,7 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={() => handleLink('/basics')}
-            className="px-3 py-1.5 rounded-lg bg-[#123A57] text-white text-xs font-bold whitespace-nowrap cursor-pointer"
+            className="min-h-[44px] px-3 py-1.5 rounded-lg bg-[#123A57] text-white text-xs font-bold whitespace-nowrap cursor-pointer"
           >
             Start Level 0
           </button>
@@ -379,7 +391,7 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-            className="p-2 rounded-lg border border-[#CFE3E2] bg-white text-[#123A57] cursor-pointer"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg border border-[#CFE3E2] bg-white text-[#123A57] cursor-pointer"
           >
             {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>

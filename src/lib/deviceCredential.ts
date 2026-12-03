@@ -197,3 +197,129 @@ export function saveCompletedChapters(chapters: number[]): void {
     // Ignore storage errors
   }
 }
+
+export interface LastActivitySnapshot {
+  lastPath: string;
+  lastLevel: ExperienceLevel | null;
+  lastLessonId: number | null;
+  lastLabId: number | null;
+  lastTitle: string;
+  updatedAt: string;
+}
+
+export interface SavedCircuitSnapshot {
+  numQubits: number;
+  inspectQubit: number;
+  encodedCircuit: string;
+  updatedAt: string;
+}
+
+export type MotionIntensity = 'full' | 'gentle' | 'off';
+
+export interface UserUxPreferences {
+  soundEnabled: boolean;
+  motionIntensity: MotionIntensity;
+  showMath: boolean;
+  seenGlossaryTerms: string[];
+}
+
+const LAST_ACTIVITY_KEY = 'qsandbox_last_activity_v1';
+const SAVED_CIRCUIT_KEY = 'qsandbox_saved_circuit_v1';
+const UX_PREFERENCES_KEY = 'qsandbox_ux_preferences_v1';
+
+export function loadLastActivity(): LastActivitySnapshot | null {
+  try {
+    const raw = localStorage.getItem(LAST_ACTIVITY_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<LastActivitySnapshot>;
+    if (parsed && typeof parsed.lastPath === 'string' && parsed.lastTitle) {
+      return {
+        lastPath: parsed.lastPath,
+        lastLevel: parsed.lastLevel ?? null,
+        lastLessonId: typeof parsed.lastLessonId === 'number' ? parsed.lastLessonId : null,
+        lastLabId: typeof parsed.lastLabId === 'number' ? parsed.lastLabId : null,
+        lastTitle: parsed.lastTitle,
+        updatedAt: parsed.updatedAt || new Date().toISOString(),
+      };
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}
+
+export function saveLastActivity(snapshot: LastActivitySnapshot): void {
+  try {
+    localStorage.setItem(LAST_ACTIVITY_KEY, JSON.stringify(snapshot));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function loadSavedCircuit(): SavedCircuitSnapshot | null {
+  try {
+    const raw = localStorage.getItem(SAVED_CIRCUIT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<SavedCircuitSnapshot>;
+    if (
+      parsed &&
+      typeof parsed.numQubits === 'number' &&
+      typeof parsed.encodedCircuit === 'string'
+    ) {
+      return {
+        numQubits: Math.max(2, Math.min(4, parsed.numQubits)),
+        inspectQubit: typeof parsed.inspectQubit === 'number' ? parsed.inspectQubit : 0,
+        encodedCircuit: parsed.encodedCircuit,
+        updatedAt: parsed.updatedAt || new Date().toISOString(),
+      };
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}
+
+export function saveCircuitSnapshot(snapshot: SavedCircuitSnapshot): void {
+  try {
+    localStorage.setItem(SAVED_CIRCUIT_KEY, JSON.stringify(snapshot));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+const DEFAULT_UX_PREFERENCES: UserUxPreferences = {
+  soundEnabled: false,
+  motionIntensity: 'full',
+  showMath: false,
+  seenGlossaryTerms: [],
+};
+
+export function loadUxPreferences(): UserUxPreferences {
+  try {
+    const raw = localStorage.getItem(UX_PREFERENCES_KEY);
+    if (!raw) return { ...DEFAULT_UX_PREFERENCES };
+    const parsed = JSON.parse(raw) as Partial<UserUxPreferences>;
+    return {
+      soundEnabled: Boolean(parsed.soundEnabled),
+      motionIntensity:
+        parsed.motionIntensity === 'gentle' || parsed.motionIntensity === 'off'
+          ? parsed.motionIntensity
+          : 'full',
+      showMath: Boolean(parsed.showMath),
+      seenGlossaryTerms: Array.isArray(parsed.seenGlossaryTerms)
+        ? parsed.seenGlossaryTerms.filter((t): t is string => typeof t === 'string')
+        : [],
+    };
+  } catch {
+    return { ...DEFAULT_UX_PREFERENCES };
+  }
+}
+
+export function saveUxPreferences(prefs: UserUxPreferences): void {
+  try {
+    localStorage.setItem(UX_PREFERENCES_KEY, JSON.stringify(prefs));
+  } catch {
+    // Ignore storage errors
+  }
+}
+

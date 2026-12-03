@@ -3,10 +3,12 @@ import {
   ArrowRight,
   Award,
   Building2,
+  Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
   Clock,
+  Copy,
   Download,
   GraduationCap,
   Laptop,
@@ -72,6 +74,8 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
 }) => {
   const formRef = useRef<HTMLElement>(null);
   const [openStepIdx, setOpenStepIdx] = useState<number>(0);
+  const [quickAgendaOpen, setQuickAgendaOpen] = useState<boolean>(false);
+  const [briefCopied, setBriefCopied] = useState<boolean>(false);
 
   const [institutionName, setInstitutionName] = useState('');
   const [institutionType, setInstitutionType] = useState('CBSE School (Class 9–12)');
@@ -87,6 +91,34 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
 
   const [submittedRecord, setSubmittedRecord] = useState<InstitutionEnquiryRecord | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+
+  const handleCopyRequestEmail = async () => {
+    const active = submittedRecord;
+    const summaryText = [
+      `To: ${PRIMARY_CREATOR_EMAIL}`,
+      `Subject: Institution Workshop Request — ${active?.institutionName || institutionName || 'Our School / College'}`,
+      '',
+      `Institution Name: ${active?.institutionName || institutionName || '[Institution Name]'}`,
+      `Institution Type: ${active?.institutionType || institutionType}`,
+      `Contact Person: ${active?.contactPerson || contactPerson || '[Your Name]'}`,
+      `Email: ${active?.email || email || '[Your Email]'}`,
+      `Phone / WhatsApp: ${active?.phoneWhatsapp || phoneWhatsapp || 'Optional'}`,
+      `City / Country: ${active?.cityCountry || cityCountry || 'Optional'}`,
+      `Class / Grade: ${active?.classGrade || classGrade}`,
+      `Estimated Students: ${active?.studentCount || studentCount || '40'}`,
+      `Workshop Type: ${active?.workshopType || workshopType}`,
+      `Preferred Date: ${active?.preferredDate || preferredDate || 'Flexible'}`,
+      `Notes: ${active?.message || message || 'Interested in a 45-minute Q-Sandbox workshop.'}`,
+    ].join('\n');
+
+    try {
+      await navigator.clipboard.writeText(summaryText);
+      setBriefCopied(true);
+      window.setTimeout(() => setBriefCopied(false), 2600);
+    } catch {
+      // Clipboard blocked in restricted frame
+    }
+  };
 
   const scrollToForm = () => {
     if (formRef.current) {
@@ -218,20 +250,49 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
       }}
     >
       <div className="space-y-10">
-        {/* Trust Strip */}
-        <div className="qsb-glass rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-4 text-xs font-mono text-[#123A57]">
-          <span className="inline-flex items-center gap-2 font-semibold">
-            <ShieldCheck className="w-4 h-4 text-[#C7A66A]" />
-            <span>Browser-based · No install · Student-friendly · Certificate-ready</span>
-          </span>
-          <button
-            type="button"
-            onClick={onLaunchClassroomDemo}
-            className="inline-flex items-center gap-1.5 font-sans font-semibold text-[#457B9D] hover:text-[#123A57] cursor-pointer"
-          >
-            <span>Open live classroom demo in Studio</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
+        {/* Trust Strip + Instant 45-Minute Agenda Preview */}
+        <div className="qsb-glass rounded-2xl px-5 py-3.5 space-y-3 text-xs font-mono text-[#123A57]">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <span className="inline-flex items-center gap-2 font-semibold">
+              <ShieldCheck className="w-4 h-4 text-[#C7A66A]" />
+              <span>Browser-based · No install · No spam or student data collected</span>
+            </span>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                aria-expanded={quickAgendaOpen}
+                onClick={() => setQuickAgendaOpen((v) => !v)}
+                className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#CFE3E2] hover:border-[#457B9D] font-sans font-semibold text-[#123A57] cursor-pointer"
+              >
+                <Clock className="w-3.5 h-3.5 text-[#C7A66A]" />
+                <span>{quickAgendaOpen ? 'Hide 45-min preview' : 'Preview 45-min agenda'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={onLaunchClassroomDemo}
+                className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 rounded-xl font-sans font-semibold text-[#457B9D] hover:text-[#123A57] cursor-pointer"
+              >
+                <span>Open live classroom demo in Studio</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+
+          {quickAgendaOpen && (
+            <div className="animate-panel-enter pt-3 border-t border-[#CFE3E2]/70 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 font-sans">
+              {WORKSHOP_AGENDA.map((step) => (
+                <div
+                  key={step.time}
+                  className="rounded-xl bg-[#F6FBF8] border border-[#CFE3E2] p-3 space-y-1"
+                >
+                  <div className="font-mono text-[11px] font-bold text-[#457B9D]">
+                    {step.time}
+                  </div>
+                  <div className="text-xs font-bold text-[#123A57]">{step.title}</div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Highlights with Classroom Demo Illustration */}
@@ -359,8 +420,13 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
             aria-labelledby="institution-form-heading"
             className="lg:col-span-7 qsb-glass rounded-[24px] p-6 sm:p-8 space-y-5 scroll-mt-24"
           >
-            <div className="space-y-1">
-              <p className="text-xs font-mono text-[#457B9D]">Direct Founder Coordination</p>
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-mono text-[#457B9D]">Direct Founder Coordination</p>
+                <span className="text-[11px] font-medium text-[#123A57] bg-[#F6FBF8] border border-[#CFE3E2] px-2.5 py-0.5 rounded-lg">
+                  We typically reply within 2 working days
+                </span>
+              </div>
               <h2
                 id="institution-form-heading"
                 className="font-display text-xl sm:text-2xl font-bold text-[#123A57]"
@@ -384,7 +450,7 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
                     </h3>
                     <p className="text-xs text-[#457B9D] leading-relaxed">
                       Saved locally for {submittedRecord.contactPerson} ({submittedRecord.studentCount}{' '}
-                      students). Click below to send this pre-filled brief directly via email.
+                      students). Send via email below or copy the ready-to-paste request email. We typically reply within 2 working days.
                     </p>
                   </div>
                 </div>
@@ -392,7 +458,7 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <a
                     href={mailtoHref}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-white text-xs font-semibold transition-colors"
+                    className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-white text-xs font-semibold transition-colors"
                   >
                     <Mail className="w-4 h-4" />
                     <span>Send via Email ({PRIMARY_CREATOR_EMAIL})</span>
@@ -401,8 +467,17 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
 
                   <button
                     type="button"
+                    onClick={handleCopyRequestEmail}
+                    className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#CFE3E2] hover:border-[#457B9D] bg-white text-xs font-semibold text-[#123A57] cursor-pointer"
+                  >
+                    {briefCopied ? <Check className="w-3.5 h-3.5 text-[#457B9D]" /> : <Copy className="w-3.5 h-3.5 text-[#C7A66A]" />}
+                    <span>{briefCopied ? 'Copied request email ✓' : 'Copy request email'}</span>
+                  </button>
+
+                  <button
+                    type="button"
                     onClick={() => setSubmittedRecord(null)}
-                    className="px-4 py-2.5 rounded-xl border border-[#CFE3E2] bg-white text-xs font-semibold text-[#123A57] cursor-pointer"
+                    className="min-h-[44px] px-4 py-2.5 rounded-xl border border-[#CFE3E2] bg-white text-xs font-semibold text-[#457B9D] hover:text-[#123A57] cursor-pointer"
                   >
                     Edit or submit another
                   </button>
@@ -585,7 +660,7 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <button
                     type="submit"
-                    className="qsb-btn-press inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-white text-sm font-bold cursor-pointer shadow-xs"
+                    className="qsb-btn-press min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-white text-sm font-bold cursor-pointer shadow-xs"
                   >
                     <Send className="w-4 h-4 text-[#A8DADC]" />
                     <span>Request a workshop demo</span>
@@ -593,16 +668,47 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
 
                   <a
                     href={mailtoHref}
-                    className="qsb-btn-press inline-flex items-center gap-1.5 px-4 py-3 rounded-xl border border-[#CFE3E2] bg-white hover:border-[#C7A66A] text-xs font-semibold text-[#123A57]"
+                    className="qsb-btn-press min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#CFE3E2] bg-white hover:border-[#C7A66A] text-xs font-semibold text-[#123A57]"
                   >
                     <Mail className="w-3.5 h-3.5 text-[#C7A66A]" />
                     <span>Email directly</span>
                   </a>
+
+                  <button
+                    type="button"
+                    onClick={handleCopyRequestEmail}
+                    className="qsb-btn-press min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#CFE3E2] bg-white hover:border-[#457B9D] text-xs font-semibold text-[#123A57] cursor-pointer"
+                  >
+                    {briefCopied ? <Check className="w-3.5 h-3.5 text-[#457B9D]" /> : <Copy className="w-3.5 h-3.5 text-[#457B9D]" />}
+                    <span>{briefCopied ? 'Copied email brief ✓' : 'Copy request email'}</span>
+                  </button>
                 </div>
+
+                <p className="text-[11px] text-[#457B9D] pt-1">
+                  We typically reply within 2 working days. No spam emails. Zero student accounts or personal student data collected.
+                </p>
               </form>
             )}
           </section>
         </div>
+
+        {/* Human Founder Note */}
+        <section className="rounded-2xl border border-[#CFE3E2] bg-white/90 px-6 py-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+          <div className="flex items-start gap-3.5">
+            <div className="w-11 h-11 rounded-xl bg-[#123A57] text-white font-display font-bold text-sm flex items-center justify-center shrink-0">
+              BS
+            </div>
+            <div className="space-y-1.5 max-w-2xl">
+              <div className="text-xs font-mono text-[#457B9D]">A quick note from the founder</div>
+              <p className="text-xs sm:text-sm text-[#123A57] leading-relaxed">
+                “Schools shouldn’t need university labs, Python setups, or student logins just to let teenagers see how qubits work. We’ll tailor a single 45-minute session to your computer lab or assembly projector and share the offline-ready worksheet afterward.”
+              </p>
+              <div className="text-xs font-semibold text-[#123A57]">
+                — B.P.K. Siddharth, Founder of Q-Sandbox ({PRIMARY_CREATOR_EMAIL})
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
     </PageShell>
   );

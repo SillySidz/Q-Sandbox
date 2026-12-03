@@ -21,6 +21,7 @@ import {
   Video,
 } from 'lucide-react';
 import { COURSE_LEVELS, VIDEO_EXPLAINERS } from '../lib/courseCurriculum';
+import { UserUxPreferences } from '../lib/deviceCredential';
 import { BreadcrumbItem } from '../lib/routes';
 import { PageShell } from './PageShell';
 import { VideoExplainerSection } from './VideoExplainerSection';
@@ -37,6 +38,9 @@ interface LearnPageViewProps {
   completedChapters: number[];
   completedLabsCount: number;
   totalLabsCount: number;
+  uxPrefs: UserUxPreferences;
+  onUpdateUxPrefs: (patch: Partial<UserUxPreferences>) => void;
+  onSelectLesson?: (lessonId: number, title: string) => void;
   onToggleChapterComplete: (level: number) => void;
   onNavigate: (path: string) => void;
   onPracticeLevelInSimulator: (levelId: number) => void;
@@ -114,6 +118,9 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
   completedChapters,
   completedLabsCount,
   totalLabsCount,
+  uxPrefs,
+  onUpdateUxPrefs,
+  onSelectLesson,
   onToggleChapterComplete,
   onNavigate,
   onPracticeLevelInSimulator,
@@ -207,6 +214,10 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
     setPlayerVideoIndex(videoIdx);
     setPlayerMediaTab(tab);
     setSelectionVersion((v) => v + 1);
+    const meta = BEGINNER_LEVEL_PATH.find((n) => n.level === levelId);
+    if (onSelectLesson && meta) {
+      onSelectLesson(levelId, `Level ${levelId}: ${meta.friendlyTitle}`);
+    }
     if (playerRef.current) {
       playerRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -662,6 +673,8 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
             initialVideoIndex={playerVideoIndex}
             initialMediaTab={playerMediaTab}
             selectionVersion={selectionVersion}
+            showMath={uxPrefs.showMath}
+            onToggleShowMath={() => onUpdateUxPrefs({ showMath: !uxPrefs.showMath })}
             onSelectLevel={(lvl) => openLessonInPlayer(lvl, 0, playerMediaTab)}
             onPracticeInSimulator={onPracticeLevelInSimulator}
           />
@@ -726,9 +739,15 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
                       <h3 className="font-display text-sm font-bold text-[#123A57]">
                         {n.friendlyTitle}
                       </h3>
-                      <p className="font-mono text-[11px] text-[#123A57] bg-white/80 border border-[#CFE3E2] px-2 py-1 rounded truncate">
-                        {vData?.handwrittenNote.formulaBox.formula}
-                      </p>
+                      {uxPrefs.showMath ? (
+                        <p className="font-mono text-[11px] text-[#123A57] bg-white/80 border border-[#CFE3E2] px-2 py-1 rounded truncate">
+                          {vData?.handwrittenNote.formulaBox.formula}
+                        </p>
+                      ) : (
+                        <p className="text-[11px] text-[#457B9D] line-clamp-2">
+                          {n.outcome}
+                        </p>
+                      )}
                       <span className="text-[11px] font-semibold text-[#457B9D] block pt-1">
                         Open ruled sheet →
                       </span>
@@ -758,15 +777,45 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
             )}
 
             {companionTab === 'formulas' && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 animate-panel-enter">
-                {activeChapterData.aiSummary.examFormulasInPlainEnglish.map((formula, idx) => (
-                  <div
-                    key={idx}
-                    className="rounded-xl bg-[#F6FBF8] border border-[#CFE3E2] px-4 py-3 font-mono text-xs text-[#123A57]"
-                  >
-                    {formula}
+              <div className="space-y-3 animate-panel-enter">
+                {!uxPrefs.showMath ? (
+                  <div className="rounded-xl bg-[#F6FBF8] border border-[#CFE3E2] p-4 flex flex-wrap items-center justify-between gap-3">
+                    <p className="text-xs text-[#457B9D]">
+                      Equations are hidden by default so concepts stay clutter-free.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => onUpdateUxPrefs({ showMath: true })}
+                      className="min-h-[44px] px-4 py-2 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-white text-xs font-bold cursor-pointer"
+                    >
+                      Show math formulas
+                    </button>
                   </div>
-                ))}
+                ) : (
+                  <div className="space-y-2.5">
+                    <div className="flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() => onUpdateUxPrefs({ showMath: false })}
+                        className="text-xs font-semibold text-[#457B9D] hover:text-[#123A57] cursor-pointer"
+                      >
+                        Hide math
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {activeChapterData.aiSummary.examFormulasInPlainEnglish.map(
+                        (formula, idx) => (
+                          <div
+                            key={idx}
+                            className="rounded-xl bg-[#F6FBF8] border border-[#CFE3E2] px-4 py-3 font-mono text-xs text-[#123A57]"
+                          >
+                            {formula}
+                          </div>
+                        )
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 

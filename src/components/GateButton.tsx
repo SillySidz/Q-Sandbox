@@ -5,6 +5,7 @@ export interface GateTileProps {
   gate: GateDefinition;
   isSelected: boolean;
   shortcutFlash?: boolean;
+  showMath?: boolean;
   onSelect: (type: WorkbenchGateType) => void;
   onQuickAppend: (type: WorkbenchGateType) => void;
   onInspectHover?: (type: WorkbenchGateType | null) => void;
@@ -14,11 +15,13 @@ export const GateTile: React.FC<GateTileProps> = ({
   gate,
   isSelected,
   shortcutFlash = false,
+  showMath = false,
   onSelect,
   onQuickAppend,
   onInspectHover,
 }) => {
   const tileRef = useRef<HTMLButtonElement>(null);
+  const tipText = gate.plainEnglishTip;
 
   const handleDragStart = (e: React.DragEvent<HTMLButtonElement>) => {
     e.dataTransfer.setData('application/x-qsandbox-gate', gate.type);
@@ -35,8 +38,8 @@ export const GateTile: React.FC<GateTileProps> = ({
       type="button"
       draggable
       aria-pressed={isSelected}
-      aria-label={`${gate.name} (${gate.symbol}), shortcut ${gate.shortcutKey}: ${gate.plainEnglishTip}`}
-      title={`${gate.name} — ${gate.plainEnglishTip} (${gate.matrixHint})`}
+      aria-label={`${gate.name} (${gate.symbol}), shortcut ${gate.shortcutKey}: ${tipText}`}
+      title={showMath ? `${gate.name} — ${tipText} (${gate.matrixHint})` : `${gate.name} — ${tipText}`}
       onDragStart={handleDragStart}
       onClick={() => onSelect(gate.type)}
       onDoubleClick={() => onQuickAppend(gate.type)}
@@ -44,7 +47,7 @@ export const GateTile: React.FC<GateTileProps> = ({
       onMouseLeave={() => onInspectHover?.(null)}
       onFocus={() => onInspectHover?.(gate.type)}
       onBlur={() => onInspectHover?.(null)}
-      className={`qsb-btn-press group relative w-full min-h-[64px] flex items-center justify-between gap-2.5 px-3 py-2 rounded-2xl border text-left cursor-grab active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57] ${
+      className={`qsb-btn-press group relative w-full min-h-[60px] flex items-center justify-between gap-2.5 px-3 py-2 rounded-2xl border text-left cursor-grab active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57] ${
         isSelected
           ? 'bg-[#A8DADC]/35 border-[#457B9D] ring-2 ring-[#A8DADC]/65 shadow-sm'
           : `${gate.tileBgClass} bg-white/90`

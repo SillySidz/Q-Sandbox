@@ -18,9 +18,15 @@ import {
   Waves,
   X,
 } from 'lucide-react';
-import { ExperienceLevel, PlacementChoice } from '../lib/deviceCredential';
+import {
+  ExperienceLevel,
+  LastActivitySnapshot,
+  PlacementChoice,
+  UserUxPreferences,
+} from '../lib/deviceCredential';
 import { useRevealOnScroll } from '../lib/useRevealOnScroll';
 import { Hero } from './Hero';
+import { GlossaryConceptKey, GlossaryTooltip } from './GlossaryTooltip';
 import { LINKEDIN_URL, INSTAGRAM_URL } from './Footer';
 import { ClassroomLabSvg } from './QuantumIllustrations';
 
@@ -28,6 +34,10 @@ interface HomePageViewProps {
   experienceLevel: ExperienceLevel | null;
   placementChoice: PlacementChoice | null;
   completedLabsCount: number;
+  lastActivity: LastActivitySnapshot | null;
+  uxPrefs: UserUxPreferences;
+  onUpdateUxPrefs: (patch: Partial<UserUxPreferences>) => void;
+  onResumeActivity: () => void;
   onNavigate: (path: string) => void;
   onSelectPlacement: (choice: PlacementChoice, goNow?: boolean) => void;
   onOpenLevelSelector: () => void;
@@ -96,6 +106,10 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
   experienceLevel,
   placementChoice,
   completedLabsCount,
+  lastActivity,
+  uxPrefs,
+  onUpdateUxPrefs,
+  onResumeActivity,
   onNavigate,
   onSelectPlacement,
   onOpenLevelSelector,
@@ -144,6 +158,13 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
     setShotCount({ zeros: z, ones: 1000 - z });
   };
 
+  const handleMarkGlossarySeen = (term: GlossaryConceptKey) => {
+    if (uxPrefs.seenGlossaryTerms.includes(term)) return;
+    onUpdateUxPrefs({
+      seenGlossaryTerms: [...uxPrefs.seenGlossaryTerms, term],
+    });
+  };
+
   return (
     <div className="animate-page-enter">
       {/* 1. Beginner-First Hero */}
@@ -153,6 +174,52 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
         onStartBasics={() => onNavigate('/basics')}
         onOpenLevelSelector={onOpenLevelSelector}
       />
+
+      {/* Quiet "Welcome back" Resume Chip when prior level/lesson/lab exists */}
+      {lastActivity && (
+        <section
+          aria-label="Resume where you left off"
+          className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 pt-6"
+        >
+          <div className="rounded-2xl bg-white/90 border border-[#CFE3E2] px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[#457B9D]">
+              <span className="font-semibold text-[#123A57]">Welcome back</span>
+              <span aria-hidden="true" className="text-[#CFE3E2]">
+                ·
+              </span>
+              <span className="font-mono text-[#123A57]">
+                {lastActivity.lastTitle}
+              </span>
+              {lastActivity.lastLevel && (
+                <span className="px-2 py-0.5 rounded-md bg-[#F6FBF8] border border-[#CFE3E2] font-mono text-[11px] uppercase text-[#457B9D]">
+                  {lastActivity.lastLevel}
+                </span>
+              )}
+              {lastActivity.lastLessonId !== null && (
+                <span className="px-2 py-0.5 rounded-md bg-[#F6FBF8] border border-[#CFE3E2] font-mono text-[11px] text-[#457B9D]">
+                  Lesson {lastActivity.lastLessonId}
+                </span>
+              )}
+              {lastActivity.lastLabId !== null && (
+                <span className="px-2 py-0.5 rounded-md bg-[#FFE7A8]/45 border border-[#C7A66A]/50 font-mono text-[11px] text-[#123A57]">
+                  Lab {lastActivity.lastLabId}
+                </span>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onResumeActivity}
+                className="qsb-btn-press min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-white text-xs font-bold cursor-pointer"
+              >
+                <span>Resume</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A]" />
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* 2. Non-blocking, Dismissible 30-Second Placement Card */}
       {!placementDismissed && (
@@ -268,6 +335,12 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
               <div className="flex items-center gap-2 text-xs font-mono text-[#457B9D]">
                 <RotateCw className="w-3.5 h-3.5 text-[#C7A66A]" />
                 <span>Switch vs. Coin</span>
+                <GlossaryTooltip
+                  term="Superposition"
+                  label="?"
+                  isFirstUseUnseen={!uxPrefs.seenGlossaryTerms.includes('Superposition')}
+                  onMarkSeen={handleMarkGlossarySeen}
+                />
               </div>
               <p className="text-xs text-[#457B9D]">
                 Flip a frozen wall switch or catch a spinning 50/50 qubit coin.

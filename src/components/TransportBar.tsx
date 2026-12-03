@@ -45,7 +45,7 @@ export const TransportBar: React.FC<TransportBarProps> = ({
           onClick={onStepPrev}
           aria-label="Step back (Left Arrow)"
           title="Step back (←)"
-          className="qsb-btn-press min-h-[40px] px-2.5 rounded-xl bg-white/90 hover:bg-[#F6FBF8] border border-[#CFE3E2] text-[#123A57] inline-flex items-center gap-1 text-xs font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57]"
+          className="qsb-btn-press min-h-[44px] px-2.5 rounded-xl bg-white/90 hover:bg-[#F6FBF8] border border-[#CFE3E2] text-[#123A57] inline-flex items-center gap-1 text-xs font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57]"
         >
           <ChevronLeft className="w-4 h-4" />
           <span className="hidden sm:inline">Step Back</span>
@@ -56,7 +56,7 @@ export const TransportBar: React.FC<TransportBarProps> = ({
           onClick={onTogglePlay}
           aria-label={isPlaying ? 'Pause simulation (Space)' : 'Play simulation (Space)'}
           title="Play / Pause (Space)"
-          className={`qsb-btn-press min-h-[40px] px-4 rounded-xl inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57] ${
+          className={`qsb-btn-press min-h-[44px] px-4 rounded-xl inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57] ${
             isPlaying
               ? 'bg-[#A8DADC]/55 border border-[#457B9D] text-[#123A57]'
               : 'bg-[#123A57] hover:bg-[#457B9D] text-white'
@@ -71,7 +71,7 @@ export const TransportBar: React.FC<TransportBarProps> = ({
           onClick={onStepNext}
           aria-label="Step forward (Right Arrow)"
           title="Step forward (→)"
-          className="qsb-btn-press min-h-[40px] px-2.5 rounded-xl bg-white/90 hover:bg-[#F6FBF8] border border-[#CFE3E2] text-[#123A57] inline-flex items-center gap-1 text-xs font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57]"
+          className="qsb-btn-press min-h-[44px] px-2.5 rounded-xl bg-white/90 hover:bg-[#F6FBF8] border border-[#CFE3E2] text-[#123A57] inline-flex items-center gap-1 text-xs font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57]"
         >
           <span className="hidden sm:inline">Step Forward</span>
           <ChevronRight className="w-4 h-4" />
@@ -80,7 +80,7 @@ export const TransportBar: React.FC<TransportBarProps> = ({
         <button
           type="button"
           onClick={onJumpFinal}
-          className={`qsb-btn-press min-h-[40px] px-3 rounded-xl border text-xs font-mono cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57] ${
+          className={`qsb-btn-press min-h-[44px] px-3 rounded-xl border text-xs font-mono cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57] ${
             stepCursor === null
               ? 'bg-[#A8DADC]/40 border-[#457B9D]/60 text-[#123A57] font-bold'
               : 'bg-white/90 border-[#CFE3E2] text-[#457B9D] hover:text-[#123A57]'
@@ -97,7 +97,7 @@ export const TransportBar: React.FC<TransportBarProps> = ({
           onClick={onReset}
           aria-label="Reset circuit (R)"
           title="Reset circuit (R)"
-          className="qsb-btn-press min-h-[40px] px-3 rounded-xl bg-white/90 hover:border-[#E63946]/50 border border-[#CFE3E2] text-xs font-semibold text-[#457B9D] hover:text-[#E63946] inline-flex items-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57]"
+          className="qsb-btn-press min-h-[44px] px-3 rounded-xl bg-white/90 hover:border-[#E63946]/50 border border-[#CFE3E2] text-xs font-semibold text-[#457B9D] hover:text-[#E63946] inline-flex items-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57]"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           <span className="hidden sm:inline">Reset</span>
@@ -123,7 +123,7 @@ export const TransportBar: React.FC<TransportBarProps> = ({
       <button
         type="button"
         onClick={onRunShots}
-        className="qsb-btn-press min-h-[40px] px-4 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C7A66A]"
+        className="qsb-btn-press min-h-[44px] px-4 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C7A66A]"
       >
         <Zap className="w-3.5 h-3.5 text-[#C7A66A]" />
         <span>Run 1,000 Shots</span>
