@@ -1,0 +1,68 @@
+You are redesigning the UI/UX of Q-Sandbox (https://q-sandbox.vercel.app), a browser-based visual quantum circuit simulator for high school students and schools.
+
+GOAL
+Transform it from a crowded, text-heavy single-page site into a calm, premium, multi-page product experience. Preserve the pastel identity, but make it feel luxurious and expensive rather than childish. Improve clarity, navigation, hierarchy, and user flow while adding tasteful animations and delightful interactions.
+
+ANALYSIS OF THE EXISTING APP
+- The current site is a long single page (roughly 7,000px tall at 1000px viewport width) with about 97 buttons, 31 links and 11,000 characters of body text.
+- It mixes three visible font families: Outfit, Plus Jakarta Sans and JetBrains Mono; several heading levels share the same small 12px size.
+- The header exposes nine flat links, and the footer repeats them in four dense columns.
+- A blocking full-screen level selector appears before first-time visitors understand the product.
+- The hero, full simulator, ten-lab list, school information, newsletter gate, about section and footer are all stacked into one continuous scroll.
+- The pastel palette is strong (#A8DADC mint, #F1FAEE pale green, #1D3557 navy, #457B9D blue), but flat surfaces, small type and dense spacing make it feel childlike instead of premium.
+
+NON-NEGOTIABLE PRODUCT CONTEXT
+- Keep the brand name Q-Sandbox and founder attribution B.P.K. Siddharth.
+- Preserve core capabilities: 2–4 qubit circuit drawer, H/X/Y/Z/S/T/CNOT/Measure gates, Superposition/Bell/Teleportation presets, Bloch sphere, measurement probabilities, 1,000-shot sampler, 10 labs split into Level 2 Foundations (1–5) and Level 3 Advanced (6–10), Level 1 Basics, 24 curated video lessons, CBSE Class 9–12 school workshops, and the newsletter/careers roadmap.
+- Do not remove functionality; redistribute it across pages.
+
+DESIGN SYSTEM
+- Palette: porcelain background #F6FBF8, soft mint #A8DADC, pale mist #CFE3E2, deep navy ink #123A57, secondary blue #457B9D, champagne gold accent #C7A66A, and restrained coral #E63946 only for live/error states.
+- Use at most two visible font families: Manrope (or Outfit) for headings and Inter (or Plus Jakarta Sans) for body text. Keep monospace only for technical labels, qubit notation and numeric readouts.
+- Use large whitespace, generous line height, short sentences, balanced headings and a maximum content width around 1180px.
+- Premium surfaces: white/70 glass cards, 1px mint hairline borders, soft layered shadows, subtle inner highlights, rounded 20–28px corners and a faint champagne gradient sheen.
+- No childish cartoon styling, oversized emojis, neon gradients or dense rainbow colors.
+
+INFORMATION ARCHITECTURE — MULTI-PAGE WEBSITE
+Use client-side routes with smooth transitions:
+1. Home (/): premium hero, at most two CTAs above the fold, animated mini circuit/Bloch visual, three curated path cards, compact proof strip, short school CTA and footer. No full simulator or 10-lab list on Home.
+2. Basics (/basics): Level 1 visual basics using simple analogies (light switch vs spinning coin, interference, paired coins), a guided 3-step primer and a CTA to Studio.
+3. Studio (/studio): the full interactive circuit workbench. Compact gate palette in a left sidebar, clean circuit canvas in the center, tabbed results panel on the right with Bloch Sphere and Probabilities tabs. Group controls into Presets, Qubits and Playback. Use tooltips instead of long paragraphs.
+4. Labs (/labs): progress dashboard with circular progress ring, filter tabs All/Foundations/Advanced and searchable lab cards. Each card shows level, duration, qubits, one-sentence objective and status. Clicking a lab opens a focused detail panel with Open in Studio.
+5. Learn (/learn): video masterclass library with 24 lessons grouped into chapters, filters, thumbnails, duration and playlist-style navigation. Do not dump all descriptions at once.
+6. Schools (/schools): workshop overview, 45-minute class demo flow, teacher resources and a simple enquiry form.
+7. Careers (/careers): career atlas with five clear tracks and a short newsletter form. Gate the full roadmap behind email submission, but explain value in one paragraph.
+8. About (/about): founder story, mission, credentials and social links in a clean profile layout.
+
+NAVIGATION
+- Header: logo, only four top-level areas grouped in dropdown panels: Explore (Basics, Studio, Labs), Learn (Videos, Schools), More (Careers, About), plus one primary CTA Open Studio.
+- Mobile menu uses accordion sections rather than a long vertical list.
+- Every non-home page has a breadcrumb.
+- Footer is compact: brand statement, three grouped link columns, one newsletter CTA, social links and copyright. No repeated eight-link grid.
+
+UX RULES
+- Above the fold on every page: one clear heading, one supporting sentence, one primary action and one secondary action.
+- No page contains more than roughly 3,000 characters of visible body copy by default. Put long explanations behind disclosure panels, tooltips or detail routes.
+- Replace duplicated labels like "H Hadamard H" with one visible name plus an accessible aria-label.
+- Use progressive disclosure for gate explanations, lab instructions, FAQs and career tracks.
+- Make the level selector non-blocking: a dismissible Choose your level chip in the header/hero, opening a polished three-card sheet. Remember the choice in localStorage and allow switching anytime.
+- Add a subtle persistent progress indicator showing labs completed and current level.
+- Use keyboard-accessible dropdowns, focus rings, aria labels, semantic HTML and reduced-motion support.
+
+ANIMATIONS AND ATTRACTIVE FEATURES
+- Page transitions: 300–450ms fade plus slight vertical rise.
+- Hero: slow parallax of abstract qubit orbits, gently rotating Bloch sphere ring, staggered reveal of headline, copy, CTA and visual.
+- Cards: hover lift, soft shadow bloom and hairline gold highlight.
+- Studio: gate placement ripple, animated statevector bars, Bloch vector tweening when state changes, satisfying shot counter animation when running 1,000 shots.
+- Labs: circular progress ring animates on completion, lab cards spring in with stagger, filter tabs use a sliding pill indicator.
+- Scroll: use IntersectionObserver for reveal-on-scroll; avoid heavy animation libraries unless needed.
+- Respect prefers-reduced-motion by disabling nonessential motion.
+
+OUTPUT REQUIREMENTS
+- Produce a complete React + TypeScript implementation with a single design-token stylesheet.
+- Include a simple hash-based or React Router-based page system; no backend required.
+- Use reusable components: Header, Footer, PageShell, Hero, PathCard, GateButton, CircuitCanvas, BlochSphere, ProbabilityBars, LabCard, ProgressRing and NewsletterForm.
+- Include responsive breakpoints for mobile, tablet and desktop.
+- Include accessibility attributes and semantic HTML.
+- Do not use placeholder lorem ipsum. Use concise, real Q-Sandbox copy.
+- Do not cram all content onto one page. The redesign must feel like a premium multi-page product.

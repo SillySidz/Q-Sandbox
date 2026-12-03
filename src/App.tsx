@@ -5,20 +5,18 @@
 
 import React, { useEffect, useState } from 'react';
 import { Analytics } from '@vercel/analytics/react';
-import { Navbar } from './components/Navbar';
-import { Breadcrumbs } from './components/Breadcrumbs';
-import { QuantumWorkbench } from './components/QuantumWorkbench';
-import { BootcampSchoolsBento } from './components/BootcampSchoolsBento';
-import { VideoStudioSection } from './components/VideoStudioSection';
-import { SchoolsWorkshopSection } from './components/SchoolsWorkshopSection';
-import { PostAiEditorial } from './components/PostAiEditorial';
+import { Header } from './components/Header';
 import { Footer } from './components/Footer';
+import { HomePageView } from './components/HomePageView';
+import { BasicsPageView } from './components/BasicsPageView';
+import { StudioPageView } from './components/StudioPageView';
+import { LabsPageView } from './components/LabsPageView';
+import { LearnPageView } from './components/LearnPageView';
+import { InstitutionsPageView } from './components/InstitutionsPageView';
+import { CareersPageView } from './components/CareersPageView';
+import { AboutPageView } from './components/AboutPageView';
 import { CertificateModal } from './components/CertificateModal';
-import { NewsletterSignupCard } from './components/NewsletterSignupCard';
-import { QuantumCareersHub } from './components/QuantumCareersHub';
-import { AboutFounderSection } from './components/AboutFounderSection';
 import { ExperienceLevelModal } from './components/ExperienceLevelModal';
-import { QuantumBasicsLevelOne } from './components/QuantumBasicsLevelOne';
 import {
   BOOTCAMP_MODULES,
   BootcampModule,
@@ -32,19 +30,32 @@ import {
   CareerAccessRecord,
   DeviceBootcampRecord,
   ExperienceLevel,
+  PlacementChoice,
   generateAdvancedCredentialId,
   generateCredentialId,
   loadCareerAccessRecord,
+  loadCompletedChapters,
   loadDeviceBootcampRecord,
   loadExperienceLevel,
+  loadPlacementChoice,
+  saveCompletedChapters,
   saveDeviceBootcampRecord,
   saveExperienceLevel,
+  savePlacementChoice,
 } from './lib/deviceCredential';
 import {
   SITE_ORIGIN,
   normalizeAppPath,
   resolveRoute,
 } from './lib/routes';
+
+function getInitialAppPath(): string {
+  if (typeof window === 'undefined') return '/';
+  if (window.location.hash && window.location.hash.startsWith('#/')) {
+    return normalizeAppPath(window.location.hash);
+  }
+  return normalizeAppPath(window.location.pathname);
+}
 
 function upsertMetaTag(attr: 'name' | 'property', key: string, content: string) {
   let el = document.querySelector(`meta[${attr}="${key}"]`);
@@ -108,9 +119,7 @@ function upsertDynamicBreadcrumbSchema(
 export default function App() {
   const initialPreset = buildPreset('superposition');
 
-  const [currentPath, setCurrentPath] = useState<string>(() =>
-    normalizeAppPath(window.location.pathname)
-  );
+  const [currentPath, setCurrentPath] = useState<string>(() => getInitialAppPath());
   const [numQubits, setNumQubits] = useState<number>(initialPreset.numQubits);
   const [grid, setGrid] = useState<CircuitGrid>(initialPreset.grid);
   const [inspectQubit, setInspectQubit] = useState<number>(initialPreset.inspectQubit);
@@ -128,9 +137,14 @@ export default function App() {
   const [experienceLevel, setExperienceLevel] = useState<ExperienceLevel | null>(() =>
     loadExperienceLevel()
   );
-  const [isLevelModalOpen, setIsLevelModalOpen] = useState<boolean>(
-    () => loadExperienceLevel() === null
+  const [placementChoice, setPlacementChoice] = useState<PlacementChoice | null>(() =>
+    loadPlacementChoice()
   );
+  const [completedChapters, setCompletedChapters] = useState<number[]>(() =>
+    loadCompletedChapters()
+  );
+  // Non-blocking: level switcher opens on demand from Hero or Header, never blocks entry
+  const [isLevelModalOpen, setIsLevelModalOpen] = useState<boolean>(false);
   const [bootcampTrackFilter, setBootcampTrackFilter] = useState<
     'all' | 'foundations' | 'advanced'
   >(() => {
@@ -162,14 +176,18 @@ export default function App() {
     [1, 2, 3, 4, 5].every((id) => deviceRecord.completedModules.includes(id)) &&
     Boolean(deviceRecord.credentialId);
 
-  // Sync browser history back/forward navigation
+  // Sync browser history back/forward & hash changes
   useEffect(() => {
-    const handlePopState = () => {
-      setCurrentPath(normalizeAppPath(window.location.pathname));
+    const syncFromLocation = () => {
+      setCurrentPath(getInitialAppPath());
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
+    window.addEventListener('popstate', syncFromLocation);
+    window.addEventListener('hashchange', syncFromLocation);
+    return () => {
+      window.removeEventListener('popstate', syncFromLocation);
+      window.removeEventListener('hashchange', syncFromLocation);
+    };
   }, []);
 
   // Dynamically sync SEO tags, canonical URL, and BreadcrumbList JSON-LD on route change
@@ -196,29 +214,18 @@ export default function App() {
     );
   }, [activeRoute]);
 
-  // Persist device record cleanly
   useEffect(() => {
     saveDeviceBootcampRecord(deviceRecord);
   }, [deviceRecord]);
 
-  const navigateTo = (targetPath: string, scrollTargetId?: string) => {
+  const navigateTo = (targetPath: string) => {
     const normalized = normalizeAppPath(targetPath);
     const route = resolveRoute(normalized);
     if (normalizeAppPath(window.location.pathname) !== route.canonicalPath) {
       window.history.pushState({}, '', route.canonicalPath);
     }
     setCurrentPath(route.canonicalPath);
-
-    if (scrollTargetId) {
-      setTimeout(() => {
-        const el = document.getElementById(scrollTargetId);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      }, 60);
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleChangeNumQubits = (nextCount: number) => {
@@ -257,18 +264,19 @@ export default function App() {
     setGrid(preset.grid);
     setInspectQubit(preset.inspectQubit);
     setActiveBannerMessage(`Preset: ${preset.label}`);
-    navigateTo('/simulator/quantum-circuit-drawer', 'workbench');
+    if (activeRoute.id !== 'studio') {
+      navigateTo('/studio');
+    }
   };
 
-  // Start a verified Bootcamp Module Test with a blank target-sized circuit on the Simulator page
   const handleStartModuleTest = (mod: BootcampModule) => {
     setNumQubits(mod.numQubits);
     setGrid(createEmptyGrid(mod.numQubits, MAX_STEPS));
     setInspectQubit(mod.inspectQubit);
     setActiveTestModuleId(mod.id);
     setTestFeedback(null);
-    setActiveBannerMessage(`Assessment Mode: Module ${mod.id}`);
-    navigateTo('/simulator/quantum-circuit-drawer', 'workbench');
+    setActiveBannerMessage(`Assessment Mode: Lab ${mod.id}`);
+    navigateTo('/studio');
   };
 
   const handleStartModuleTestById = (moduleId: number) => {
@@ -342,7 +350,7 @@ export default function App() {
     setGrid(activeTestModule.buildGrid());
     setInspectQubit(activeTestModule.inspectQubit);
     setTestFeedback(null);
-    setActiveBannerMessage(`Solution Loaded for Module ${activeTestModule.id}`);
+    setActiveBannerMessage(`Solution Loaded for Lab ${activeTestModule.id}`);
   };
 
   const handleExitTest = () => {
@@ -374,255 +382,190 @@ export default function App() {
   };
 
   const handleLaunchClassroomDemo = () => {
-    handleLoadPreset('bell');
+    const preset = buildPreset('bell');
+    setActiveTestModuleId(null);
+    setTestFeedback(null);
+    setNumQubits(preset.numQubits);
+    setGrid(preset.grid);
+    setInspectQubit(preset.inspectQubit);
     setActiveBannerMessage('CBSE Class 9–12 Demo: Bell State Entanglement');
+    navigateTo('/studio');
   };
 
-  const handleSelectExperienceLevel = (level: ExperienceLevel) => {
+  const handleSelectExperienceLevel = (
+    level: ExperienceLevel,
+    placement?: PlacementChoice
+  ) => {
     setExperienceLevel(level);
     saveExperienceLevel(level);
+    if (placement) {
+      setPlacementChoice(placement);
+      savePlacementChoice(placement);
+    }
     setIsLevelModalOpen(false);
 
-    if (level === 'level1') {
-      navigateTo('/basics/quantum-from-zero');
+    if (level === 'level0') {
+      navigateTo('/basics');
+    } else if (level === 'level1') {
+      navigateTo('/learn');
     } else if (level === 'level2') {
       setBootcampTrackFilter('foundations');
-      if (activeRoute.id !== 'home') {
-        navigateTo('/simulator/quantum-circuit-drawer');
-      }
+      navigateTo('/studio');
     } else {
       setBootcampTrackFilter('advanced');
-      navigateTo('/bootcamp/self-paced-quantum-labs');
+      navigateTo('/labs');
     }
   };
 
-  const handleDismissLevelModal = () => {
-    if (!experienceLevel) {
-      setExperienceLevel('level2');
-      saveExperienceLevel('level2');
+  const handleSelectPlacement = (choice: PlacementChoice, goNow = false) => {
+    setPlacementChoice(choice);
+    savePlacementChoice(choice);
+    const mappedLevel: ExperienceLevel =
+      choice === 'nothing' ? 'level0' : choice === 'bits' ? 'level1' : 'level2';
+    setExperienceLevel(mappedLevel);
+    saveExperienceLevel(mappedLevel);
+    if (!goNow) return;
+    if (choice === 'nothing') {
+      navigateTo('/basics');
+    } else if (choice === 'bits') {
+      navigateTo('/learn');
+    } else {
+      navigateTo('/studio');
     }
-    setIsLevelModalOpen(false);
   };
+
+  const handleToggleChapterComplete = (level: number) => {
+    setCompletedChapters((prev) => {
+      const next = prev.includes(level)
+        ? prev.filter((item) => item !== level)
+        : [...prev, level].sort((a, b) => a - b);
+      saveCompletedChapters(next);
+      return next;
+    });
+  };
+
+  const isStudioRoute = activeRoute.id === 'studio';
 
   return (
-    <div className="min-h-screen bg-[#F1FAEE] text-[#1D3557] flex flex-col font-sans antialiased">
-      {/* Multi-Page Sticky Top Navbar */}
-      <Navbar activePageId={activeRoute.id} onNavigate={(p) => navigateTo(p)} />
-
-      {/* SEO Breadcrumb Trail (visible on every page with clickable ancestor links & q-sandbox.vercel.app canonical URL) */}
-      <Breadcrumbs
-        items={activeRoute.breadcrumbs}
-        canonicalPath={activeRoute.canonicalPath}
-        onNavigate={(p) => navigateTo(p)}
+    <div
+      className={`bg-[#F6FBF8] text-[#123A57] flex flex-col font-sans antialiased ${
+        isStudioRoute ? 'min-h-screen lg:h-screen lg:overflow-hidden' : 'min-h-screen'
+      }`}
+    >
+      <Header
+        activePageId={activeRoute.id}
+        completedLabsCount={deviceRecord.completedModules.length}
+        totalLabsCount={BOOTCAMP_MODULES.length}
+        experienceLevel={experienceLevel}
+        onNavigate={navigateTo}
+        onOpenLevelSelector={() => setIsLevelModalOpen(true)}
       />
 
-      <main className="flex-1">
-        {/* LEVEL 1 COMPLETE BEGINNERS PAGE: /basics/quantum-from-zero */}
-        {activeRoute.id === 'basics' && (
-          <QuantumBasicsLevelOne
-            onAdvanceToLevel2={() => handleSelectExperienceLevel('level2')}
-            onStartBootcampLab1={() => handleStartModuleTestById(1)}
-            onOpenLevel3Careers={() => navigateTo('/careers/quantum-computing-futures')}
+      <main className={isStudioRoute ? 'flex-1 min-h-0 overflow-hidden' : 'flex-1'}>
+        {activeRoute.id === 'home' && (
+          <HomePageView
+            experienceLevel={experienceLevel}
+            placementChoice={placementChoice}
+            completedLabsCount={deviceRecord.completedModules.length}
+            onNavigate={navigateTo}
+            onSelectPlacement={handleSelectPlacement}
+            onOpenLevelSelector={() => setIsLevelModalOpen(true)}
+            onLaunchClassroomDemo={handleLaunchClassroomDemo}
+            onLaunchPreset={handleLoadPreset}
           />
         )}
 
-        {/* HOME PAGE: / */}
-        {activeRoute.id === 'home' && (
-          <>
-            <QuantumWorkbench
-              compactHero={false}
-              numQubits={numQubits}
-              grid={grid}
-              inspectQubit={inspectQubit}
-              activeBannerMessage={activeBannerMessage}
-              activeTestModule={activeTestModule}
-              isCurrentTestPassed={isCurrentTestPassed}
-              isCurrentAnswerRevealed={isCurrentAnswerRevealed}
-              testFeedback={testFeedback}
-              allTestsCompleted={allTestsCompleted}
-              onChangeNumQubits={handleChangeNumQubits}
-              onChangeGrid={(next) => {
-                setGrid(next);
-                setTestFeedback(null);
-              }}
-              onChangeInspectQubit={setInspectQubit}
-              onLoadPreset={handleLoadPreset}
-              onVerifyTest={handleVerifyTest}
-              onGiveUpTest={handleGiveUpTest}
-              onApplyTestSolution={handleApplyTestSolution}
-              onExitTest={handleExitTest}
-              onOpenCertificate={() => setIsCertificateOpen(true)}
-              onJumpToVideos={() =>
-                navigateTo('/lessons/quantum-video-masterclass')
-              }
-              onJumpToBootcamp={() =>
-                navigateTo('/bootcamp/self-paced-quantum-labs')
-              }
-              onJumpToBasics={() => navigateTo('/basics/quantum-from-zero')}
-            />
-
-            {/* Quick Directory, 10-Lab Bootcamp & Skills Preview */}
-            <BootcampSchoolsBento
-              deviceRecord={deviceRecord}
-              activeTestModuleId={activeTestModuleId}
-              trackFilter={bootcampTrackFilter}
-              onChangeTrackFilter={setBootcampTrackFilter}
-              onStartModuleTest={handleStartModuleTest}
-              onOpenCertificate={() => setIsCertificateOpen(true)}
-              onLaunchClassroomDemo={handleLaunchClassroomDemo}
-              onNavigate={(p) => navigateTo(p)}
-            />
-
-            {/* Name + Gmail Newsletter Gate opening Quantum Careers Landing Page */}
-            <NewsletterSignupCard
-              sourcePage="/"
-              careerAccess={careerAccess}
-              onUnlocked={(record) => {
-                setCareerAccess(record);
-                navigateTo('/careers/quantum-computing-futures');
-              }}
-              onOpenCareersPage={() =>
-                navigateTo('/careers/quantum-computing-futures')
-              }
-            />
-
-            {/* About Me / Founder Section */}
-            <AboutFounderSection
-              onOpenNewsletter={() =>
-                navigateTo('/careers/quantum-computing-futures')
-              }
-            />
-          </>
+        {activeRoute.id === 'basics' && (
+          <BasicsPageView
+            breadcrumbs={activeRoute.breadcrumbs}
+            onNavigate={navigateTo}
+            onAdvanceToLevel2={() => handleSelectExperienceLevel('level2')}
+            onStartLab1={() => handleStartModuleTestById(1)}
+          />
         )}
 
-        {/* DEDICATED SIMULATOR PAGE: /simulator/quantum-circuit-drawer */}
-        {activeRoute.id === 'simulator' && (
-          <>
-            <QuantumWorkbench
-              compactHero={true}
-              numQubits={numQubits}
-              grid={grid}
-              inspectQubit={inspectQubit}
-              activeBannerMessage={activeBannerMessage}
-              activeTestModule={activeTestModule}
-              isCurrentTestPassed={isCurrentTestPassed}
-              isCurrentAnswerRevealed={isCurrentAnswerRevealed}
-              testFeedback={testFeedback}
-              allTestsCompleted={allTestsCompleted}
-              onChangeNumQubits={handleChangeNumQubits}
-              onChangeGrid={(next) => {
-                setGrid(next);
-                setTestFeedback(null);
-              }}
-              onChangeInspectQubit={setInspectQubit}
-              onLoadPreset={handleLoadPreset}
-              onVerifyTest={handleVerifyTest}
-              onGiveUpTest={handleGiveUpTest}
-              onApplyTestSolution={handleApplyTestSolution}
-              onExitTest={handleExitTest}
-              onOpenCertificate={() => setIsCertificateOpen(true)}
-              onJumpToVideos={() =>
-                navigateTo('/lessons/quantum-video-masterclass')
-              }
-              onJumpToBootcamp={() =>
-                navigateTo('/bootcamp/self-paced-quantum-labs')
-              }
-              onJumpToBasics={() => navigateTo('/basics/quantum-from-zero')}
-            />
-          </>
+        {activeRoute.id === 'studio' && (
+          <StudioPageView
+            breadcrumbs={activeRoute.breadcrumbs}
+            onNavigate={navigateTo}
+            numQubits={numQubits}
+            grid={grid}
+            inspectQubit={inspectQubit}
+            activeBannerMessage={activeBannerMessage}
+            activeTestModule={activeTestModule}
+            isCurrentTestPassed={isCurrentTestPassed}
+            isCurrentAnswerRevealed={isCurrentAnswerRevealed}
+            testFeedback={testFeedback}
+            allTestsCompleted={allTestsCompleted}
+            onChangeNumQubits={handleChangeNumQubits}
+            onChangeGrid={(next) => {
+              setGrid(next);
+              setTestFeedback(null);
+            }}
+            onChangeInspectQubit={setInspectQubit}
+            onLoadPreset={handleLoadPreset}
+            onVerifyTest={handleVerifyTest}
+            onGiveUpTest={handleGiveUpTest}
+            onApplyTestSolution={handleApplyTestSolution}
+            onExitTest={handleExitTest}
+            onOpenCertificate={() => setIsCertificateOpen(true)}
+          />
         )}
 
-        {/* DEDICATED BOOTCAMP PAGE: /bootcamp/self-paced-quantum-labs */}
-        {activeRoute.id === 'bootcamp' && (
-          <BootcampSchoolsBento
+        {activeRoute.id === 'labs' && (
+          <LabsPageView
+            breadcrumbs={activeRoute.breadcrumbs}
+            onNavigate={navigateTo}
             deviceRecord={deviceRecord}
             activeTestModuleId={activeTestModuleId}
             trackFilter={bootcampTrackFilter}
             onChangeTrackFilter={setBootcampTrackFilter}
             onStartModuleTest={handleStartModuleTest}
             onOpenCertificate={() => setIsCertificateOpen(true)}
-            onLaunchClassroomDemo={handleLaunchClassroomDemo}
-            onNavigate={(p) => navigateTo(p)}
           />
         )}
 
-        {/* DEDICATED VIDEO LESSONS PAGE: /lessons/quantum-video-masterclass */}
-        {activeRoute.id === 'lessons' && (
-          <VideoStudioSection
+        {activeRoute.id === 'learn' && (
+          <LearnPageView
+            breadcrumbs={activeRoute.breadcrumbs}
+            completedChapters={completedChapters}
+            completedLabsCount={deviceRecord.completedModules.length}
+            totalLabsCount={BOOTCAMP_MODULES.length}
+            onToggleChapterComplete={handleToggleChapterComplete}
+            onNavigate={navigateTo}
             onPracticeLevelInSimulator={handlePracticeLevelInSimulator}
+            onOpenCertificate={() => setIsCertificateOpen(true)}
           />
         )}
 
-        {/* DEDICATED SCHOOLS & CBSE PAGE: /schools/cbse-quantum-computing-lab */}
         {activeRoute.id === 'schools' && (
-          <SchoolsWorkshopSection
+          <InstitutionsPageView
+            breadcrumbs={activeRoute.breadcrumbs}
+            onNavigate={navigateTo}
             onLaunchClassroomDemo={handleLaunchClassroomDemo}
-            onNavigate={(p) => navigateTo(p)}
           />
         )}
 
-        {/* DEDICATED POST-AI GUIDE PAGE: /guides/post-ai-bubble-quantum-careers */}
-        {activeRoute.id === 'guides' && (
-          <>
-            <PostAiEditorial
-              onJumpToSimulator={() =>
-                navigateTo('/simulator/quantum-circuit-drawer', 'workbench')
-              }
-            />
-            <NewsletterSignupCard
-              sourcePage="/guides/post-ai-bubble-quantum-careers"
-              careerAccess={careerAccess}
-              onUnlocked={(record) => {
-                setCareerAccess(record);
-                navigateTo('/careers/quantum-computing-futures');
-              }}
-              onOpenCareersPage={() =>
-                navigateTo('/careers/quantum-computing-futures')
-              }
-            />
-          </>
-        )}
-
-        {/* DEDICATED QUANTUM CAREERS & CREATOR NEWSLETTER PAGE: /careers/quantum-computing-futures */}
         {activeRoute.id === 'careers' && (
-          <QuantumCareersHub
+          <CareersPageView
+            breadcrumbs={activeRoute.breadcrumbs}
+            onNavigate={navigateTo}
             careerAccess={careerAccess}
-            onUnlockedCareerAccess={(record) => setCareerAccess(record)}
+            onUnlockedCareerAccess={setCareerAccess}
             onLaunchModuleById={handleStartModuleTestById}
           />
         )}
 
-        {/* DEDICATED ABOUT ME / FOUNDER PAGE: /about/bpk-siddharth */}
         {activeRoute.id === 'about' && (
-          <>
-            <AboutFounderSection
-              onOpenNewsletter={() =>
-                navigateTo('/careers/quantum-computing-futures')
-              }
-            />
-            <NewsletterSignupCard
-              sourcePage="/about/bpk-siddharth"
-              careerAccess={careerAccess}
-              onUnlocked={(record) => {
-                setCareerAccess(record);
-                navigateTo('/careers/quantum-computing-futures');
-              }}
-              onOpenCareersPage={() =>
-                navigateTo('/careers/quantum-computing-futures')
-              }
-            />
-          </>
+          <AboutPageView
+            breadcrumbs={activeRoute.breadcrumbs}
+            onNavigate={navigateTo}
+          />
         )}
       </main>
 
-      {/* Multi-Page Footer with q-sandbox.vercel.app Links */}
-      <Footer
-        onNavigate={(p) => navigateTo(p)}
-        onLoadPreset={handleLoadPreset}
-        onLaunchModuleById={handleStartModuleTestById}
-      />
+      {!isStudioRoute && <Footer onNavigate={navigateTo} />}
 
-      {/* Device Credential Certificate Modal */}
       <CertificateModal
         isOpen={isCertificateOpen}
         onClose={() => setIsCertificateOpen(false)}
@@ -630,15 +573,13 @@ export default function App() {
         onUpdateHolderName={handleUpdateHolderName}
       />
 
-      {/* First-Visit Experience Level Onboarding Modal */}
       <ExperienceLevelModal
         isOpen={isLevelModalOpen}
         currentLevel={experienceLevel}
         onSelectLevel={handleSelectExperienceLevel}
-        onClose={handleDismissLevelModal}
+        onClose={() => setIsLevelModalOpen(false)}
       />
 
-      {/* Vercel Web Analytics */}
       <Analytics />
     </div>
   );

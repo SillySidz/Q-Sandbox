@@ -610,15 +610,15 @@ export const QuantumWorkbench: React.FC<QuantumWorkbenchProps> = ({
                         }`}
                       >
                         <span
-                          className={`w-7 h-7 rounded-md border flex items-center justify-center font-mono text-xs font-bold shrink-0 ${gate.accentClass}`}
+                          className={`w-7 h-7 rounded-md border flex items-center justify-center font-mono text-xs font-bold shrink-0 ${gate.glyphClass}`}
                         >
                           {gate.symbol}
                         </span>
                         <div className="min-w-0 hidden sm:block">
-                          <div className="text-xs font-semibold text-[#1D3557] truncate">
+                          <div className="text-xs font-semibold text-[#1D3557] whitespace-nowrap">
                             {gate.name}
                           </div>
-                          <div className="text-[10px] text-[#4A6884] font-mono truncate">
+                          <div className="text-[10px] text-[#4A6884] font-mono">
                             {gate.type}
                           </div>
                         </div>

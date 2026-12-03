@@ -1,0 +1,88 @@
+import React, { useRef } from 'react';
+import { GateDefinition, WorkbenchGateType } from '../lib/quantumEngine';
+
+export interface GateTileProps {
+  gate: GateDefinition;
+  isSelected: boolean;
+  shortcutFlash?: boolean;
+  onSelect: (type: WorkbenchGateType) => void;
+  onQuickAppend: (type: WorkbenchGateType) => void;
+  onInspectHover?: (type: WorkbenchGateType | null) => void;
+}
+
+export const GateTile: React.FC<GateTileProps> = ({
+  gate,
+  isSelected,
+  shortcutFlash = false,
+  onSelect,
+  onQuickAppend,
+  onInspectHover,
+}) => {
+  const tileRef = useRef<HTMLButtonElement>(null);
+
+  const handleDragStart = (e: React.DragEvent<HTMLButtonElement>) => {
+    e.dataTransfer.setData('application/x-qsandbox-gate', gate.type);
+    e.dataTransfer.effectAllowed = 'copy';
+    if (tileRef.current && e.dataTransfer.setDragImage) {
+      e.dataTransfer.setDragImage(tileRef.current, 42, 32);
+    }
+    onSelect(gate.type);
+  };
+
+  return (
+    <button
+      ref={tileRef}
+      type="button"
+      draggable
+      aria-pressed={isSelected}
+      aria-label={`${gate.name} (${gate.symbol}), shortcut ${gate.shortcutKey}: ${gate.plainEnglishTip}`}
+      title={`${gate.name} — ${gate.plainEnglishTip} (${gate.matrixHint})`}
+      onDragStart={handleDragStart}
+      onClick={() => onSelect(gate.type)}
+      onDoubleClick={() => onQuickAppend(gate.type)}
+      onMouseEnter={() => onInspectHover?.(gate.type)}
+      onMouseLeave={() => onInspectHover?.(null)}
+      onFocus={() => onInspectHover?.(gate.type)}
+      onBlur={() => onInspectHover?.(null)}
+      className={`qsb-btn-press group relative w-full min-h-[64px] flex items-center justify-between gap-2.5 px-3 py-2 rounded-2xl border text-left cursor-grab active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57] ${
+        isSelected
+          ? 'bg-[#A8DADC]/35 border-[#457B9D] ring-2 ring-[#A8DADC]/65 shadow-sm'
+          : `${gate.tileBgClass} bg-white/90`
+      } ${shortcutFlash ? 'scale-[1.02]' : ''}`}
+    >
+      <div className="flex items-center gap-2.5 min-w-0">
+        {/* Large Gate Glyph */}
+        <span
+          aria-hidden="true"
+          className={`w-10 h-10 rounded-xl border flex items-center justify-center font-mono text-base font-bold shrink-0 shadow-2xs transition-transform duration-200 group-hover:scale-105 ${gate.glyphClass}`}
+        >
+          {gate.symbol}
+        </span>
+
+        {/* Never-Truncated Full Name + Quiet Category */}
+        <div className="min-w-0">
+          <div className="text-[13px] font-bold text-[#123A57] leading-tight whitespace-nowrap">
+            {gate.name}
+          </div>
+          <div className="text-[11px] text-[#457B9D] leading-tight mt-0.5 capitalize">
+            {gate.category}
+          </div>
+        </div>
+      </div>
+
+      {/* Keyboard Shortcut Keycap 1–8 */}
+      <kbd
+        aria-hidden="true"
+        className={`w-6 h-6 rounded-lg border font-mono text-[11px] font-bold flex items-center justify-center shrink-0 transition-colors ${
+          isSelected
+            ? 'bg-[#123A57] text-white border-[#123A57]'
+            : 'bg-white/85 text-[#457B9D] border-[#CFE3E2] group-hover:border-[#457B9D] group-hover:text-[#123A57]'
+        }`}
+      >
+        {gate.shortcutKey}
+      </kbd>
+    </button>
+  );
+};
+
+export const GateButton = GateTile;

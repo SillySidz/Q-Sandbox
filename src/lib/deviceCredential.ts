@@ -9,7 +9,9 @@ export interface DeviceBootcampRecord {
   advancedIssuedAt: string | null;
 }
 
-export type ExperienceLevel = 'level1' | 'level2' | 'level3';
+export type ExperienceLevel = 'level0' | 'level1' | 'level2' | 'level3';
+
+export type PlacementChoice = 'nothing' | 'bits' | 'gates';
 
 export interface CareerAccessRecord {
   unlocked: boolean;
@@ -23,6 +25,8 @@ const STORAGE_KEY = 'qsandbox_device_credential_v1';
 const LEGACY_COMPLETED_KEY = 'qsandbox_bootcamp_completed_v1';
 const CAREER_ACCESS_KEY = 'qsandbox_career_unlock_v1';
 const EXPERIENCE_LEVEL_KEY = 'qsandbox_experience_level_v1';
+const PLACEMENT_CHOICE_KEY = 'qsandbox_placement_choice_v1';
+const COMPLETED_CHAPTERS_KEY = 'qsandbox_completed_chapters_v1';
 
 function generateHexToken(length: number): string {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -135,7 +139,7 @@ export function saveCareerAccessRecord(record: CareerAccessRecord): void {
 export function loadExperienceLevel(): ExperienceLevel | null {
   try {
     const raw = localStorage.getItem(EXPERIENCE_LEVEL_KEY);
-    if (raw === 'level1' || raw === 'level2' || raw === 'level3') {
+    if (raw === 'level0' || raw === 'level1' || raw === 'level2' || raw === 'level3') {
       return raw;
     }
   } catch {
@@ -152,3 +156,44 @@ export function saveExperienceLevel(level: ExperienceLevel): void {
   }
 }
 
+export function loadPlacementChoice(): PlacementChoice | null {
+  try {
+    const raw = localStorage.getItem(PLACEMENT_CHOICE_KEY);
+    if (raw === 'nothing' || raw === 'bits' || raw === 'gates') {
+      return raw;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}
+
+export function savePlacementChoice(choice: PlacementChoice): void {
+  try {
+    localStorage.setItem(PLACEMENT_CHOICE_KEY, choice);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function loadCompletedChapters(): number[] {
+  try {
+    const raw = localStorage.getItem(COMPLETED_CHAPTERS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      return parsed.filter((n): n is number => typeof n === 'number');
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return [];
+}
+
+export function saveCompletedChapters(chapters: number[]): void {
+  try {
+    localStorage.setItem(COMPLETED_CHAPTERS_KEY, JSON.stringify(chapters));
+  } catch {
+    // Ignore storage errors
+  }
+}

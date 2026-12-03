@@ -19,6 +19,9 @@ import { StudentProfile, VideoItem } from '../types/quantum';
 interface VideoExplainerSectionProps {
   levelId: number;
   profile?: StudentProfile;
+  initialVideoIndex?: number;
+  initialMediaTab?: 'video' | 'handwritten_notes';
+  selectionVersion?: number;
   onUpdatePersonalNotes?: (levelId: number, notes: string) => void;
   onSelectLevel?: (levelId: number) => void;
   onPracticeInSimulator?: (levelId: number) => void;
@@ -27,6 +30,9 @@ interface VideoExplainerSectionProps {
 export const VideoExplainerSection: React.FC<VideoExplainerSectionProps> = ({
   levelId,
   profile,
+  initialVideoIndex = 0,
+  initialMediaTab = 'video',
+  selectionVersion = 0,
   onUpdatePersonalNotes,
   onSelectLevel,
   onPracticeInSimulator,
@@ -49,13 +55,16 @@ export const VideoExplainerSection: React.FC<VideoExplainerSectionProps> = ({
           },
         ];
 
-  const [selectedVideoIndex, setSelectedVideoIndex] = useState<number>(0);
+  const [selectedVideoIndex, setSelectedVideoIndex] = useState<number>(initialVideoIndex);
   const [showTranscript, setShowTranscript] = useState<boolean>(false);
-  const [activeMediaTab, setActiveMediaTab] = useState<'video' | 'handwritten_notes'>('video');
+  const [activeMediaTab, setActiveMediaTab] = useState<'video' | 'handwritten_notes'>(
+    initialMediaTab
+  );
 
   React.useEffect(() => {
-    setSelectedVideoIndex(0);
-  }, [levelId]);
+    setSelectedVideoIndex(initialVideoIndex);
+    setActiveMediaTab(initialMediaTab);
+  }, [levelId, initialVideoIndex, initialMediaTab, selectionVersion]);
 
   const currentVideo = videos[selectedVideoIndex] || videos[0];
 

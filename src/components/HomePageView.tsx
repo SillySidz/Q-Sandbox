@@ -1,0 +1,662 @@
+import React, { useMemo, useState } from 'react';
+import {
+  ArrowRight,
+  Award,
+  BookOpen,
+  Building2,
+  CheckCircle2,
+  ChevronDown,
+  Compass,
+  Cpu,
+  Instagram,
+  Linkedin,
+  Play,
+  RotateCw,
+  Sparkles,
+  ToggleLeft,
+  ToggleRight,
+  Waves,
+  X,
+} from 'lucide-react';
+import { ExperienceLevel, PlacementChoice } from '../lib/deviceCredential';
+import { useRevealOnScroll } from '../lib/useRevealOnScroll';
+import { Hero } from './Hero';
+import { LINKEDIN_URL, INSTAGRAM_URL } from './Footer';
+import { ClassroomLabSvg } from './QuantumIllustrations';
+
+interface HomePageViewProps {
+  experienceLevel: ExperienceLevel | null;
+  placementChoice: PlacementChoice | null;
+  completedLabsCount: number;
+  onNavigate: (path: string) => void;
+  onSelectPlacement: (choice: PlacementChoice, goNow?: boolean) => void;
+  onOpenLevelSelector: () => void;
+  onLaunchClassroomDemo: () => void;
+  onLaunchPreset: (presetId: 'superposition' | 'bell' | 'teleportation') => void;
+}
+
+const PLACEMENT_OPTIONS: {
+  choice: PlacementChoice;
+  title: string;
+  desc: string;
+  targetPath: string;
+  cta: string;
+  icon: React.ComponentType<{ className?: string }>;
+}[] = [
+  {
+    choice: 'nothing',
+    title: 'I know nothing',
+    desc: 'Begin with Level 0 everyday visual analogies.',
+    targetPath: '/basics',
+    cta: 'Start Level 0',
+    icon: Compass,
+  },
+  {
+    choice: 'bits',
+    title: 'I know bits and 0/1',
+    desc: 'Follow our guided Level 1–8 path and mini labs.',
+    targetPath: '/learn',
+    cta: 'Open Learning Path',
+    icon: BookOpen,
+  },
+  {
+    choice: 'gates',
+    title: 'I already know gates',
+    desc: 'Jump directly into Circuit Studio and 10 Labs.',
+    targetPath: '/studio',
+    cta: 'Open Studio',
+    icon: Cpu,
+  },
+];
+
+const HOME_FAQ = [
+  {
+    q: 'Do students need coding experience?',
+    a: 'No coding is required. Level 0 uses plain English and visuals, and Circuit Studio uses drag-and-drop gate blocks.',
+  },
+  {
+    q: 'Is this suitable for CBSE Class 9–12?',
+    a: 'Yes. The platform fits high school physics, probability, and Atal Tinkering Lab periods in a single browser tab.',
+  },
+  {
+    q: 'Is Q-Sandbox free for students?',
+    a: 'Yes. Every simulator lab, video chapter, ruled note, and Device Credential is free with zero student signups.',
+  },
+  {
+    q: 'Can schools request a workshop?',
+    a: 'Yes. Schools, colleges, and training centres can request a 45-minute demo or download our brochure on the Institutions page.',
+  },
+  {
+    q: 'What certificate do learners get?',
+    a: 'Passing Labs 1–5 unlocks the Foundations Device Credential, and passing all 10 unlocks the Advanced Credential.',
+  },
+];
+
+export const HomePageView: React.FC<HomePageViewProps> = ({
+  experienceLevel,
+  placementChoice,
+  completedLabsCount,
+  onNavigate,
+  onSelectPlacement,
+  onOpenLevelSelector,
+  onLaunchClassroomDemo,
+  onLaunchPreset,
+}) => {
+  const pathsReveal = useRevealOnScroll<HTMLElement>();
+  const toysReveal = useRevealOnScroll<HTMLElement>();
+  const schoolsReveal = useRevealOnScroll<HTMLElement>();
+
+  // Dismissible placement card
+  const [placementDismissed, setPlacementDismissed] = useState(false);
+
+  // Interactive Mini Experiments state
+  const [toySwitchBit, setToySwitchBit] = useState<0 | 1>(0);
+  const [toyCoinMeasured, setToyCoinMeasured] = useState<0 | 1 | null>(null);
+  const [toyWavePhase, setToyWavePhase] = useState<number>(0); // 0 = aligned, 100 = opposite
+  const [shotCount, setShotCount] = useState<{ zeros: number; ones: number } | null>(null);
+
+  // FAQ accordion state
+  const [openFaqIdx, setOpenFaqIdx] = useState<number>(0);
+
+  const toyWavePaths = useMemo(() => {
+    const phaseRad = (toyWavePhase / 100) * Math.PI;
+    const ptsA: string[] = [];
+    const ptsSum: string[] = [];
+    const width = 220;
+    const steps = 40;
+    for (let i = 0; i <= steps; i++) {
+      const t = (i / steps) * Math.PI * 3.5;
+      const x = (i / steps) * width;
+      const yA = Math.sin(t);
+      const yB = Math.sin(t + phaseRad);
+      const sum = (yA + yB) / 2;
+      ptsA.push(`${x.toFixed(1)},${(22 - yA * 10).toFixed(1)}`);
+      ptsSum.push(`${x.toFixed(1)},${(22 - sum * 16).toFixed(1)}`);
+    }
+    return {
+      a: `M ${ptsA.join(' L ')}`,
+      sum: `M ${ptsSum.join(' L ')}`,
+    };
+  }, [toyWavePhase]);
+
+  const handleRunMiniShots = () => {
+    const z = 485 + Math.floor(Math.random() * 31);
+    setShotCount({ zeros: z, ones: 1000 - z });
+  };
+
+  return (
+    <div className="animate-page-enter">
+      {/* 1. Beginner-First Hero */}
+      <Hero
+        experienceLevel={experienceLevel}
+        onOpenStudio={() => onNavigate('/studio')}
+        onStartBasics={() => onNavigate('/basics')}
+        onOpenLevelSelector={onOpenLevelSelector}
+      />
+
+      {/* 2. Non-blocking, Dismissible 30-Second Placement Card */}
+      {!placementDismissed && (
+        <section
+          aria-labelledby="placement-heading"
+          className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 pt-10"
+        >
+          <div className="qsb-glass rounded-[26px] p-6 sm:p-7 space-y-5 relative">
+            <button
+              type="button"
+              onClick={() => setPlacementDismissed(true)}
+              aria-label="Dismiss placement helper"
+              className="absolute top-4 right-4 p-1.5 rounded-lg text-[#457B9D] hover:text-[#123A57] hover:bg-white/80 transition-colors cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pr-8">
+              <div>
+                <p className="text-xs font-mono text-[#457B9D]">
+                  30-Second Placement
+                </p>
+                <h2
+                  id="placement-heading"
+                  className="font-display text-xl sm:text-2xl font-bold text-[#123A57]"
+                >
+                  Where should you begin?
+                </h2>
+              </div>
+              {placementChoice && (
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#123A57]">
+                  <CheckCircle2 className="w-4 h-4 text-[#C7A66A]" />
+                  <span>Saved to this browser</span>
+                </span>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {PLACEMENT_OPTIONS.map((opt) => {
+                const Icon = opt.icon;
+                const active = placementChoice === opt.choice;
+                return (
+                  <button
+                    key={opt.choice}
+                    type="button"
+                    onClick={() => onSelectPlacement(opt.choice, true)}
+                    className={`qsb-card-interactive qsb-btn-press text-left rounded-2xl p-4 sm:p-5 bg-white border flex flex-col justify-between gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57] ${
+                      active
+                        ? 'border-[#C7A66A] ring-2 ring-[#C7A66A]/25'
+                        : 'border-[#CFE3E2] hover:border-[#C7A66A]'
+                    }`}
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <div className="w-9 h-9 rounded-xl bg-[#F6FBF8] border border-[#CFE3E2] flex items-center justify-center">
+                          <Icon className="w-4 h-4 text-[#123A57]" />
+                        </div>
+                        {active && (
+                          <CheckCircle2 className="w-4 h-4 text-[#C7A66A]" />
+                        )}
+                      </div>
+                      <h3 className="font-display text-base font-bold text-[#123A57]">
+                        {opt.title}
+                      </h3>
+                      <p className="text-xs text-[#457B9D] leading-snug">
+                        {opt.desc}
+                      </p>
+                    </div>
+                    <div className="pt-2 border-t border-[#CFE3E2]/60 flex items-center justify-between text-xs font-bold text-[#123A57]">
+                      <span>{opt.cta}</span>
+                      <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A]" />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 3. Mini Interactive Experiments Linked to Studio */}
+      <section
+        ref={toysReveal.ref}
+        aria-labelledby="mini-toys-heading"
+        className={`max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14 space-y-6 qsb-reveal ${
+          toysReveal.visible ? 'qsb-reveal-visible' : ''
+        }`}
+      >
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div className="space-y-1">
+            <p className="text-xs font-mono text-[#457B9D]">Hands-On Preview</p>
+            <h2
+              id="mini-toys-heading"
+              className="font-display text-2xl sm:text-3xl font-bold text-[#123A57]"
+            >
+              Try Quantum Ideas in 10 Seconds
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('/basics')}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#457B9D] hover:text-[#123A57] cursor-pointer self-start sm:self-auto"
+          >
+            <span>Open full Level 0 playground</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          {/* Toy 1: Switch vs Spinning Coin */}
+          <div className="qsb-glass rounded-[22px] p-5 flex flex-col justify-between gap-4">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 text-xs font-mono text-[#457B9D]">
+                <RotateCw className="w-3.5 h-3.5 text-[#C7A66A]" />
+                <span>Switch vs. Coin</span>
+              </div>
+              <p className="text-xs text-[#457B9D]">
+                Flip a frozen wall switch or catch a spinning 50/50 qubit coin.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 bg-[#F6FBF8] border border-[#CFE3E2] rounded-xl p-3">
+              <button
+                type="button"
+                onClick={() => setToySwitchBit((b) => (b === 0 ? 1 : 0))}
+                className="rounded-lg bg-white border border-[#CFE3E2] p-2.5 flex flex-col items-center gap-1 cursor-pointer hover:border-[#457B9D]"
+              >
+                <span className="font-mono text-base font-bold text-[#123A57]">
+                  {toySwitchBit}
+                </span>
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#457B9D]">
+                  {toySwitchBit === 1 ? (
+                    <ToggleRight className="w-3.5 h-3.5" />
+                  ) : (
+                    <ToggleLeft className="w-3.5 h-3.5" />
+                  )}
+                  <span>Flip Bit</span>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setToyCoinMeasured(Math.random() < 0.5 ? 0 : 1)}
+                className="qsb-btn-press rounded-lg bg-[#A8DADC]/35 border border-[#457B9D]/45 p-2.5 flex flex-col items-center gap-1 cursor-pointer hover:bg-[#A8DADC]/55"
+              >
+                <span className="font-mono text-base font-bold text-[#123A57]">
+                  {toyCoinMeasured === null ? '0/1' : `|${toyCoinMeasured}⟩`}
+                </span>
+                <span className="text-[11px] font-bold text-[#123A57]">
+                  Catch Coin
+                </span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('/basics')}
+              className="text-xs font-semibold text-[#123A57] hover:text-[#457B9D] inline-flex items-center gap-1 cursor-pointer"
+            >
+              <span>Explore Level 0</span>
+              <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A]" />
+            </button>
+          </div>
+
+          {/* Toy 2: Wave Interference Slider */}
+          <div className="qsb-glass rounded-[22px] p-5 flex flex-col justify-between gap-4">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 text-xs font-mono text-[#457B9D]">
+                <Waves className="w-3.5 h-3.5 text-[#457B9D]" />
+                <span>Wave Interference</span>
+              </div>
+              <p className="text-xs text-[#457B9D]">
+                Slide two quantum waves out of sync to cancel wrong answers.
+              </p>
+            </div>
+
+            <div className="bg-[#F6FBF8] border border-[#CFE3E2] rounded-xl p-3 space-y-2">
+              <svg viewBox="0 0 220 44" className="w-full h-11">
+                <line x1="0" y1="22" x2="220" y2="22" stroke="#CFE3E2" strokeDasharray="3 3" />
+                <path d={toyWavePaths.a} fill="none" stroke="#A8DADC" strokeWidth="2" />
+                <path
+                  d={toyWavePaths.sum}
+                  fill="none"
+                  stroke={toyWavePhase > 80 ? '#E63946' : '#123A57'}
+                  strokeWidth="2.5"
+                />
+              </svg>
+              <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-[#457B9D]">
+                <span>Aligned</span>
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={toyWavePhase}
+                  aria-label="Wave interference phase offset"
+                  onChange={(e) => setToyWavePhase(Number(e.target.value))}
+                  className="flex-1 accent-[#123A57] cursor-pointer"
+                />
+                <span>Cancelled</span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => onLaunchPreset('bell')}
+              className="text-xs font-semibold text-[#123A57] hover:text-[#457B9D] inline-flex items-center gap-1 cursor-pointer"
+            >
+              <span>Open in Studio</span>
+              <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A]" />
+            </button>
+          </div>
+
+          {/* Toy 3: One-Gate Circuit + 1,000 Shots */}
+          <div className="qsb-glass rounded-[22px] p-5 flex flex-col justify-between gap-4">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 text-xs font-mono text-[#457B9D]">
+                <Play className="w-3.5 h-3.5 text-[#C7A66A]" />
+                <span>One-Gate Sampler</span>
+              </div>
+              <p className="text-xs text-[#457B9D]">
+                Place an H gate on |0⟩ and sample 1,000 live outcomes.
+              </p>
+            </div>
+
+            <div className="bg-[#F6FBF8] border border-[#CFE3E2] rounded-xl p-3 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 font-mono text-xs">
+                  <span className="px-1.5 py-0.5 rounded bg-white border border-[#CFE3E2] text-[#123A57]">
+                    |0⟩
+                  </span>
+                  <span className="text-[#457B9D]">—</span>
+                  <span className="px-2.5 py-0.5 rounded bg-[#A8DADC]/50 border border-[#457B9D]/45 font-bold text-[#123A57]">
+                    H
+                  </span>
+                  <span className="text-[#457B9D]">—</span>
+                  <span className="px-2 py-0.5 rounded bg-[#123A57] font-bold text-white">
+                    M
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleRunMiniShots}
+                  className="qsb-btn-press px-2.5 py-1 rounded-lg bg-[#123A57] hover:bg-[#457B9D] text-white text-[11px] font-bold cursor-pointer"
+                >
+                  Run 1,000 shots
+                </button>
+              </div>
+              <div className="text-[11px] font-mono tabular-nums text-[#457B9D]">
+                {shotCount
+                  ? `Result: ${shotCount.zeros} zeros · ${shotCount.ones} ones`
+                  : 'Expect ~500 zeros · ~500 ones'}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => onLaunchPreset('superposition')}
+              className="text-xs font-semibold text-[#123A57] hover:text-[#457B9D] inline-flex items-center gap-1 cursor-pointer"
+            >
+              <span>Open in Studio</span>
+              <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A]" />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Three Clear Stages Along Your Journey */}
+      <section
+        ref={pathsReveal.ref}
+        aria-labelledby="paths-heading"
+        className={`max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 pb-14 space-y-6 qsb-reveal ${
+          pathsReveal.visible ? 'qsb-reveal-visible' : ''
+        }`}
+      >
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-1">
+            <p className="text-xs font-mono text-[#457B9D]">Guided Curriculum</p>
+            <h2
+              id="paths-heading"
+              className="font-display text-2xl sm:text-3xl font-bold text-[#123A57]"
+            >
+              Your Step-by-Step Quantum Path
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('/learn')}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#457B9D] hover:text-[#123A57] cursor-pointer self-start sm:self-auto"
+          >
+            <span>View Level 0–8 Map</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <button
+            type="button"
+            onClick={() => onNavigate('/basics')}
+            className="qsb-glass qsb-card-interactive text-left rounded-[24px] p-6 flex flex-col justify-between gap-4 cursor-pointer"
+          >
+            <div className="space-y-3">
+              <div className="flex items-center justify-between text-xs font-mono text-[#457B9D]">
+                <span>Level 0 · First Contact</span>
+                <Compass className="w-4 h-4 text-[#C7A66A]" />
+              </div>
+              <h3 className="font-display text-xl font-bold text-[#123A57]">
+                Plain-English Foundations
+              </h3>
+              <p className="text-xs text-[#457B9D] leading-relaxed">
+                Spinning coins, canceling ripples, and twin boxes — built for absolute beginners.
+              </p>
+            </div>
+            <div className="pt-3 border-t border-[#CFE3E2]/70 flex items-center justify-between text-xs font-semibold text-[#123A57]">
+              <span>Start Level 0</span>
+              <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A]" />
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onNavigate('/learn')}
+            className="qsb-glass qsb-card-interactive text-left rounded-[24px] p-6 flex flex-col justify-between gap-4 cursor-pointer"
+          >
+            <div className="space-y-3">
+              <div className="flex items-center justify-between text-xs font-mono text-[#457B9D]">
+                <span>Levels 1–7 · Library &amp; Studio</span>
+                <BookOpen className="w-4 h-4 text-[#457B9D]" />
+              </div>
+              <h3 className="font-display text-xl font-bold text-[#123A57]">
+                Videos, Notes &amp; Circuit Drawer
+              </h3>
+              <p className="text-xs text-[#457B9D] leading-relaxed">
+                24 short lessons, ruled physics summaries, glossary tips, and live 2–4 qubit wires.
+              </p>
+            </div>
+            <div className="pt-3 border-t border-[#CFE3E2]/70 flex items-center justify-between text-xs font-semibold text-[#123A57]">
+              <span>Open Lesson Library</span>
+              <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A]" />
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onNavigate('/labs')}
+            className="qsb-glass qsb-card-interactive text-left rounded-[24px] p-6 flex flex-col justify-between gap-4 cursor-pointer"
+          >
+            <div className="space-y-3">
+              <div className="flex items-center justify-between text-xs font-mono text-[#457B9D]">
+                <span>Level 8 · {completedLabsCount}/10 Verified</span>
+                <Award className="w-4 h-4 text-[#C7A66A]" />
+              </div>
+              <h3 className="font-display text-xl font-bold text-[#123A57]">
+                Hands-On Labs &amp; Credentials
+              </h3>
+              <p className="text-xs text-[#457B9D] leading-relaxed">
+                Solve circuit missions verified directly in browser to unlock printable certificates.
+              </p>
+            </div>
+            <div className="pt-3 border-t border-[#CFE3E2]/70 flex items-center justify-between text-xs font-semibold text-[#123A57]">
+              <span>View 10-Lab Bootcamp</span>
+              <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A]" />
+            </div>
+          </button>
+        </div>
+      </section>
+
+      {/* 5. For Schools & Institutions Preview Banner */}
+      <section
+        ref={schoolsReveal.ref}
+        aria-labelledby="home-schools-heading"
+        className={`max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 pb-14 qsb-reveal ${
+          schoolsReveal.visible ? 'qsb-reveal-visible' : ''
+        }`}
+      >
+        <div className="qsb-glass rounded-[28px] p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-7 space-y-4">
+            <div className="inline-flex items-center gap-2 text-xs font-mono text-[#457B9D]">
+              <Building2 className="w-4 h-4 text-[#C7A66A]" />
+              <span>For Schools, Colleges &amp; Training Centres</span>
+            </div>
+            <h2
+              id="home-schools-heading"
+              className="font-display text-2xl sm:text-3xl font-bold text-[#123A57] leading-snug"
+            >
+              Bring Q-Sandbox to your institution.
+            </h2>
+            <p className="text-sm text-[#457B9D] leading-relaxed">
+              Zero-install quantum workshops for CBSE Class 9–12, colleges, and training centres — ready in one browser click.
+            </p>
+            <div className="text-xs font-mono text-[#457B9D]">
+              Browser-based · No install · Student-friendly · Certificate-ready
+            </div>
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => onNavigate('/institutions')}
+                className="qsb-btn-press inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-white text-sm font-bold cursor-pointer whitespace-nowrap shadow-xs"
+              >
+                <span>Request a workshop demo</span>
+                <ArrowRight className="w-4 h-4 text-[#C7A66A]" />
+              </button>
+              <button
+                type="button"
+                onClick={onLaunchClassroomDemo}
+                className="qsb-btn-press px-5 py-3 rounded-xl bg-white hover:bg-[#F6FBF8] border border-[#CFE3E2] hover:border-[#C7A66A] text-[#123A57] text-sm font-semibold cursor-pointer whitespace-nowrap"
+              >
+                Try 45-Min Class Demo
+              </button>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5">
+            <ClassroomLabSvg className="w-full max-w-md mx-auto rounded-2xl shadow-sm" />
+          </div>
+        </div>
+      </section>
+
+      {/* 6. 5-Question Beginner & Institution FAQ */}
+      <section className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 pb-14 space-y-5">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="font-display text-xl sm:text-2xl font-bold text-[#123A57]">
+            Quick Questions Answered
+          </h2>
+          <Sparkles className="w-4 h-4 text-[#C7A66A]" />
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {HOME_FAQ.map((item, idx) => {
+            const isOpen = openFaqIdx === idx;
+            return (
+              <div
+                key={item.q}
+                className="rounded-2xl border border-[#CFE3E2] bg-white/85 overflow-hidden"
+              >
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  onClick={() => setOpenFaqIdx(isOpen ? -1 : idx)}
+                  className="w-full px-5 py-4 flex items-center justify-between gap-3 text-left text-sm font-semibold text-[#123A57] cursor-pointer hover:bg-[#F6FBF8]"
+                >
+                  <span>{item.q}</span>
+                  <ChevronDown
+                    className={`w-4 h-4 text-[#457B9D] shrink-0 transition-transform ${
+                      isOpen ? 'rotate-180 text-[#C7A66A]' : ''
+                    }`}
+                  />
+                </button>
+                {isOpen && (
+                  <p className="px-5 pb-4 text-xs text-[#457B9D] leading-relaxed border-t border-[#CFE3E2]/50 pt-3">
+                    {item.a}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 7. Compact Founder Attribution Strip */}
+      <section className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 pb-14">
+        <div className="rounded-2xl border border-[#CFE3E2] bg-white/80 px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <div className="w-10 h-10 rounded-xl bg-[#123A57] text-white font-display font-bold text-sm flex items-center justify-center shrink-0">
+              BS
+            </div>
+            <div>
+              <div className="text-sm font-bold text-[#123A57]">
+                B.P.K. Siddharth · Founder, Q-Sandbox
+              </div>
+              <p className="text-xs text-[#457B9D]">
+                Making quantum intuition calm, visual, and accessible for students before heavy math.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <a
+              href={LINKEDIN_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#CFE3E2] hover:border-[#457B9D] text-xs font-semibold text-[#123A57] bg-white"
+            >
+              <Linkedin className="w-3.5 h-3.5 text-[#457B9D]" />
+              <span>LinkedIn</span>
+            </a>
+            <a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#CFE3E2] hover:border-[#E63946]/50 text-xs font-semibold text-[#123A57] bg-white"
+            >
+              <Instagram className="w-3.5 h-3.5 text-[#E63946]" />
+              <span>@asidic.mp3</span>
+            </a>
+            <button
+              type="button"
+              onClick={() => onNavigate('/about')}
+              className="px-3 py-1.5 rounded-lg bg-[#F6FBF8] hover:bg-[#A8DADC]/35 text-xs font-semibold text-[#123A57] cursor-pointer"
+            >
+              About →
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+};

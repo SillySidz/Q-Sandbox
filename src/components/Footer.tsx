@@ -1,227 +1,171 @@
 import React from 'react';
-import { Instagram, Linkedin } from 'lucide-react';
-import { ROUTES, SITE_ORIGIN } from '../lib/routes';
-import { INSTAGRAM_URL, LINKEDIN_URL } from './AboutFounderSection';
+import { ArrowRight, Instagram, Linkedin } from 'lucide-react';
+import { SITE_ORIGIN } from '../lib/routes';
+
+export const LINKEDIN_URL = 'https://www.linkedin.com/in/siddharth-bpk';
+export const INSTAGRAM_URL = 'https://www.instagram.com/asidic.mp3/';
 
 interface FooterProps {
   onNavigate: (path: string) => void;
-  onLoadPreset: (presetId: 'superposition' | 'bell' | 'teleportation') => void;
-  onLaunchModuleById: (moduleId: number) => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({
-  onNavigate,
-  onLoadPreset,
-  onLaunchModuleById,
-}) => {
-  const handleNav = (
-    e: React.MouseEvent<HTMLAnchorElement>,
-    path: string
-  ) => {
+export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
+  const handleLink = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
     e.preventDefault();
     onNavigate(path);
   };
 
   return (
-    <footer className="bg-[#E8F4EB] py-12 text-xs text-[#3B5875]">
-      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
-          {/* Brand Column with Q-Sandbox Logo */}
-          <div className="lg:col-span-1 space-y-3">
+    <footer className="border-t border-[#CFE3E2] bg-white/75 backdrop-blur-md">
+      <div className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+          {/* Brand Statement */}
+          <div className="md:col-span-5 space-y-3.5">
             <a
               href={`${SITE_ORIGIN}/`}
-              onClick={(e) => handleNav(e, '/')}
-              className="inline-flex items-center gap-2 text-left cursor-pointer"
-              aria-label="Q-Sandbox Home"
+              onClick={(e) => handleLink(e, '/')}
+              className="inline-flex items-center gap-2.5 whitespace-nowrap"
             >
               <img
                 src="/assets/aistudio/Q-Sandbox_educational_logo_6b9c2445.png"
-                alt="Q-Sandbox Logo"
-                className="h-10 w-auto object-contain"
+                alt=""
+                className="h-8 w-auto object-contain"
               />
+              <span className="font-display text-lg font-bold text-[#123A57]">
+                Q-Sandbox
+              </span>
             </a>
-            <p className="text-xs text-[#3B5875] leading-relaxed">
-              Browser-based visual quantum circuit simulator, curated video masterclasses, and zero-install bootcamp founded by <strong className="text-[#1D3557]">B.P.K. Siddharth</strong>.
+            <p className="text-sm text-[#457B9D] leading-relaxed max-w-sm">
+              A beginner-first visual quantum circuit simulator built for curious learners, schools, and colleges by <strong className="text-[#123A57] font-semibold">B.P.K. Siddharth</strong>.
             </p>
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              <a
-                href={LINKEDIN_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white border border-[#CFE3E2] hover:border-[#457B9D] text-[11px] font-semibold text-[#1D3557] transition-colors"
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={() => onNavigate('/careers')}
+                className="qsb-btn-press inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#F6FBF8] hover:bg-[#A8DADC]/35 border border-[#CFE3E2] hover:border-[#C7A66A] text-xs font-bold text-[#123A57] cursor-pointer"
               >
-                <Linkedin className="w-3 h-3 text-[#457B9D]" />
-                <span>LinkedIn</span>
-              </a>
-              <a
-                href={INSTAGRAM_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white border border-[#CFE3E2] hover:border-[#457B9D] text-[11px] font-semibold text-[#1D3557] transition-colors"
-              >
-                <Instagram className="w-3 h-3 text-[#E63946]" />
-                <span>@asidic.mp3</span>
-              </a>
+                <span>Join Quantum Newsletter</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A]" />
+              </button>
             </div>
-            <p className="font-mono text-[11px] text-[#457B9D]">
-              q-sandbox.vercel.app
-            </p>
           </div>
 
-          {/* Group 1: Simulator Tools */}
-          <div className="space-y-3">
-            <h3 className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#1D3557]">
-              Simulator Tools
-            </h3>
-            <ul className="space-y-2">
-              <li>
-                <a
-                  href={`${SITE_ORIGIN}/simulator/quantum-circuit-drawer`}
-                  onClick={(e) => handleNav(e, '/simulator/quantum-circuit-drawer')}
-                  className="hover:text-[#1D3557] hover:underline transition-colors cursor-pointer"
-                >
-                  Online Quantum Circuit Simulator
-                </a>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onLoadPreset('superposition')}
-                  className="hover:text-[#1D3557] hover:underline transition-colors cursor-pointer text-left"
-                >
-                  Superposition Circuit Preset
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onLoadPreset('bell')}
-                  className="hover:text-[#1D3557] hover:underline transition-colors cursor-pointer text-left"
-                >
-                  Bell State Entanglement
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onLoadPreset('teleportation')}
-                  className="hover:text-[#1D3557] hover:underline transition-colors cursor-pointer text-left"
-                >
-                  Quantum Teleportation
-                </button>
-              </li>
-            </ul>
-          </div>
-
-          {/* Group 2: Student Bootcamp */}
-          <div className="space-y-3">
-            <h3 className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#1D3557]">
-              Student Bootcamp &amp; Skills
-            </h3>
-            <ul className="space-y-2">
-              <li>
-                <a
-                  href={`${SITE_ORIGIN}/bootcamp/self-paced-quantum-labs`}
-                  onClick={(e) => handleNav(e, '/bootcamp/self-paced-quantum-labs')}
-                  className="hover:text-[#1D3557] hover:underline transition-colors cursor-pointer"
-                >
-                  10-Lab Bootcamp &amp; Skills Hub
-                </a>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onLaunchModuleById(1)}
-                  className="hover:text-[#1D3557] hover:underline transition-colors cursor-pointer text-left"
-                >
-                  Lab 1: Superposition &amp; H Gates
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onLaunchModuleById(6)}
-                  className="hover:text-[#1D3557] hover:underline transition-colors cursor-pointer text-left"
-                >
-                  Lab 6: Deutsch-Jozsa Oracle
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onLaunchModuleById(10)}
-                  className="hover:text-[#1D3557] hover:underline transition-colors cursor-pointer text-left"
-                >
-                  Lab 10: 4Q Quantum Repeater
-                </button>
-              </li>
-            </ul>
-          </div>
-
-          {/* Group 3: School & CBSE Curriculum */}
-          <div className="space-y-3">
-            <h3 className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#1D3557]">
-              Lessons &amp; CBSE Schools
-            </h3>
-            <ul className="space-y-2">
-              <li>
-                <a
-                  href={`${SITE_ORIGIN}/schools/cbse-quantum-computing-lab`}
-                  onClick={(e) => handleNav(e, '/schools/cbse-quantum-computing-lab')}
-                  className="hover:text-[#1D3557] hover:underline transition-colors cursor-pointer"
-                >
-                  CBSE Class 9–12 Quantum Lab
-                </a>
-              </li>
-              <li>
-                <a
-                  href={`${SITE_ORIGIN}/lessons/quantum-video-masterclass`}
-                  onClick={(e) => handleNav(e, '/lessons/quantum-video-masterclass')}
-                  className="hover:text-[#1D3557] hover:underline transition-colors cursor-pointer"
-                >
-                  24-Video Quantum Masterclass
-                </a>
-              </li>
-              <li>
-                <a
-                  href={`${SITE_ORIGIN}/lessons/quantum-video-masterclass`}
-                  onClick={(e) => handleNav(e, '/lessons/quantum-video-masterclass')}
-                  className="hover:text-[#1D3557] hover:underline transition-colors cursor-pointer"
-                >
-                  Ruled Notes &amp; Transcripts
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          {/* Group 4: Post-AI Career Guide & Sitemap */}
-          <div className="space-y-3">
-            <h3 className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#1D3557]">
-              Guides &amp; Pages
-            </h3>
-            <ul className="space-y-2">
-              {ROUTES.map((route) => (
-                <li key={route.id}>
+          {/* 3 Compact Link Columns */}
+          <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8 text-sm">
+            <div className="space-y-3">
+              <h3 className="text-xs font-mono uppercase tracking-wider text-[#457B9D]">
+                Start &amp; Build
+              </h3>
+              <ul className="space-y-2 text-[#123A57]">
+                <li>
                   <a
-                    href={
-                      route.canonicalPath === '/'
-                        ? `${SITE_ORIGIN}/`
-                        : `${SITE_ORIGIN}${route.canonicalPath}`
-                    }
-                    onClick={(e) => handleNav(e, route.canonicalPath)}
-                    className="hover:text-[#1D3557] hover:underline transition-colors cursor-pointer"
+                    href={`${SITE_ORIGIN}/basics`}
+                    onClick={(e) => handleLink(e, '/basics')}
+                    className="hover:text-[#457B9D] transition-colors"
                   >
-                    {route.navLabel}
+                    Level 0: First Contact
                   </a>
                 </li>
-              ))}
-            </ul>
+                <li>
+                  <a
+                    href={`${SITE_ORIGIN}/studio`}
+                    onClick={(e) => handleLink(e, '/studio')}
+                    className="hover:text-[#457B9D] transition-colors"
+                  >
+                    Circuit Studio
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={`${SITE_ORIGIN}/labs`}
+                    onClick={(e) => handleLink(e, '/labs')}
+                    className="hover:text-[#457B9D] transition-colors"
+                  >
+                    10-Lab Bootcamp
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <div className="space-y-3">
+              <h3 className="text-xs font-mono uppercase tracking-wider text-[#457B9D]">
+                Learn &amp; Teach
+              </h3>
+              <ul className="space-y-2 text-[#123A57]">
+                <li>
+                  <a
+                    href={`${SITE_ORIGIN}/learn`}
+                    onClick={(e) => handleLink(e, '/learn')}
+                    className="hover:text-[#457B9D] transition-colors"
+                  >
+                    Lesson Library
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={`${SITE_ORIGIN}/institutions`}
+                    onClick={(e) => handleLink(e, '/institutions')}
+                    className="hover:text-[#457B9D] transition-colors"
+                  >
+                    Schools &amp; Institutions
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <div className="space-y-3">
+              <h3 className="text-xs font-mono uppercase tracking-wider text-[#457B9D]">
+                Connect
+              </h3>
+              <ul className="space-y-2 text-[#123A57]">
+                <li>
+                  <a
+                    href={`${SITE_ORIGIN}/careers`}
+                    onClick={(e) => handleLink(e, '/careers')}
+                    className="hover:text-[#457B9D] transition-colors"
+                  >
+                    Careers &amp; Blog
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={`${SITE_ORIGIN}/about`}
+                    onClick={(e) => handleLink(e, '/about')}
+                    className="hover:text-[#457B9D] transition-colors"
+                  >
+                    About Founder
+                  </a>
+                </li>
+                <li className="flex items-center gap-3 pt-1">
+                  <a
+                    href={LINKEDIN_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="B.P.K. Siddharth on LinkedIn"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#457B9D] hover:text-[#123A57]"
+                  >
+                    <Linkedin className="w-3.5 h-3.5" />
+                    <span>LinkedIn</span>
+                  </a>
+                  <a
+                    href={INSTAGRAM_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="@asidic.mp3 on Instagram"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#457B9D] hover:text-[#123A57]"
+                  >
+                    <Instagram className="w-3.5 h-3.5 text-[#E63946]" />
+                    <span>@asidic.mp3</span>
+                  </a>
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
 
-        <div className="pt-6 border-t border-[#CFE3E2] flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#4A6884]">
-          <p>&copy; 2026 Q-Sandbox (q-sandbox.vercel.app). All rights reserved.</p>
-          <p className="font-mono text-[#1D3557]">Client-side Statevector Engine · 2–4 Qubits</p>
+        <div className="pt-6 border-t border-[#CFE3E2]/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#457B9D]">
+          <p>&copy; 2026 Q-Sandbox · Founded by B.P.K. Siddharth</p>
+          <p className="font-mono">q-sandbox.vercel.app</p>
         </div>
       </div>
     </footer>

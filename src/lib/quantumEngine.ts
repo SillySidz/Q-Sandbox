@@ -43,9 +43,14 @@ export interface GateDefinition {
   type: WorkbenchGateType;
   symbol: string;
   name: string;
+  category: 'superposition' | 'flip' | 'phase' | 'entangle' | 'readout';
+  shortcutKey: string;
   shortRole: string;
+  plainEnglishTip: string;
   matrixHint: string;
-  accentClass: string;
+  tileBgClass: string;
+  glyphClass: string;
+  slotClass: string;
 }
 
 export const WORKBENCH_GATES: GateDefinition[] = [
@@ -53,65 +58,105 @@ export const WORKBENCH_GATES: GateDefinition[] = [
     type: 'H',
     symbol: 'H',
     name: 'Hadamard',
+    category: 'superposition',
+    shortcutKey: '1',
     shortRole: 'Creates 50/50 superposition',
+    plainEnglishTip: 'Spins a qubit into an even 50/50 mix of 0 and 1.',
     matrixHint: '1/√2 [[1, 1], [1, -1]]',
-    accentClass: 'border-[#457B9D]/40 bg-[#A8DADC]/35 text-[#1D3557] hover:border-[#457B9D]',
+    tileBgClass: 'bg-[#CDEBFF]/35 hover:bg-[#A8DADC]/45 border-[#8CCBFF]',
+    glyphClass: 'bg-[#A8DADC]/70 border-[#457B9D]/60 text-[#123A57]',
+    slotClass: 'bg-[#A8DADC]/75 border-[#457B9D] text-[#123A57]',
   },
   {
     type: 'X',
     symbol: 'X',
-    name: 'Pauli-X',
+    name: 'Pauli-X (NOT)',
+    category: 'flip',
+    shortcutKey: '2',
     shortRole: 'Quantum NOT bit flip',
+    plainEnglishTip: 'Flips 0 into 1 and 1 into 0 cleanly.',
     matrixHint: '[[0, 1], [1, 0]]',
-    accentClass: 'border-[#1D3557]/30 bg-[#1D3557]/10 text-[#1D3557] hover:border-[#1D3557]',
+    tileBgClass: 'bg-[#FFF0EE] hover:bg-[#FFDCD7] border-[#F4A6A1]',
+    glyphClass: 'bg-[#FFDAD6] border-[#E63946]/45 text-[#123A57]',
+    slotClass: 'bg-[#FFDAD6] border-[#E63946]/50 text-[#123A57]',
   },
   {
     type: 'Y',
     symbol: 'Y',
     name: 'Pauli-Y',
+    category: 'flip',
+    shortcutKey: '3',
     shortRole: 'Bit + phase rotation',
+    plainEnglishTip: 'Flips 0 and 1 while giving the wave a twist.',
     matrixHint: '[[0, -i], [i, 0]]',
-    accentClass: 'border-[#457B9D]/45 bg-[#457B9D]/15 text-[#1D3557] hover:border-[#457B9D]',
+    tileBgClass: 'bg-[#FFE7A8]/35 hover:bg-[#FFE7A8]/60 border-[#F2CA66]',
+    glyphClass: 'bg-[#FFE7A8] border-[#D9AA36] text-[#123A57]',
+    slotClass: 'bg-[#FFE7A8] border-[#D9AA36] text-[#123A57]',
   },
   {
     type: 'Z',
     symbol: 'Z',
     name: 'Pauli-Z',
+    category: 'phase',
+    shortcutKey: '4',
     shortRole: '180° phase flip on |1⟩',
+    plainEnglishTip: 'Reverses wave timing on 1 so waves can cancel.',
     matrixHint: '[[1, 0], [0, -1]]',
-    accentClass: 'border-[#457B9D]/40 bg-[#A8DADC]/25 text-[#1D3557] hover:border-[#457B9D]',
+    tileBgClass: 'bg-[#DCCBFF]/35 hover:bg-[#DCCBFF]/60 border-[#B99CF5]',
+    glyphClass: 'bg-[#DCCBFF] border-[#9C78EA] text-[#123A57]',
+    slotClass: 'bg-[#DCCBFF] border-[#9C78EA] text-[#123A57]',
   },
   {
     type: 'S',
     symbol: 'S',
-    name: 'Phase (S)',
+    name: 'Phase S',
+    category: 'phase',
+    shortcutKey: '5',
     shortRole: '90° Z-axis rotation',
+    plainEnglishTip: 'Turns hidden wave phase a quarter circle (90°).',
     matrixHint: '[[1, 0], [0, i]]',
-    accentClass: 'border-[#457B9D]/35 bg-[#E7F4F4] text-[#1D3557] hover:border-[#457B9D]',
+    tileBgClass: 'bg-[#CDEBFF]/40 hover:bg-[#CDEBFF]/70 border-[#8CCBFF]',
+    glyphClass: 'bg-[#CDEBFF] border-[#5AAEE6] text-[#123A57]',
+    slotClass: 'bg-[#CDEBFF] border-[#5AAEE6] text-[#123A57]',
   },
   {
     type: 'T',
     symbol: 'T',
-    name: 'π/8 Gate (T)',
+    name: 'π/8 Gate T',
+    category: 'phase',
+    shortcutKey: '6',
     shortRole: '45° Z-axis phase shift',
+    plainEnglishTip: 'Nudges wave timing by a fine 45° angle step.',
     matrixHint: '[[1, 0], [0, e^(iπ/4)]]',
-    accentClass: 'border-[#457B9D]/35 bg-[#E7F4F4] text-[#1D3557] hover:border-[#457B9D]',
+    tileBgClass: 'bg-[#FFD6BE]/40 hover:bg-[#FFD6BE]/65 border-[#F2AC82]',
+    glyphClass: 'bg-[#FFD6BE] border-[#DE8959] text-[#123A57]',
+    slotClass: 'bg-[#FFD6BE] border-[#DE8959] text-[#123A57]',
   },
   {
     type: 'CNOT',
     symbol: '⊕',
     name: 'CNOT',
+    category: 'entangle',
+    shortcutKey: '7',
     shortRole: 'Entangles control & target',
+    plainEnglishTip: 'Links two wires so control ● flips target ⊕.',
     matrixHint: 'Control ● flips Target ⊕',
-    accentClass: 'border-[#1D3557]/40 bg-[#457B9D] text-white hover:bg-[#1D3557]',
+    tileBgClass: 'bg-[#CDEBFF]/30 hover:bg-[#A8DADC]/45 border-[#457B9D]/55',
+    glyphClass: 'bg-[#457B9D] border-[#123A57] text-white',
+    slotClass: 'bg-[#457B9D] border-[#123A57] text-white',
   },
   {
     type: 'M',
     symbol: 'M',
     name: 'Measure',
+    category: 'readout',
+    shortcutKey: '8',
     shortRole: 'Collapses qubit to 0 or 1',
+    plainEnglishTip: 'Catches the spinning qubit to read a clear 0 or 1.',
     matrixHint: 'Projects onto |0⟩ / |1⟩',
-    accentClass: 'border-[#E63946]/35 bg-[#E63946]/8 text-[#1D3557] hover:border-[#E63946]/60',
+    tileBgClass: 'bg-[#F6FBF8] hover:bg-[#FFE7A8]/35 border-[#C7A66A]/65',
+    glyphClass: 'bg-[#123A57] border-[#123A57] text-[#FFE7A8]',
+    slotClass: 'bg-[#123A57] border-[#C7A66A] text-white',
   },
 ];
 

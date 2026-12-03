@@ -1,0 +1,609 @@
+import React, { useRef, useState } from 'react';
+import {
+  ArrowRight,
+  Award,
+  Building2,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Clock,
+  Download,
+  GraduationCap,
+  Laptop,
+  Mail,
+  Send,
+  ShieldCheck,
+} from 'lucide-react';
+import { PRIMARY_CREATOR_EMAIL } from '../lib/firebase';
+import { BreadcrumbItem } from '../lib/routes';
+import { PageShell } from './PageShell';
+import { ClassroomLabSvg } from './QuantumIllustrations';
+
+interface InstitutionsPageViewProps {
+  breadcrumbs: BreadcrumbItem[];
+  onNavigate: (path: string) => void;
+  onLaunchClassroomDemo: () => void;
+}
+
+const WORKSHOP_AGENDA = [
+  {
+    time: '00–10 min',
+    title: 'First Contact: Light Switch vs. Spinning Coin',
+    desc: 'Launch Q-Sandbox on any projector or lab computer with zero login barriers. Students see how qubits differ from standard 0/1 switches.',
+  },
+  {
+    time: '10–25 min',
+    title: 'Live Bloch Sphere & Superposition Sampler',
+    desc: 'Learners place an H gate on wire q[0], watch the Bloch vector rotate smoothly, and run 1,000 live Monte Carlo shots.',
+  },
+  {
+    time: '25–38 min',
+    title: 'Linked Twin Coins (Bell Entanglement)',
+    desc: 'Connect two wires with Hadamard and CNOT gates so students observe |00⟩ and |11⟩ correlations firsthand.',
+  },
+  {
+    time: '38–45 min',
+    title: 'Lab 1 Challenge & Device Credential',
+    desc: 'Every student verifies Lab 1 right in their browser to unlock a self-paced Device Credential or explore CBSE Class 9–12 links.',
+  },
+];
+
+interface InstitutionEnquiryRecord {
+  institutionName: string;
+  institutionType: string;
+  contactPerson: string;
+  email: string;
+  phoneWhatsapp: string;
+  cityCountry: string;
+  classGrade: string;
+  studentCount: string;
+  workshopType: string;
+  preferredDate: string;
+  message: string;
+  submittedAt: string;
+}
+
+const INSTITUTION_ENQUIRY_KEY = 'qsandbox_institution_enquiries_v1';
+
+export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
+  breadcrumbs,
+  onNavigate,
+  onLaunchClassroomDemo,
+}) => {
+  const formRef = useRef<HTMLElement>(null);
+  const [openStepIdx, setOpenStepIdx] = useState<number>(0);
+
+  const [institutionName, setInstitutionName] = useState('');
+  const [institutionType, setInstitutionType] = useState('CBSE School (Class 9–12)');
+  const [contactPerson, setContactPerson] = useState('');
+  const [email, setEmail] = useState('');
+  const [phoneWhatsapp, setPhoneWhatsapp] = useState('');
+  const [cityCountry, setCityCountry] = useState('');
+  const [classGrade, setClassGrade] = useState('Class 11–12 Physics & CS');
+  const [studentCount, setStudentCount] = useState('40');
+  const [workshopType, setWorkshopType] = useState('45-Minute Live Workshop Demo');
+  const [preferredDate, setPreferredDate] = useState('');
+  const [message, setMessage] = useState('');
+
+  const [submittedRecord, setSubmittedRecord] = useState<InstitutionEnquiryRecord | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const scrollToForm = () => {
+    if (formRef.current) {
+      formRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const handleDownloadBrochure = () => {
+    const content = [
+      'Q-SANDBOX — INSTITUTIONAL & CBSE QUANTUM COMPUTING WORKSHOPS',
+      'Website: https://q-sandbox.vercel.app',
+      `Contact: B.P.K. Siddharth (Founder, Q-Sandbox) · ${PRIMARY_CREATOR_EMAIL}`,
+      '',
+      'WHY Q-SANDBOX FOR SCHOOLS & COLLEGES:',
+      '- 100% Browser-based · Zero installation · Student-friendly · Certificate-ready',
+      '- Works on school Chromebooks, Windows desktops, and macOS labs without IT setup',
+      '- Visual-first progression: Level 0 First Contact -> Circuit Studio -> 10 Verified Labs',
+      '',
+      '45-MINUTE CLASSROOM AGENDA:',
+      ...WORKSHOP_AGENDA.map((s) => `  [${s.time}] ${s.title}\n    ${s.desc}`),
+      '',
+      'AVAILABLE FORMATS:',
+      '1. 45-Minute Live Classroom Demo (CBSE Class 9-12 & ATL Labs)',
+      '2. Half-Day Hands-On Bootcamp (Foundations Labs 1-5 + Device Credential)',
+      '3. Faculty Walkthrough & Curriculum Integration',
+      '',
+      `To schedule a workshop for your institution, email ${PRIMARY_CREATOR_EMAIL}.`,
+    ].join('\n');
+
+    try {
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Q-Sandbox-Institution-Workshop-Brochure.txt';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      // Fallback safely if browser blocks download
+      scrollToForm();
+    }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormError(null);
+
+    if (institutionName.trim().length < 2) {
+      setFormError('Please enter your institution name.');
+      return;
+    }
+    if (contactPerson.trim().length < 2) {
+      setFormError('Please enter the contact person’s name.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setFormError('Please enter a valid contact email address.');
+      return;
+    }
+
+    const record: InstitutionEnquiryRecord = {
+      institutionName: institutionName.trim(),
+      institutionType,
+      contactPerson: contactPerson.trim(),
+      email: email.trim(),
+      phoneWhatsapp: phoneWhatsapp.trim(),
+      cityCountry: cityCountry.trim(),
+      classGrade: classGrade.trim(),
+      studentCount: studentCount.trim() || '40',
+      workshopType,
+      preferredDate: preferredDate.trim(),
+      message: message.trim(),
+      submittedAt: new Date().toISOString(),
+    };
+
+    try {
+      const raw = localStorage.getItem(INSTITUTION_ENQUIRY_KEY);
+      const existing: InstitutionEnquiryRecord[] = raw ? JSON.parse(raw) : [];
+      localStorage.setItem(
+        INSTITUTION_ENQUIRY_KEY,
+        JSON.stringify([record, ...existing].slice(0, 25))
+      );
+    } catch {
+      // Ignore storage quota issues cleanly
+    }
+
+    setSubmittedRecord(record);
+  };
+
+  const mailtoHref = submittedRecord
+    ? `mailto:${PRIMARY_CREATOR_EMAIL}?subject=${encodeURIComponent(
+        `Institution Workshop Request — ${submittedRecord.institutionName}`
+      )}&body=${encodeURIComponent(
+        [
+          `Institution Name: ${submittedRecord.institutionName}`,
+          `Institution Type: ${submittedRecord.institutionType}`,
+          `Contact Person: ${submittedRecord.contactPerson}`,
+          `Email: ${submittedRecord.email}`,
+          `Phone / WhatsApp: ${submittedRecord.phoneWhatsapp || 'N/A'}`,
+          `City / Country: ${submittedRecord.cityCountry || 'N/A'}`,
+          `Class / Grade: ${submittedRecord.classGrade}`,
+          `Estimated Students: ${submittedRecord.studentCount}`,
+          `Workshop Type: ${submittedRecord.workshopType}`,
+          `Preferred Date: ${submittedRecord.preferredDate || 'Flexible'}`,
+          `Message: ${submittedRecord.message || 'Interested in hosting a Q-Sandbox workshop.'}`,
+        ].join('\n')
+      )}`
+    : `mailto:${PRIMARY_CREATOR_EMAIL}?subject=${encodeURIComponent(
+        'Q-Sandbox Institution Workshop Enquiry'
+      )}`;
+
+  return (
+    <PageShell
+      breadcrumbs={breadcrumbs}
+      showBreadcrumb
+      onNavigate={onNavigate}
+      eyebrow="For Schools, Colleges & Training Centres"
+      heading="Bring Q-Sandbox to your institution."
+      subtitle="Zero-install quantum workshops for CBSE Class 9–12, colleges and training centres."
+      primaryAction={{
+        label: 'Request a workshop demo',
+        onClick: scrollToForm,
+      }}
+      secondaryAction={{
+        label: 'Download brochure',
+        onClick: handleDownloadBrochure,
+      }}
+    >
+      <div className="space-y-10">
+        {/* Trust Strip */}
+        <div className="qsb-glass rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-4 text-xs font-mono text-[#123A57]">
+          <span className="inline-flex items-center gap-2 font-semibold">
+            <ShieldCheck className="w-4 h-4 text-[#C7A66A]" />
+            <span>Browser-based · No install · Student-friendly · Certificate-ready</span>
+          </span>
+          <button
+            type="button"
+            onClick={onLaunchClassroomDemo}
+            className="inline-flex items-center gap-1.5 font-sans font-semibold text-[#457B9D] hover:text-[#123A57] cursor-pointer"
+          >
+            <span>Open live classroom demo in Studio</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        {/* Highlights with Classroom Demo Illustration */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="qsb-glass rounded-[22px] p-5 space-y-2">
+              <Laptop className="w-5 h-5 text-[#457B9D]" />
+              <h2 className="font-display text-base font-bold text-[#123A57]">
+                Zero Software Setup
+              </h2>
+              <p className="text-xs text-[#457B9D] leading-relaxed">
+                Runs instantly on school Chromebooks, ATL PCs, or college lab browsers.
+              </p>
+            </div>
+
+            <div className="qsb-glass rounded-[22px] p-5 space-y-2">
+              <GraduationCap className="w-5 h-5 text-[#C7A66A]" />
+              <h2 className="font-display text-base font-bold text-[#123A57]">
+                Beginner-First Design
+              </h2>
+              <p className="text-xs text-[#457B9D] leading-relaxed">
+                Starts at Level 0 plain-English visuals before introducing circuits or math.
+              </p>
+            </div>
+
+            <div className="qsb-glass rounded-[22px] p-5 space-y-2">
+              <Award className="w-5 h-5 text-[#C7A66A]" />
+              <h2 className="font-display text-base font-bold text-[#123A57]">
+                Certificate Ready
+              </h2>
+              <p className="text-xs text-[#457B9D] leading-relaxed">
+                Students verify labs independently and unlock printable Device Credentials.
+              </p>
+            </div>
+
+            <div className="qsb-glass rounded-[22px] p-5 space-y-2">
+              <Building2 className="w-5 h-5 text-[#457B9D]" />
+              <h2 className="font-display text-base font-bold text-[#123A57]">
+                Schools &amp; Colleges
+              </h2>
+              <p className="text-xs text-[#457B9D] leading-relaxed">
+                Adaptable for CBSE Class 9–12 assemblies, college clubs, and bootcamps.
+              </p>
+            </div>
+          </div>
+
+          <div className="lg:col-span-6 qsb-glass rounded-[24px] p-5 space-y-3">
+            <ClassroomLabSvg className="w-full rounded-xl" />
+            <div className="flex items-center justify-between text-xs px-1">
+              <span className="font-semibold text-[#123A57]">
+                Live Classroom Projector Preview
+              </span>
+              <button
+                type="button"
+                onClick={handleDownloadBrochure}
+                className="inline-flex items-center gap-1.5 font-semibold text-[#457B9D] hover:text-[#123A57] cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Download brochure</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* 45-Minute Agenda + Institution Contact Form */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Left: 45-Min Agenda Accordion (5 cols) */}
+          <section className="lg:col-span-5 qsb-glass rounded-[24px] p-6 space-y-5">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <p className="text-xs font-mono text-[#457B9D]">One Single Period</p>
+                <h2 className="font-display text-xl font-bold text-[#123A57]">
+                  45-Minute Workshop Agenda
+                </h2>
+              </div>
+              <span className="inline-flex items-center gap-1 text-xs font-mono text-[#457B9D]">
+                <Clock className="w-3.5 h-3.5" />
+                <span>45 min</span>
+              </span>
+            </div>
+
+            <div className="space-y-3">
+              {WORKSHOP_AGENDA.map((step, idx) => {
+                const isOpen = openStepIdx === idx;
+                return (
+                  <div
+                    key={step.time}
+                    className="rounded-2xl border border-[#CFE3E2] bg-[#F6FBF8]/90 overflow-hidden"
+                  >
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => setOpenStepIdx(isOpen ? -1 : idx)}
+                      className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-white/75 transition-colors"
+                    >
+                      <div className="min-w-0">
+                        <div className="font-mono text-[11px] font-semibold text-[#457B9D]">
+                          {step.time}
+                        </div>
+                        <div className="font-display text-sm font-bold text-[#123A57] truncate">
+                          {step.title}
+                        </div>
+                      </div>
+                      {isOpen ? (
+                        <ChevronUp className="w-4 h-4 text-[#457B9D] shrink-0" />
+                      ) : (
+                        <ChevronDown className="w-4 h-4 text-[#457B9D] shrink-0" />
+                      )}
+                    </button>
+
+                    {isOpen && (
+                      <div className="px-4 pb-3.5 pt-2 text-xs text-[#457B9D] leading-relaxed border-t border-[#CFE3E2]/60 bg-white/85 animate-panel-enter">
+                        {step.desc}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Right: Complete Institution Outreach Form (7 cols) */}
+          <section
+            ref={formRef}
+            aria-labelledby="institution-form-heading"
+            className="lg:col-span-7 qsb-glass rounded-[24px] p-6 sm:p-8 space-y-5 scroll-mt-24"
+          >
+            <div className="space-y-1">
+              <p className="text-xs font-mono text-[#457B9D]">Direct Founder Coordination</p>
+              <h2
+                id="institution-form-heading"
+                className="font-display text-xl sm:text-2xl font-bold text-[#123A57]"
+              >
+                Request a Workshop Demo
+              </h2>
+              <p className="text-xs text-[#457B9D]">
+                Send your school, college, or training centre details directly to B.P.K. Siddharth.
+              </p>
+            </div>
+
+            {submittedRecord ? (
+              <div className="rounded-2xl bg-[#F6FBF8] border border-[#C7A66A]/60 p-6 space-y-4 animate-success-pop">
+                <div className="flex items-start gap-3">
+                  <div className="w-10 h-10 rounded-full bg-[#123A57] text-white flex items-center justify-center shrink-0">
+                    <CheckCircle2 className="w-5 h-5 text-[#A8DADC]" />
+                  </div>
+                  <div className="space-y-1">
+                    <h3 className="font-display text-base font-bold text-[#123A57]">
+                      Workshop enquiry prepared for {submittedRecord.institutionName}
+                    </h3>
+                    <p className="text-xs text-[#457B9D] leading-relaxed">
+                      Saved locally for {submittedRecord.contactPerson} ({submittedRecord.studentCount}{' '}
+                      students). Click below to send this pre-filled brief directly via email.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <a
+                    href={mailtoHref}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-white text-xs font-semibold transition-colors"
+                  >
+                    <Mail className="w-4 h-4" />
+                    <span>Send via Email ({PRIMARY_CREATOR_EMAIL})</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </a>
+
+                  <button
+                    type="button"
+                    onClick={() => setSubmittedRecord(null)}
+                    className="px-4 py-2.5 rounded-xl border border-[#CFE3E2] bg-white text-xs font-semibold text-[#123A57] cursor-pointer"
+                  >
+                    Edit or submit another
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1">
+                    <label htmlFor="inst-name" className="block text-xs font-mono text-[#123A57]">
+                      Institution Name *
+                    </label>
+                    <input
+                      id="inst-name"
+                      type="text"
+                      required
+                      value={institutionName}
+                      onChange={(e) => setInstitutionName(e.target.value)}
+                      placeholder="e.g. Delhi Public School / IIT Club"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] bg-white text-sm text-[#123A57] focus:outline-none focus:border-[#457B9D] focus:ring-2 focus:ring-[#A8DADC]/40"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label htmlFor="inst-type" className="block text-xs font-mono text-[#123A57]">
+                      Institution Type
+                    </label>
+                    <select
+                      id="inst-type"
+                      value={institutionType}
+                      onChange={(e) => setInstitutionType(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] bg-white text-sm text-[#123A57] focus:outline-none focus:border-[#457B9D]"
+                    >
+                      <option value="CBSE School (Class 9–12)">CBSE School (Class 9–12)</option>
+                      <option value="College / University">College / University</option>
+                      <option value="Coaching / Training Centre">Coaching / Training Centre</option>
+                      <option value="Atal Tinkering Lab (ATL)">Atal Tinkering Lab (ATL)</option>
+                    </select>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label htmlFor="contact-person" className="block text-xs font-mono text-[#123A57]">
+                      Contact Person *
+                    </label>
+                    <input
+                      id="contact-person"
+                      type="text"
+                      required
+                      value={contactPerson}
+                      onChange={(e) => setContactPerson(e.target.value)}
+                      placeholder="Coordinator or Principal name"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] bg-white text-sm text-[#123A57] focus:outline-none focus:border-[#457B9D]"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label htmlFor="inst-email" className="block text-xs font-mono text-[#123A57]">
+                      Email *
+                    </label>
+                    <input
+                      id="inst-email"
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="faculty@institution.edu"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] bg-white text-sm text-[#123A57] focus:outline-none focus:border-[#457B9D]"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label htmlFor="inst-phone" className="block text-xs font-mono text-[#123A57]">
+                      Phone / WhatsApp
+                    </label>
+                    <input
+                      id="inst-phone"
+                      type="tel"
+                      value={phoneWhatsapp}
+                      onChange={(e) => setPhoneWhatsapp(e.target.value)}
+                      placeholder="+91 98xxx xxxxx"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] bg-white text-sm text-[#123A57] focus:outline-none focus:border-[#457B9D]"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label htmlFor="inst-city" className="block text-xs font-mono text-[#123A57]">
+                      City / Country
+                    </label>
+                    <input
+                      id="inst-city"
+                      type="text"
+                      value={cityCountry}
+                      onChange={(e) => setCityCountry(e.target.value)}
+                      placeholder="e.g. Bengaluru, India"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] bg-white text-sm text-[#123A57] focus:outline-none focus:border-[#457B9D]"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label htmlFor="inst-grade" className="block text-xs font-mono text-[#123A57]">
+                      Class / Grade
+                    </label>
+                    <input
+                      id="inst-grade"
+                      type="text"
+                      value={classGrade}
+                      onChange={(e) => setClassGrade(e.target.value)}
+                      placeholder="e.g. Class 9–12 / B.Tech Year 1"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] bg-white text-sm text-[#123A57] focus:outline-none focus:border-[#457B9D]"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label htmlFor="inst-count" className="block text-xs font-mono text-[#123A57]">
+                      Number of Students
+                    </label>
+                    <input
+                      id="inst-count"
+                      type="number"
+                      min={1}
+                      value={studentCount}
+                      onChange={(e) => setStudentCount(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] bg-white text-sm text-[#123A57] focus:outline-none focus:border-[#457B9D]"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label htmlFor="inst-workshop" className="block text-xs font-mono text-[#123A57]">
+                      Workshop Type
+                    </label>
+                    <select
+                      id="inst-workshop"
+                      value={workshopType}
+                      onChange={(e) => setWorkshopType(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] bg-white text-sm text-[#123A57] focus:outline-none focus:border-[#457B9D]"
+                    >
+                      <option value="45-Minute Live Workshop Demo">
+                        45-Minute Live Workshop Demo
+                      </option>
+                      <option value="Half-Day Hands-On Bootcamp">
+                        Half-Day Hands-On Bootcamp
+                      </option>
+                      <option value="Faculty Orientation">Faculty Orientation</option>
+                      <option value="School Club Partnership">School Club Partnership</option>
+                    </select>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label htmlFor="inst-date" className="block text-xs font-mono text-[#123A57]">
+                      Preferred Date
+                    </label>
+                    <input
+                      id="inst-date"
+                      type="date"
+                      value={preferredDate}
+                      onChange={(e) => setPreferredDate(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] bg-white text-sm text-[#123A57] focus:outline-none focus:border-[#457B9D]"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <label htmlFor="inst-message" className="block text-xs font-mono text-[#123A57]">
+                    Message / Goals
+                  </label>
+                  <textarea
+                    id="inst-message"
+                    rows={3}
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    placeholder="Share lab setup details, assembly slots, or curriculum questions..."
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] bg-white text-sm text-[#123A57] focus:outline-none focus:border-[#457B9D]"
+                  />
+                </div>
+
+                {formError && (
+                  <p className="text-xs text-[#E63946] font-medium">{formError}</p>
+                )}
+
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <button
+                    type="submit"
+                    className="qsb-btn-press inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-white text-sm font-bold cursor-pointer shadow-xs"
+                  >
+                    <Send className="w-4 h-4 text-[#A8DADC]" />
+                    <span>Request a workshop demo</span>
+                  </button>
+
+                  <a
+                    href={mailtoHref}
+                    className="qsb-btn-press inline-flex items-center gap-1.5 px-4 py-3 rounded-xl border border-[#CFE3E2] bg-white hover:border-[#C7A66A] text-xs font-semibold text-[#123A57]"
+                  >
+                    <Mail className="w-3.5 h-3.5 text-[#C7A66A]" />
+                    <span>Email directly</span>
+                  </a>
+                </div>
+              </form>
+            )}
+          </section>
+        </div>
+      </div>
+    </PageShell>
+  );
+};

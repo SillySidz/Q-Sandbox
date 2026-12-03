@@ -1,451 +1,471 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+  ArrowRight,
   Award,
-  BookOpen,
-  ChevronRight,
+  Briefcase,
+  Building2,
+  ChevronDown,
+  Compass,
   Cpu,
-  Download,
-  GraduationCap,
   HelpCircle,
-  Home,
+  Map,
   Menu,
-  MessageSquare,
-  RotateCcw,
-  ShieldCheck,
-  Sparkles,
   User,
-  Users,
   Video,
   X,
-  Zap,
 } from 'lucide-react';
-import { StudentProfile, TeacherProfile } from '../types/quantum';
+import { ExperienceLevel } from '../lib/deviceCredential';
+import { PageId, SITE_ORIGIN } from '../lib/routes';
 
 interface HeaderProps {
-  currentTab: string;
-  onSelectTab: (tab: string) => void;
-  authRole: 'student' | 'teacher';
-  studentProfile: StudentProfile;
-  teacherProfile: TeacherProfile;
-  onSwitchRole: () => void;
-  onResetDevice?: () => void;
-  onOpenProfileModal: () => void;
-  onOpenTeacherExport: () => void;
-  onOpenFlashcards?: () => void;
-  onOpenGlossary?: () => void;
-  onOpenCertificate?: () => void;
+  activePageId: PageId;
+  completedLabsCount: number;
+  totalLabsCount: number;
+  experienceLevel: ExperienceLevel | null;
+  onNavigate: (path: string) => void;
+  onOpenLevelSelector: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({
-  currentTab,
-  onSelectTab,
-  authRole,
-  studentProfile,
-  teacherProfile,
-  onSwitchRole,
-  onResetDevice,
-  onOpenProfileModal,
-  onOpenTeacherExport,
-  onOpenFlashcards,
-  onOpenGlossary,
-  onOpenCertificate,
-}) => {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+interface DropdownItem {
+  id: PageId | 'quiz';
+  label: string;
+  desc: string;
+  path?: string;
+  action?: 'quiz';
+  icon: React.ComponentType<{ className?: string }>;
+}
 
-  const handleTabClick = (tab: string) => {
-    onSelectTab(tab);
-    setMobileMenuOpen(false);
+interface DropdownGroup {
+  key: 'start' | 'explore' | 'foryou';
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  items: DropdownItem[];
+}
+
+const NAV_GROUPS: DropdownGroup[] = [
+  {
+    key: 'start',
+    label: 'Start',
+    icon: Compass,
+    items: [
+      {
+        id: 'basics',
+        label: 'Level 0: First Contact',
+        desc: 'What even is quantum computing? Start with zero math or code.',
+        path: '/basics',
+        icon: Compass,
+      },
+      {
+        id: 'quiz',
+        label: '30s Placement Quiz',
+        desc: 'Pick your comfort level in 3 quick choices.',
+        action: 'quiz',
+        icon: HelpCircle,
+      },
+      {
+        id: 'learn',
+        label: 'Guided Learning Path',
+        desc: 'Follow the connected Level 0 to Level 8 map at your pace.',
+        path: '/learn',
+        icon: Map,
+      },
+    ],
+  },
+  {
+    key: 'explore',
+    label: 'Explore',
+    icon: Cpu,
+    items: [
+      {
+        id: 'studio',
+        label: 'Circuit Studio',
+        desc: 'Interactive 2–4 qubit gate drawer & live Bloch sphere.',
+        path: '/studio',
+        icon: Cpu,
+      },
+      {
+        id: 'labs',
+        label: '10-Lab Bootcamp',
+        desc: 'Hands-on verified missions & printable Device Credentials.',
+        path: '/labs',
+        icon: Award,
+      },
+      {
+        id: 'learn',
+        label: 'Lesson Library',
+        desc: 'Search 24 curated video lessons & ruled physics summaries.',
+        path: '/learn',
+        icon: Video,
+      },
+    ],
+  },
+  {
+    key: 'foryou',
+    label: 'For You',
+    icon: Building2,
+    items: [
+      {
+        id: 'schools',
+        label: 'Schools & Institutions',
+        desc: 'Zero-install 45-min workshops for CBSE Class 9–12 & colleges.',
+        path: '/institutions',
+        icon: Building2,
+      },
+      {
+        id: 'careers',
+        label: 'Quantum Careers',
+        desc: '5 career tracks & dispatches written by B.P.K. Siddharth.',
+        path: '/careers',
+        icon: Briefcase,
+      },
+      {
+        id: 'about',
+        label: 'About Founder',
+        desc: 'B.P.K. Siddharth’s mission, LinkedIn & @asidic.mp3.',
+        path: '/about',
+        icon: User,
+      },
+    ],
+  },
+];
+
+const LEVEL_SHORT_LABEL: Record<ExperienceLevel, string> = {
+  level0: 'L0',
+  level1: 'L1',
+  level2: 'L2',
+  level3: 'L3',
+};
+
+export const Header: React.FC<HeaderProps> = ({
+  activePageId,
+  completedLabsCount,
+  totalLabsCount,
+  experienceLevel,
+  onNavigate,
+  onOpenLevelSelector,
+}) => {
+  const [openMenu, setOpenMenu] = useState<'start' | 'explore' | 'foryou' | null>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileAccordion, setMobileAccordion] = useState<'start' | 'explore' | 'foryou' | null>(
+    'start'
+  );
+  const [scrolled, setScrolled] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const onScroll = () => {
+      if (activePageId === 'studio') {
+        setScrolled(false);
+        return;
+      }
+      setScrolled(window.scrollY > 24);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [activePageId]);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        setOpenMenu(null);
+      }
+    };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpenMenu(null);
+        setMobileOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    window.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('keydown', handleEscape);
+    };
+  }, []);
+
+  const handleLink = (path: string) => {
+    setOpenMenu(null);
+    setMobileOpen(false);
+    onNavigate(path);
   };
 
-  const navItems =
-    authRole === 'student'
-      ? [
-          { id: 'home', label: 'Home', icon: Home },
-          { id: 'learn', label: 'Learn', icon: Video },
-          { id: 'simulations', label: 'Simulations', icon: Cpu },
-          { id: 'quizzes', label: 'Quizzes', icon: GraduationCap },
-          { id: 'doubts', label: 'Doubts', icon: MessageSquare },
-        ]
-      : [
-          { id: 'teacher_dashboard', label: 'Dashboard', icon: ShieldCheck },
-          { id: 'learn', label: 'Curriculum', icon: Video },
-          { id: 'simulations', label: 'Sandbox', icon: Cpu },
-          { id: 'doubts', label: 'Student Doubts', icon: MessageSquare },
-        ];
+  const handleItemActivate = (item: DropdownItem) => {
+    setOpenMenu(null);
+    setMobileOpen(false);
+    if (item.action === 'quiz') {
+      onOpenLevelSelector();
+      return;
+    }
+    if (item.path) {
+      onNavigate(item.path);
+    }
+  };
+
+  const levelBadge = experienceLevel ? LEVEL_SHORT_LABEL[experienceLevel] : 'L0';
+  const compactHeader = scrolled && activePageId !== 'studio';
 
   return (
-    <>
-      {/* =========================================================================
-          TOP NAVIGATION BAR (Apple Glass Style + LinkedIn Icon Precision)
-         ========================================================================= */}
-      <header className="border-b border-[#E8DEC8]/80 bg-[#FAF8F5]/90 backdrop-blur-xl sticky top-0 z-40 shadow-xs transition-all">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 sm:h-20 flex items-center justify-between gap-4">
-          {/* Brand Logo (Enlarged and crisp) */}
-          <button
-            onClick={() => handleTabClick(authRole === 'teacher' ? 'teacher_dashboard' : 'home')}
-            className="flex items-center gap-3 cursor-pointer focus-visible:outline-none shrink-0 group text-left"
-          >
-            <img
-              src="/assets/aistudio/Q-Sandbox_educational_logo_6b9c2445.png"
-              alt="Q-Sandbox Logo"
-              className="h-11 sm:h-14 w-auto object-contain group-hover:scale-[1.03] transition-transform duration-200"
-            />
-          </button>
+    <header
+      ref={headerRef}
+      className={`sticky top-0 z-40 border-b backdrop-blur-lg transition-all duration-200 ${
+        compactHeader
+          ? 'border-[#CFE3E2] bg-[#F6FBF8]/95 shadow-xs'
+          : 'border-[#CFE3E2]/80 bg-[#F6FBF8]/90'
+      }`}
+    >
+      <div
+        className={`max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 transition-all duration-200 ${
+          compactHeader ? 'h-14' : 'h-16'
+        }`}
+      >
+        {/* Brand Wordmark */}
+        <a
+          href={`${SITE_ORIGIN}/`}
+          onClick={(e) => {
+            e.preventDefault();
+            handleLink('/');
+          }}
+          className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57]"
+          aria-label="Q-Sandbox Home"
+        >
+          <img
+            src="/assets/aistudio/Q-Sandbox_educational_logo_6b9c2445.png"
+            alt=""
+            className="h-8 w-auto object-contain"
+          />
+          <span className="font-display text-lg font-bold tracking-tight text-[#123A57]">
+            Q-Sandbox
+          </span>
+        </a>
 
-          {/* Desktop Navigation Links (LinkedIn-inspired icon + label layout) */}
-          <nav className="hidden lg:flex items-center gap-1 xl:gap-2">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = currentTab === item.id;
-              return (
+        {/* Desktop Navigation: 3 Rich Dropdown Areas */}
+        <nav aria-label="Primary Navigation" className="hidden md:flex items-center gap-4">
+          {NAV_GROUPS.map((group) => {
+            const isOpen = openMenu === group.key;
+            const hasActiveChild = group.items.some((i) => i.id === activePageId);
+            const GroupIcon = group.icon;
+
+            return (
+              <div key={group.key} className="relative">
                 <button
-                  key={item.id}
-                  onClick={() => handleTabClick(item.id)}
-                  className={`relative flex flex-col items-center justify-center px-3.5 py-2 rounded-xl transition-all cursor-pointer group min-w-[70px] ${
-                    isActive
-                      ? 'text-sky-900 font-bold'
-                      : 'text-slate-600 hover:text-slate-950 hover:bg-black/[0.03]'
+                  type="button"
+                  aria-expanded={isOpen}
+                  aria-haspopup="menu"
+                  onClick={() => setOpenMenu(isOpen ? null : group.key)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'ArrowDown' && !isOpen) {
+                      e.preventDefault();
+                      setOpenMenu(group.key);
+                    }
+                  }}
+                  className={`qsb-btn-press inline-flex items-center gap-1.5 py-1.5 px-3 rounded-xl text-sm font-medium whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57] ${
+                    hasActiveChild || isOpen
+                      ? 'text-[#123A57] font-semibold bg-white/80 border border-[#CFE3E2]'
+                      : 'text-[#457B9D] hover:text-[#123A57] hover:bg-white/60 border border-transparent'
                   }`}
                 >
-                  <div className="relative">
-                    <Icon
-                      className={`w-5 h-5 transition-transform group-hover:scale-110 ${
-                        isActive ? 'text-sky-800' : 'text-slate-500 group-hover:text-slate-800'
-                      }`}
-                    />
-                    {item.id === 'doubts' && (
-                      <span className="absolute -top-1 -right-1.5 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-[#FAF8F5]" />
-                    )}
-                  </div>
-                  <span className="text-[11px] mt-1 tracking-tight font-medium">
-                    {item.label}
-                  </span>
-                  {isActive && (
-                    <span className="absolute bottom-0 left-3 right-3 h-[2.5px] bg-sky-700 rounded-full animate-fadeIn" />
-                  )}
+                  <GroupIcon className="w-3.5 h-3.5 text-[#123A57]" />
+                  <span>{group.label}</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                      isOpen ? 'rotate-180 text-[#C7A66A]' : ''
+                    }`}
+                  />
                 </button>
-              );
-            })}
-          </nav>
 
-          {/* Right Header Zone: Study Tools & Profile / Role */}
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-            {/* Desktop Quick Tools */}
-            {onOpenFlashcards && (
-              <button
-                onClick={onOpenFlashcards}
-                className="hidden xl:flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full border border-[#E2D8C6] bg-white hover:bg-slate-50 text-slate-700 transition-all cursor-pointer shadow-2xs hover:shadow-xs"
-                title="Spaced Repetition Flashcards"
-              >
-                <Zap className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                <span>Flashcards</span>
-              </button>
-            )}
+                {isOpen && (
+                  <div
+                    role="menu"
+                    aria-label={`${group.label} navigation`}
+                    className="absolute left-0 top-full mt-2 w-80 rounded-2xl bg-white/96 backdrop-blur-xl border border-[#CFE3E2] p-2.5 shadow-xl animate-panel-enter"
+                  >
+                    {group.items.map((item) => {
+                      const active = item.id === activePageId;
+                      const ItemIcon = item.icon;
+                      const href = item.path ? `${SITE_ORIGIN}${item.path}` : '#';
+                      return (
+                        <a
+                          key={`${group.key}-${item.label}`}
+                          role="menuitem"
+                          href={href}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            handleItemActivate(item);
+                          }}
+                          className={`flex items-start gap-3 rounded-xl px-3 py-2.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57] ${
+                            active
+                              ? 'bg-[#A8DADC]/35 text-[#123A57]'
+                              : 'hover:bg-[#F6FBF8] text-[#123A57]'
+                          }`}
+                        >
+                          <div className="w-8 h-8 rounded-xl bg-[#F6FBF8] border border-[#CFE3E2] flex items-center justify-center shrink-0 mt-0.5">
+                            <ItemIcon className="w-4 h-4 text-[#123A57]" />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-sm font-semibold">{item.label}</span>
+                              {active && (
+                                <span className="text-[11px] font-mono font-bold text-[#123A57] bg-[#FFE7A8] px-1.5 py-0.5 rounded">
+                                  Active
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-xs text-[#457B9D] mt-0.5 leading-snug">
+                              {item.desc}
+                            </p>
+                          </div>
+                        </a>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </nav>
 
-            {onOpenGlossary && (
-              <button
-                onClick={onOpenGlossary}
-                className="hidden xl:flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full border border-[#E2D8C6] bg-white hover:bg-slate-50 text-slate-700 transition-all cursor-pointer shadow-2xs hover:shadow-xs"
-                title="Quantum Glossary & Formula Sheet"
-              >
-                <BookOpen className="w-3.5 h-3.5 text-sky-700" />
-                <span>Glossary</span>
-              </button>
-            )}
+        {/* Right Zone: Subtle Progress + Open Studio + Start Level 0 */}
+        <div className="hidden md:flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={onOpenLevelSelector}
+            title="Switch starting level or inspect lab progress"
+            className="qsb-btn-press inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[#CFE3E2] bg-white/85 hover:border-[#C7A66A] text-xs font-mono tabular-nums text-[#123A57] cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57]"
+          >
+            <span className="font-bold text-[#123A57]">{levelBadge}</span>
+            <span aria-hidden="true" className="text-[#CFE3E2]">
+              ·
+            </span>
+            <span>
+              {completedLabsCount}/{totalLabsCount} Labs
+            </span>
+          </button>
 
-            {onOpenCertificate && authRole === 'student' && (
-              <button
-                onClick={onOpenCertificate}
-                className="hidden xl:flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border border-amber-300 bg-amber-50/90 hover:bg-amber-100 text-amber-900 transition-all cursor-pointer shadow-2xs"
-                title="View Completion Certificate"
-              >
-                <Award className="w-3.5 h-3.5 text-amber-600" />
-                <span>Certificate</span>
-              </button>
-            )}
+          <button
+            type="button"
+            onClick={() => handleLink('/studio')}
+            className={`qsb-btn-press inline-flex items-center gap-1 px-3.5 py-2 rounded-xl border text-xs font-bold cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57] ${
+              activePageId === 'studio'
+                ? 'bg-[#A8DADC]/35 border-[#457B9D] text-[#123A57] shadow-2xs'
+                : 'border-[#CFE3E2] bg-white/90 hover:bg-[#F6FBF8] hover:border-[#457B9D] text-[#123A57]'
+            }`}
+          >
+            <span>{activePageId === 'studio' ? 'Studio Active' : 'Open Studio'}</span>
+          </button>
 
-            {/* Role Switcher (Apple pill style) */}
-            <button
-              onClick={onSwitchRole}
-              className={`hidden sm:flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full font-semibold transition-all cursor-pointer shadow-2xs ${
-                authRole === 'teacher'
-                  ? 'border border-sky-300 bg-sky-50 text-sky-900 hover:bg-sky-100'
-                  : 'border border-indigo-200 bg-indigo-50/80 text-indigo-900 hover:bg-indigo-100'
-              }`}
-              title={authRole === 'teacher' ? 'Switch to Student View' : 'Switch to Teacher Mode'}
-            >
-              {authRole === 'teacher' ? (
-                <>
-                  <GraduationCap className="w-3.5 h-3.5 text-sky-700" />
-                  <span>Student View</span>
-                </>
-              ) : (
-                <>
-                  <ShieldCheck className="w-3.5 h-3.5 text-indigo-700" />
-                  <span>Teacher View</span>
-                </>
-              )}
-            </button>
+          <button
+            type="button"
+            onClick={() => handleLink('/basics')}
+            className="qsb-btn-press inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-white text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57]"
+          >
+            <span>Start Level 0</span>
+            <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A]" />
+          </button>
+        </div>
 
-            {/* Pilot CSV Export */}
-            <button
-              onClick={onOpenTeacherExport}
-              className="hidden md:flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-full bg-sky-800 hover:bg-sky-900 text-white transition-all cursor-pointer shadow-2xs hover:shadow-xs"
-              title="Download Research CSV"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>Pilot CSV</span>
-            </button>
+        {/* Mobile Menu Trigger */}
+        <div className="flex md:hidden items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => handleLink('/basics')}
+            className="px-3 py-1.5 rounded-lg bg-[#123A57] text-white text-xs font-bold whitespace-nowrap cursor-pointer"
+          >
+            Start Level 0
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-expanded={mobileOpen}
+            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+            className="p-2 rounded-lg border border-[#CFE3E2] bg-white text-[#123A57] cursor-pointer"
+          >
+            {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+          </button>
+        </div>
+      </div>
 
-            {/* Profile Avatar Pill (LinkedIn inspired profile block) */}
-            <button
-              onClick={onOpenProfileModal}
-              className="flex items-center gap-2 text-xs text-slate-800 hover:text-slate-950 px-2.5 sm:px-3 py-1.5 rounded-full border border-[#E2D8C6] hover:border-sky-400 bg-white transition-all cursor-pointer shadow-2xs group"
-              title="Workstation Profile (Saved on this device)"
-            >
+      {/* Mobile Accordion Navigation Drawer */}
+      {mobileOpen && (
+        <div className="md:hidden border-t border-[#CFE3E2] bg-[#F6FBF8] px-4 py-4 space-y-2 shadow-lg">
+          {NAV_GROUPS.map((group) => {
+            const expanded = mobileAccordion === group.key;
+            const GroupIcon = group.icon;
+            return (
               <div
-                className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold text-white shadow-2xs ${
-                  authRole === 'teacher' ? 'bg-indigo-700' : 'bg-sky-700'
-                }`}
+                key={group.key}
+                className="rounded-xl border border-[#CFE3E2] bg-white/90 overflow-hidden"
               >
-                {(authRole === 'teacher' ? teacherProfile.name : studentProfile.nickname || 'S')
-                  .charAt(0)
-                  .toUpperCase()}
+                <button
+                  type="button"
+                  aria-expanded={expanded}
+                  onClick={() => setMobileAccordion(expanded ? null : group.key)}
+                  className="w-full px-4 py-3 flex items-center justify-between text-sm font-semibold text-[#123A57] cursor-pointer"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <GroupIcon className="w-4 h-4 text-[#123A57]" />
+                    <span>{group.label}</span>
+                  </span>
+                  <ChevronDown
+                    className={`w-4 h-4 text-[#457B9D] transition-transform ${
+                      expanded ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+                {expanded && (
+                  <div className="border-t border-[#CFE3E2]/70 px-2 py-2 space-y-1 bg-[#F6FBF8]/75">
+                    {group.items.map((item) => {
+                      const ItemIcon = item.icon;
+                      return (
+                        <a
+                          key={`${group.key}-mob-${item.label}`}
+                          href={item.path ? `${SITE_ORIGIN}${item.path}` : '#'}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            handleItemActivate(item);
+                          }}
+                          className={`flex items-start gap-2.5 rounded-lg px-3 py-2 text-xs transition-colors ${
+                            activePageId === item.id
+                              ? 'bg-[#A8DADC]/35 text-[#123A57] font-semibold'
+                              : 'text-[#123A57] hover:bg-white'
+                          }`}
+                        >
+                          <ItemIcon className="w-3.5 h-3.5 text-[#123A57] shrink-0 mt-0.5" />
+                          <div>
+                            <div className="font-semibold">{item.label}</div>
+                            <div className="text-[#457B9D] mt-0.5">{item.desc}</div>
+                          </div>
+                        </a>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
+            );
+          })}
 
-              <div className="text-left hidden sm:block">
-                <span className="font-semibold block leading-tight truncate max-w-[95px]">
-                  {authRole === 'teacher' ? teacherProfile.name : studentProfile.nickname || 'Explorer'}
-                </span>
-                <span className="text-[9px] text-emerald-600 font-mono block leading-tight">
-                  ● Device Saved
-                </span>
-              </div>
-
-              {authRole === 'student' && (
-                <span className="font-mono text-amber-700 font-bold text-[11px] bg-amber-50 px-1.5 py-0.5 rounded-md border border-amber-200/80">
-                  {studentProfile.xp} XP
-                </span>
-              )}
-            </button>
-
-            {/* Reset Device Progress Button */}
-            {onResetDevice && (
-              <button
-                onClick={onResetDevice}
-                className="hidden 2xl:flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-slate-500 hover:text-rose-700 border border-[#E2D8C6] hover:border-rose-300 rounded-full bg-white hover:bg-rose-50/60 transition-all cursor-pointer shadow-2xs"
-                title="Reset progress on this device only"
-              >
-                <RotateCcw className="w-3.5 h-3.5 text-slate-400" />
-                <span>Reset</span>
-              </button>
-            )}
-
-            {/* Mobile Menu Toggle Button (Hamburger) */}
+          <div className="pt-2 flex items-center justify-between gap-2">
             <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 rounded-xl border border-[#E2D8C6] bg-white text-slate-700 hover:text-slate-900 transition-colors cursor-pointer shadow-2xs"
-              aria-label="Toggle Navigation Menu"
+              type="button"
+              onClick={() => handleLink('/studio')}
+              className="flex-1 py-2.5 px-3 rounded-xl bg-[#123A57] text-xs font-bold text-white text-center cursor-pointer"
             >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              Open Studio
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                onOpenLevelSelector();
+              }}
+              className="flex-1 py-2.5 px-3 rounded-xl border border-[#CFE3E2] bg-white text-xs font-mono text-[#123A57] text-center cursor-pointer"
+            >
+              {levelBadge} · {completedLabsCount}/{totalLabsCount} Labs
             </button>
           </div>
         </div>
-
-        {/* =========================================================================
-            MOBILE SLIDE-DOWN DRAWER (Vertical list for phones with rich icons)
-           ========================================================================= */}
-        {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-[#E8DEC8] bg-[#FAF8F5] px-4 py-4 space-y-4 shadow-xl animate-fadeIn">
-            {/* Student Device Workstation Card */}
-            <div className="bg-white border border-[#E8DEC8] rounded-2xl p-4 shadow-2xs space-y-2">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-full bg-sky-700 text-white flex items-center justify-center font-bold text-xs shadow-2xs">
-                    {(studentProfile.nickname || 'S').charAt(0).toUpperCase()}
-                  </div>
-                  <div>
-                    <h3 className="text-xs font-bold text-slate-900">
-                      {studentProfile.nickname || 'Quantum Explorer'}
-                    </h3>
-                    <p className="text-[10px] text-emerald-600 font-mono flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                      <span>Device Workstation Active</span>
-                    </p>
-                  </div>
-                </div>
-
-                <div className="text-right">
-                  <span className="text-xs font-mono font-extrabold text-amber-700 block">
-                    {studentProfile.xp} XP
-                  </span>
-                  <button
-                    onClick={() => {
-                      onOpenProfileModal();
-                      setMobileMenuOpen(false);
-                    }}
-                    className="text-[11px] text-sky-700 font-semibold hover:underline cursor-pointer"
-                  >
-                    Edit Name
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* Mobile Quick Study Tools Vertical List */}
-            <div className="space-y-1.5">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 font-mono px-1">
-                Quick Learning Tools
-              </span>
-
-              {onOpenFlashcards && (
-                <button
-                  onClick={() => {
-                    onOpenFlashcards();
-                    setMobileMenuOpen(false);
-                  }}
-                  className="w-full flex items-center justify-between p-3 rounded-xl bg-white border border-[#E8DEC8] text-xs font-semibold text-slate-800 hover:border-amber-300 transition-colors cursor-pointer shadow-2xs"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
-                      <Zap className="w-4 h-4 fill-amber-500" />
-                    </div>
-                    <span>Spaced Repetition Flashcards</span>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-slate-400" />
-                </button>
-              )}
-
-              {onOpenGlossary && (
-                <button
-                  onClick={() => {
-                    onOpenGlossary();
-                    setMobileMenuOpen(false);
-                  }}
-                  className="w-full flex items-center justify-between p-3 rounded-xl bg-white border border-[#E8DEC8] text-xs font-semibold text-slate-800 hover:border-sky-300 transition-colors cursor-pointer shadow-2xs"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-7 h-7 rounded-lg bg-sky-100 text-sky-800 flex items-center justify-center">
-                      <BookOpen className="w-4 h-4" />
-                    </div>
-                    <span>Quantum Glossary & Formulas</span>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-slate-400" />
-                </button>
-              )}
-
-              {onOpenCertificate && authRole === 'student' && (
-                <button
-                  onClick={() => {
-                    onOpenCertificate();
-                    setMobileMenuOpen(false);
-                  }}
-                  className="w-full flex items-center justify-between p-3 rounded-xl bg-white border border-amber-200 text-xs font-semibold text-amber-900 hover:border-amber-400 transition-colors cursor-pointer shadow-2xs"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center">
-                      <Award className="w-4 h-4 text-amber-600" />
-                    </div>
-                    <span>Official Completion Certificate</span>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-amber-500" />
-                </button>
-              )}
-
-              <button
-                onClick={() => {
-                  onOpenTeacherExport();
-                  setMobileMenuOpen(false);
-                }}
-                className="w-full flex items-center justify-between p-3 rounded-xl bg-white border border-[#E8DEC8] text-xs font-semibold text-slate-800 hover:border-slate-400 transition-colors cursor-pointer shadow-2xs"
-              >
-                <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
-                    <Download className="w-4 h-4" />
-                  </div>
-                  <span>Export Research Data (CSV)</span>
-                </div>
-                <ChevronRight className="w-4 h-4 text-slate-400" />
-              </button>
-
-              <button
-                onClick={() => {
-                  onSwitchRole();
-                  setMobileMenuOpen(false);
-                }}
-                className="w-full flex items-center justify-between p-3 rounded-xl bg-indigo-50/80 border border-indigo-200 text-xs font-semibold text-indigo-900 hover:bg-indigo-100 transition-colors cursor-pointer shadow-2xs"
-              >
-                <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-lg bg-indigo-200 text-indigo-900 flex items-center justify-center">
-                    {authRole === 'teacher' ? (
-                      <GraduationCap className="w-4 h-4 text-indigo-900" />
-                    ) : (
-                      <ShieldCheck className="w-4 h-4 text-indigo-900" />
-                    )}
-                  </div>
-                  <span>{authRole === 'teacher' ? 'Switch to Student View' : 'Switch to Teacher Dashboard'}</span>
-                </div>
-                <ChevronRight className="w-4 h-4 text-indigo-500" />
-              </button>
-
-              {onResetDevice && (
-                <button
-                  onClick={() => {
-                    onResetDevice();
-                    setMobileMenuOpen(false);
-                  }}
-                  className="w-full flex items-center justify-between p-3 rounded-xl bg-rose-50/60 border border-rose-200 text-xs font-semibold text-rose-800 hover:bg-rose-100 transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-7 h-7 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center">
-                      <RotateCcw className="w-4 h-4" />
-                    </div>
-                    <span>Reset Progress on this Device</span>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-rose-400" />
-                </button>
-              )}
-            </div>
-          </div>
-        )}
-      </header>
-
-      {/* =========================================================================
-          FIXED MOBILE BOTTOM NAVIGATION BAR (Apple / LinkedIn Mobile App Bar)
-          Thumb-friendly vertical destination switcher on all phone screens
-         ========================================================================= */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-xl border-t border-[#E8DEC8] shadow-[0_-4px_20px_rgba(0,0,0,0.06)] px-2 py-1.5 flex items-center justify-around">
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = currentTab === item.id;
-          return (
-            <button
-              key={item.id}
-              onClick={() => handleTabClick(item.id)}
-              className={`flex-1 py-1.5 flex flex-col items-center justify-center transition-all cursor-pointer relative ${
-                isActive ? 'text-sky-800 font-bold' : 'text-slate-500 hover:text-slate-900'
-              }`}
-            >
-              <div className="relative">
-                <Icon
-                  className={`w-5 h-5 transition-transform ${
-                    isActive ? 'scale-110 text-sky-800' : 'text-slate-500'
-                  }`}
-                />
-                {isActive && (
-                  <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-sky-700" />
-                )}
-                {item.id === 'doubts' && (
-                  <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white" />
-                )}
-              </div>
-              <span className={`text-[10px] mt-1 tracking-tight leading-none ${isActive ? 'font-bold' : 'font-medium'}`}>
-                {item.label}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-    </>
+      )}
+    </header>
   );
 };
