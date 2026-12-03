@@ -329,6 +329,12 @@ export default function App() {
 
   // Dynamically sync SEO tags, canonical URL, and BreadcrumbList JSON-LD on route change
   useEffect(() => {
+    const currentNormalized = normalizeAppPath(window.location.pathname);
+    if (currentNormalized !== activeRoute.canonicalPath) {
+      const nextUrl = `${activeRoute.canonicalPath}${window.location.search || ''}`;
+      window.history.replaceState({}, '', nextUrl);
+    }
+
     const canonicalUrl =
       activeRoute.canonicalPath === '/'
         ? `${SITE_ORIGIN}/`

@@ -78,10 +78,10 @@ export const SchoolsWorkshopSection: React.FC<SchoolsWorkshopSectionProps> = ({
               </button>
 
               <a
-                href={`${SITE_ORIGIN}/lessons/quantum-video-masterclass`}
+                href={`${SITE_ORIGIN}/learn`}
                 onClick={(e) => {
                   e.preventDefault();
-                  onNavigate('/lessons/quantum-video-masterclass');
+                  onNavigate('/learn');
                 }}
                 className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#F7FCF9] hover:bg-[#A8DADC]/35 text-[#1D3557] border border-[#CFE3E2] text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
               >

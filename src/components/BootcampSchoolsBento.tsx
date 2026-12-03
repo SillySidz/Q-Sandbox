@@ -120,7 +120,7 @@ export const BootcampSchoolsBento: React.FC<BootcampSchoolsBentoProps> = ({
                   </span>
                   <button
                     type="button"
-                    onClick={() => onNavigate('/basics/quantum-from-zero')}
+                    onClick={() => onNavigate('/basics')}
                     className="font-semibold text-[#457B9D] hover:text-[#1D3557] hover:underline cursor-pointer whitespace-nowrap"
                   >
                     Open Level 1: Complete Basics &rarr;
@@ -440,7 +440,7 @@ export const BootcampSchoolsBento: React.FC<BootcampSchoolsBentoProps> = ({
               {onNavigate && (
                 <button
                   type="button"
-                  onClick={() => onNavigate('/careers/quantum-computing-futures')}
+                  onClick={() => onNavigate('/careers')}
                   className="w-full py-2.5 px-4 rounded-xl bg-[#F7FCF9] hover:bg-[#A8DADC]/30 border border-[#CFE3E2] hover:border-[#457B9D] text-xs font-semibold text-[#1D3557] flex items-center justify-between transition-colors cursor-pointer"
                 >
                   <span className="inline-flex items-center gap-2">

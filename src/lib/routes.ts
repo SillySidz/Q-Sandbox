@@ -32,9 +32,9 @@ export const ROUTES: RouteConfig[] = [
     canonicalPath: '/',
     aliases: ['/'],
     navLabel: 'Home',
-    title: 'Q-Sandbox — Beginner-First Visual Quantum Computing Simulator',
+    title: 'QSandbox — Free Online Quantum Circuit Simulator for Students',
     description:
-      'Never heard of quantum computing? Start with Level 0 visuals, progress through plain-English lessons, and build 2–4 qubit circuits in your browser.',
+      'Learn quantum computing visually from zero. Simulate 2–4 qubit circuits live in your browser with zero install, guided labs, and instant results.',
     keywords:
       'QSandbox, Q-Sandbox, learn quantum computing from zero, online quantum circuit simulator, quantum computing lab for CBSE students',
     breadcrumbs: [{ label: 'Home', path: '/' }],
@@ -44,9 +44,9 @@ export const ROUTES: RouteConfig[] = [
     canonicalPath: '/basics',
     aliases: ['/basics', '/basics/quantum-from-zero', '/level-0', '/level-1', '/beginners'],
     navLabel: 'Level 0 Basics',
-    title: 'Level 0: What Even Is Quantum Computing? | Q-Sandbox',
+    title: 'Level 0: Quantum Computing Basics for Beginners | QSandbox',
     description:
-      'No physics, maths, or coding needed. Explore spinning coins, canceling waves, and linked coin pairs before building your first quantum circuit.',
+      'No physics, maths, or coding needed. Explore spinning coins, wave interference, and linked pairs before building your first quantum circuit.',
     keywords:
       'quantum computing for complete beginners, what is a qubit simple explanation, level 0 quantum computing',
     breadcrumbs: [
@@ -60,9 +60,9 @@ export const ROUTES: RouteConfig[] = [
     canonicalPath: '/studio',
     aliases: ['/studio', '/simulator', '/simulator/quantum-circuit-drawer'],
     navLabel: 'Circuit Studio',
-    title: 'Circuit Studio — 2–4 Qubit Quantum Workbench | Q-Sandbox',
+    title: 'Circuit Studio — Free Quantum Circuit Simulator | QSandbox',
     description:
-      'Drag and drop quantum gates onto 2-to-4 qubit wires with live Bloch sphere tweening and 1,000-shot Monte Carlo sampling.',
+      'Drag and drop H, X, Y, Z, S, T, and CNOT gates onto 2–4 qubit wires with live Bloch sphere tweening and 1,000-shot Monte Carlo sampling.',
     keywords:
       'online quantum circuit simulator, quantum circuit drawer online, free quantum circuit builder, Bloch sphere simulator',
     breadcrumbs: [
@@ -76,9 +76,9 @@ export const ROUTES: RouteConfig[] = [
     canonicalPath: '/labs',
     aliases: ['/labs', '/bootcamp', '/bootcamp/self-paced-quantum-labs'],
     navLabel: '10-Lab Bootcamp',
-    title: '10-Lab Quantum Engineering Bootcamp & Certificates | Q-Sandbox',
+    title: '10 Quantum Labs for Students | QSandbox',
     description:
-      'Verify hands-on circuits from Foundations (Labs 1–5) to Advanced Protocols (Labs 6–10) and earn a printable Device Credential.',
+      'Complete 10 hands-on quantum circuit labs from Foundations to Advanced Protocols, get gentle hints, and earn a printable Device Credential.',
     keywords:
       'free quantum computing bootcamp for students, advanced quantum algorithms labs, high school quantum projects',
     breadcrumbs: [
@@ -92,9 +92,9 @@ export const ROUTES: RouteConfig[] = [
     canonicalPath: '/learn',
     aliases: ['/learn', '/lessons', '/lessons/quantum-video-masterclass', '/videos'],
     navLabel: 'Lesson Library',
-    title: 'Lesson Library — Guided Quantum Path, Videos & Ruled Notes | Q-Sandbox',
+    title: 'Lesson Library & Video Masterclasses | QSandbox',
     description:
-      'Follow a guided Level 0 to Level 8 learning map with 24 curated video lessons, ruled note previews, plain-English glossary, and misconception guides.',
+      'Follow a guided Level 0 to Level 8 quantum learning path with 24 curated video lessons, ruled note previews, and plain-English guides.',
     keywords:
       'learn quantum computing without coding, quantum computing video lessons, CBSE physics quantum notes',
     breadcrumbs: [
@@ -108,9 +108,9 @@ export const ROUTES: RouteConfig[] = [
     canonicalPath: '/institutions',
     aliases: ['/institutions', '/schools', '/schools/cbse-quantum-computing-lab'],
     navLabel: 'Schools & Institutions',
-    title: 'Bring Q-Sandbox to Your Institution — CBSE & College Workshops | Q-Sandbox',
+    title: 'Quantum Workshops for Schools & Colleges | QSandbox',
     description:
-      'Zero-install 45-minute quantum workshops for CBSE Class 9–12, colleges, and training centres. Request a workshop demo or download the brochure.',
+      'Deploy zero-install 45-minute quantum workshops for CBSE Class 9–12, colleges, and training centres. Preview the agenda and request a session.',
     keywords:
       'quantum computing lab for CBSE students, quantum computing workshop for schools and colleges, ATL quantum lab',
     breadcrumbs: [
@@ -131,9 +131,9 @@ export const ROUTES: RouteConfig[] = [
       '/newsletter',
     ],
     navLabel: 'Quantum Careers',
-    title: 'Quantum Careers Atlas & Creator Dispatches | Q-Sandbox',
+    title: 'Quantum Computing Careers & Dispatches | QSandbox',
     description:
-      'Explore five future pathways across quantum computing, hardware physics, and cryptography, plus subscribe to dispatches written by B.P.K. Siddharth.',
+      'Explore five career pathways across quantum engineering, hardware physics, and cryptography, plus creator dispatches from B.P.K. Siddharth.',
     keywords:
       'careers in quantum computing, quantum mechanics careers for students, quantum engineering roadmap',
     breadcrumbs: [
@@ -147,9 +147,9 @@ export const ROUTES: RouteConfig[] = [
     canonicalPath: '/about',
     aliases: ['/about', '/about/bpk-siddharth', '/founder'],
     navLabel: 'About Founder',
-    title: 'About B.P.K. Siddharth — Founder of Q-Sandbox | Q-Sandbox',
+    title: 'About B.P.K. Siddharth — Founder | QSandbox',
     description:
-      'Meet B.P.K. Siddharth, Founder of Q-Sandbox. Discover our mission to make quantum computing visual and beginner-first for every student.',
+      'Meet B.P.K. Siddharth, Founder of QSandbox, and read the mission behind building a free, visual, beginner-first quantum computing simulator.',
     keywords:
       'B.P.K. Siddharth, Q-Sandbox founder, siddharth-bpk linkedin, asidic.mp3',
     breadcrumbs: [
