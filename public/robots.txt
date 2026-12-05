@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://q-sandbox.vercel.app/sitemap.xml
+Sitemap: https://qsandbox.in/sitemap.xml

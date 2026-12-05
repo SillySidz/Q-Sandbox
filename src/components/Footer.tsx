@@ -1,6 +1,5 @@
 import React from 'react';
 import { ArrowRight, Instagram, Linkedin } from 'lucide-react';
-import { SITE_ORIGIN } from '../lib/routes';
 
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/siddharth-bpk';
 export const INSTAGRAM_URL = 'https://www.instagram.com/asidic.mp3/';
@@ -20,38 +19,41 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
       <div className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
           {/* Brand Statement */}
-          <div className="md:col-span-5 space-y-3.5">
+          <div className="md:col-span-4 space-y-3.5">
             <a
-              href={`${SITE_ORIGIN}/`}
+              href="/"
               onClick={(e) => handleLink(e, '/')}
               className="inline-flex items-center gap-2.5 whitespace-nowrap"
             >
               <img
                 src="/assets/aistudio/Q-Sandbox_educational_logo_6b9c2445.png"
                 alt=""
-                className="h-8 w-auto object-contain"
+                width={32}
+                height={32}
+                loading="lazy"
+                className="h-8 w-8 object-contain"
               />
               <span className="font-display text-lg font-bold text-[#123A57]">
-                Q-Sandbox
+                QSandbox
               </span>
             </a>
             <p className="text-sm text-[#457B9D] leading-relaxed max-w-sm">
               A beginner-first visual quantum circuit simulator built for curious learners, schools, and colleges by <strong className="text-[#123A57] font-semibold">B.P.K. Siddharth</strong>.
             </p>
             <div className="pt-1">
-              <button
-                type="button"
-                onClick={() => onNavigate('/careers')}
+              <a
+                href="/careers"
+                onClick={(e) => handleLink(e, '/careers')}
                 className="qsb-btn-press inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#F6FBF8] hover:bg-[#A8DADC]/35 border border-[#CFE3E2] hover:border-[#C7A66A] text-xs font-bold text-[#123A57] cursor-pointer"
               >
                 <span>Join Quantum Newsletter</span>
                 <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A]" />
-              </button>
+              </a>
             </div>
           </div>
 
-          {/* 3 Compact Link Columns */}
-          <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8 text-sm">
+          {/* 4 Compact Crawlable Link Columns */}
+          <div className="md:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-6 text-sm">
             <div className="space-y-3">
               <h3 className="text-xs font-mono uppercase tracking-wider text-[#457B9D]">
                 Start &amp; Build
@@ -59,7 +61,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               <ul className="space-y-2 text-[#123A57]">
                 <li>
                   <a
-                    href={`${SITE_ORIGIN}/basics`}
+                    href="/basics"
                     onClick={(e) => handleLink(e, '/basics')}
                     className="hover:text-[#457B9D] transition-colors"
                   >
@@ -68,7 +70,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 </li>
                 <li>
                   <a
-                    href={`${SITE_ORIGIN}/studio`}
+                    href="/studio"
                     onClick={(e) => handleLink(e, '/studio')}
                     className="hover:text-[#457B9D] transition-colors"
                   >
@@ -77,11 +79,20 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 </li>
                 <li>
                   <a
-                    href={`${SITE_ORIGIN}/labs`}
+                    href="/labs"
                     onClick={(e) => handleLink(e, '/labs')}
                     className="hover:text-[#457B9D] transition-colors"
                   >
                     10-Lab Bootcamp
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/learn"
+                    onClick={(e) => handleLink(e, '/learn')}
+                    className="hover:text-[#457B9D] transition-colors"
+                  >
+                    Lesson Library
                   </a>
                 </li>
               </ul>
@@ -89,25 +100,78 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
 
             <div className="space-y-3">
               <h3 className="text-xs font-mono uppercase tracking-wider text-[#457B9D]">
-                Learn &amp; Teach
+                Beginner Guides
               </h3>
               <ul className="space-y-2 text-[#123A57]">
                 <li>
                   <a
-                    href={`${SITE_ORIGIN}/learn`}
-                    onClick={(e) => handleLink(e, '/learn')}
+                    href="/what-is-a-qubit"
+                    onClick={(e) => handleLink(e, '/what-is-a-qubit')}
                     className="hover:text-[#457B9D] transition-colors"
                   >
-                    Lesson Library
+                    What Is a Qubit?
                   </a>
                 </li>
                 <li>
                   <a
-                    href={`${SITE_ORIGIN}/institutions`}
+                    href="/superposition-explained"
+                    onClick={(e) => handleLink(e, '/superposition-explained')}
+                    className="hover:text-[#457B9D] transition-colors"
+                  >
+                    Superposition Explained
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/quantum-computing-for-beginners"
+                    onClick={(e) => handleLink(e, '/quantum-computing-for-beginners')}
+                    className="hover:text-[#457B9D] transition-colors"
+                  >
+                    For Beginners Guide
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <div className="space-y-3">
+              <h3 className="text-xs font-mono uppercase tracking-wider text-[#457B9D]">
+                Schools &amp; Labs
+              </h3>
+              <ul className="space-y-2 text-[#123A57]">
+                <li>
+                  <a
+                    href="/institutions"
                     onClick={(e) => handleLink(e, '/institutions')}
                     className="hover:text-[#457B9D] transition-colors"
                   >
                     Schools &amp; Institutions
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/quantum-computing-for-schools"
+                    onClick={(e) => handleLink(e, '/quantum-computing-for-schools')}
+                    className="hover:text-[#457B9D] transition-colors"
+                  >
+                    CBSE &amp; ATL Schools
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/online-quantum-circuit-simulator"
+                    onClick={(e) => handleLink(e, '/online-quantum-circuit-simulator')}
+                    className="hover:text-[#457B9D] transition-colors"
+                  >
+                    Simulator Guide
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/quantum-computing-project-ideas"
+                    onClick={(e) => handleLink(e, '/quantum-computing-project-ideas')}
+                    className="hover:text-[#457B9D] transition-colors"
+                  >
+                    Project Ideas
                   </a>
                 </li>
               </ul>
@@ -120,7 +184,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               <ul className="space-y-2 text-[#123A57]">
                 <li>
                   <a
-                    href={`${SITE_ORIGIN}/careers`}
+                    href="/careers"
                     onClick={(e) => handleLink(e, '/careers')}
                     className="hover:text-[#457B9D] transition-colors"
                   >
@@ -129,7 +193,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 </li>
                 <li>
                   <a
-                    href={`${SITE_ORIGIN}/about`}
+                    href="/about"
                     onClick={(e) => handleLink(e, '/about')}
                     className="hover:text-[#457B9D] transition-colors"
                   >
@@ -164,8 +228,20 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         </div>
 
         <div className="pt-6 border-t border-[#CFE3E2]/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#457B9D]">
-          <p>&copy; 2026 Q-Sandbox · Founded by B.P.K. Siddharth</p>
-          <p className="font-mono">q-sandbox.vercel.app</p>
+          <p>&copy; 2026 QSandbox · Founded by B.P.K. Siddharth</p>
+          <p className="font-mono text-[11px] text-[#123A57]/80">
+            No install · Works offline · Data stays in your browser
+          </p>
+          <div className="flex items-center gap-4">
+            <a
+              href="/accessibility"
+              onClick={(e) => handleLink(e, '/accessibility')}
+              className="hover:text-[#123A57] underline-offset-2 hover:underline transition-colors"
+            >
+              Accessibility Statement
+            </a>
+            <span className="font-mono">qsandbox.in</span>
+          </div>
         </div>
       </div>
     </footer>

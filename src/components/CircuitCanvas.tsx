@@ -419,7 +419,7 @@ export const CircuitCanvas: React.FC<CircuitCanvasProps> = ({
           <div className="rounded-xl bg-white border border-[#CFE3E2] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs font-medium text-[#123A57]">
             <div className="flex items-center gap-2">
               <Sparkles className="w-3.5 h-3.5 text-[#C7A66A] shrink-0" />
-              <span>Your circuit is waiting. Drop an H gate to begin.</span>
+              <span>Your certificate portfolio starts with one circuit.</span>
             </div>
             <button
               type="button"

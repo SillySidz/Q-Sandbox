@@ -1,5 +1,40 @@
 {
-  "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/basics/quantum-from-zero", "destination": "/basics", "permanent": true },
+    { "source": "/level-0", "destination": "/basics", "permanent": true },
+    { "source": "/level-1", "destination": "/basics", "permanent": true },
+    { "source": "/beginners", "destination": "/basics", "permanent": true },
+    { "source": "/simulator", "destination": "/studio", "permanent": true },
+    { "source": "/simulator/quantum-circuit-drawer", "destination": "/studio", "permanent": true },
+    { "source": "/bootcamp", "destination": "/labs", "permanent": true },
+    { "source": "/bootcamp/self-paced-quantum-labs", "destination": "/labs", "permanent": true },
+    { "source": "/lessons", "destination": "/learn", "permanent": true },
+    { "source": "/lessons/quantum-video-masterclass", "destination": "/learn", "permanent": true },
+    { "source": "/videos", "destination": "/learn", "permanent": true },
+    { "source": "/schools", "destination": "/institutions", "permanent": true },
+    { "source": "/schools/cbse-quantum-computing-lab", "destination": "/institutions", "permanent": true },
+    { "source": "/careers/quantum-computing-futures", "destination": "/careers", "permanent": true },
+    { "source": "/guides", "destination": "/careers", "permanent": true },
+    { "source": "/guides/post-ai-bubble-quantum-careers", "destination": "/careers", "permanent": true },
+    { "source": "/post-ai", "destination": "/careers", "permanent": true },
+    { "source": "/newsletter", "destination": "/careers", "permanent": true },
+    { "source": "/about/bpk-siddharth", "destination": "/about", "permanent": true },
+    { "source": "/founder", "destination": "/about", "permanent": true }
+  ],
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/(sitemap\\.xml|robots\\.txt)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
+      ]
+    }
   ]
 }

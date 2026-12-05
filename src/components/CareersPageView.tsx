@@ -329,7 +329,7 @@ export const CareersPageView: React.FC<CareersPageViewProps> = ({
 
   const mailtoBccHref = useMemo(() => {
     const emails = Array.from(new Set(subscribers.map((s) => s.email).filter(Boolean)));
-    const subject = encodeURIComponent('Q-Sandbox Quantum Dispatch Newsletter');
+    const subject = encodeURIComponent('QSandbox Quantum Dispatch Newsletter');
     const bcc = encodeURIComponent(emails.join(','));
     return `mailto:${PRIMARY_CREATOR_EMAIL}?bcc=${bcc}&subject=${subject}`;
   }, [subscribers]);
@@ -508,7 +508,7 @@ export const CareersPageView: React.FC<CareersPageViewProps> = ({
       onNavigate={onNavigate}
       eyebrow="Quantum Careers & Dispatches"
       heading="Five Quantum Pathways & Founder Blog"
-      subtitle="Explore post-AI career blueprints across software, hardware physics, and cryptography, plus issues written by B.P.K. Siddharth (Founder Q-Sandbox)."
+      subtitle="Explore post-AI career blueprints across software, hardware physics, and cryptography, plus issues written by B.P.K. Siddharth (Founder QSandbox)."
     >
       <div className="space-y-12">
         {/* Newsletter Signup / Gate */}
@@ -649,7 +649,7 @@ export const CareersPageView: React.FC<CareersPageViewProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
               <p className="text-xs font-mono text-[#457B9D]">
-                Written by B.P.K. Siddharth (Founder Q-Sandbox)
+                Written by B.P.K. Siddharth (Founder QSandbox)
               </p>
               <h2
                 id="dispatches-heading"
@@ -871,7 +871,7 @@ export const CareersPageView: React.FC<CareersPageViewProps> = ({
           {posts.length === 0 ? (
             <div className="qsb-glass rounded-[22px] p-6 sm:p-8 space-y-2">
               <span className="text-xs font-mono text-[#457B9D]">
-                Written by B.P.K. Siddharth (Founder Q-Sandbox)
+                Written by B.P.K. Siddharth (Founder QSandbox)
               </span>
               <h3 className="font-display text-lg font-bold text-[#123A57]">
                 Issue #01 Coming Soon — Subscribe Above for New Dispatches
@@ -907,7 +907,7 @@ export const CareersPageView: React.FC<CareersPageViewProps> = ({
                       </h3>
 
                       <p className="text-[11px] font-mono text-[#457B9D]">
-                        Written by B.P.K. Siddharth (Founder Q-Sandbox)
+                        Written by B.P.K. Siddharth (Founder QSandbox)
                       </p>
 
                       <p className="text-sm text-[#457B9D] leading-relaxed">{post.summary}</p>

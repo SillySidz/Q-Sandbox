@@ -1,6 +1,21 @@
 import React, { useState } from 'react';
-import { Award, Check, Edit3, Printer, ShieldCheck, X } from 'lucide-react';
-import { DeviceBootcampRecord } from '../lib/deviceCredential';
+import {
+  Award,
+  Check,
+  Download,
+  Edit3,
+  ExternalLink,
+  Gift,
+  Printer,
+  QrCode,
+  ShieldCheck,
+  X,
+} from 'lucide-react';
+import {
+  DeviceBootcampRecord,
+  formatCertificateHolderName,
+} from '../lib/deviceCredential';
+import { BOOTCAMP_MODULES } from '../lib/quantumEngine';
 
 interface CertificateModalProps {
   isOpen: boolean;
@@ -17,8 +32,12 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
 }) => {
   const [isEditingName, setIsEditingName] = useState(false);
   const [draftName, setDraftName] = useState(record.holderName);
+  const [giftCopied, setGiftCopied] = useState(false);
 
   if (!isOpen) return null;
+
+  const isUnlocked = Boolean(record.credentialId || record.advancedCredentialId);
+  const displayHolderName = formatCertificateHolderName(record.holderName);
 
   const handlePrint = () => {
     window.print();
@@ -139,7 +158,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
         {/* Certificate Printable Canvas */}
         <div className="p-5 sm:p-8 overflow-y-auto flex items-center justify-center bg-[#E7F4EB]/70">
           <div className="bg-white border-[6px] border-double border-[#457B9D] rounded-xl p-6 sm:p-10 max-w-2xl w-full shadow-md text-center space-y-5 relative overflow-hidden">
-            {/* Subtle watermark crest */}
+            {/* Subtle watermark crest + SAMPLE watermark when locked */}
             <div className="absolute inset-0 flex items-center justify-center opacity-[0.04] pointer-events-none">
               <img
                 src="/assets/aistudio/Q-Sandbox_educational_logo_6b9c2445.png"
@@ -147,6 +166,17 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
                 className="w-80"
               />
             </div>
+
+            {!isUnlocked && (
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 flex items-center justify-center pointer-events-none select-none"
+              >
+                <span className="font-display text-6xl font-extrabold tracking-[0.26em] text-[#123A57]/[0.06] -rotate-12">
+                  SAMPLE
+                </span>
+              </div>
+            )}
 
             {/* Header */}
             <div className="relative space-y-1.5">
@@ -177,8 +207,13 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
             {/* Recipient Name */}
             <div className="relative py-1.5 border-b-2 border-[#A8DADC] max-w-md mx-auto">
               <span className="font-display text-2xl sm:text-3xl font-bold text-[#1D3557]">
-                {record.holderName}
+                {displayHolderName}
               </span>
+              {!isUnlocked && (
+                <span className="block text-[11px] font-mono text-[#457B9D] mt-1">
+                  Unlocks at Level 8
+                </span>
+              )}
             </div>
 
             <p className="relative text-xs sm:text-sm text-[#3B5875] max-w-lg mx-auto leading-relaxed">
@@ -217,10 +252,16 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
                 <span className="text-[#4A6884] block text-[10px] uppercase font-mono font-bold">
                   Device Credential ID
                 </span>
-                <span className="font-bold text-[#457B9D] font-mono">
-                  {(hasAdvancedHonors
-                    ? record.advancedCredentialId
-                    : record.credentialId) || 'PENDING'}
+                <span className="font-bold text-[#457B9D] font-mono inline-flex items-center justify-center gap-1.5 flex-wrap">
+                  <span>
+                    {(hasAdvancedHonors
+                      ? record.advancedCredentialId
+                      : record.credentialId) || 'PENDING'}
+                  </span>
+                  <span className="inline-flex items-center gap-0.5 text-[10px] font-normal text-[#4A6884]">
+                    <QrCode className="w-3 h-3 text-[#C7A66A]" />
+                    <span>Verify anytime</span>
+                  </span>
                 </span>
               </div>
               <div>
@@ -238,7 +279,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
                   Q-Sandbox Statevector Verifier
                 </span>
                 <span className="text-[10px] font-mono text-[#4A6884] uppercase tracking-wider block">
-                  Automated Circuit Assessment · q-sandbox.vercel.app
+                  Automated Circuit Assessment · Issued once · verified forever · free retake
                 </span>
               </div>
 
@@ -254,6 +295,87 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
                 </div>
               </div>
             </div>
+
+            {isUnlocked && (
+              <div className="relative pt-3 border-t border-[#CFE3E2] flex flex-wrap items-center justify-center gap-4 text-xs font-semibold">
+                <a
+                  href={`https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=${encodeURIComponent(
+                    hasAdvancedHonors
+                      ? 'Certificate of Advanced Quantum Engineering'
+                      : 'Certificate of Quantum Mastery'
+                  )}&organizationName=${encodeURIComponent('QSandbox')}&certId=${encodeURIComponent(
+                    (hasAdvancedHonors ? record.advancedCredentialId : record.credentialId) ||
+                      record.deviceId
+                  )}&certUrl=${encodeURIComponent('https://qsandbox.in/labs')}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-[#1D3557] hover:text-[#457B9D]"
+                >
+                  <span>Add to LinkedIn</span>
+                  <ExternalLink className="w-3.5 h-3.5 text-[#C7A66A]" />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const passedLines = BOOTCAMP_MODULES.filter((m) =>
+                      record.completedModules.includes(m.id)
+                    )
+                      .map((m) => `  - [PASS] Lab ${m.id}: ${m.title}`)
+                      .join('\n');
+                    const text = [
+                      'QSANDBOX — VERIFIED TRANSCRIPT',
+                      `Recipient: ${displayHolderName}`,
+                      `Device ID: ${record.deviceId}`,
+                      `Credential ID: ${
+                        (hasAdvancedHonors
+                          ? record.advancedCredentialId
+                          : record.credentialId) || 'PENDING'
+                      }`,
+                      `Date Issued: ${issuedDate}`,
+                      '',
+                      'Completed Labs:',
+                      passedLines,
+                    ].join('\n');
+                    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `QSandbox-Transcript-${record.deviceId}.txt`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                  }}
+                  className="inline-flex items-center gap-1 text-[#1D3557] hover:text-[#457B9D] cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5 text-[#457B9D]" />
+                  <span>Download transcript</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const shareUrl = `${
+                      typeof window !== 'undefined'
+                        ? window.location.origin
+                        : 'https://qsandbox.in'
+                    }/learn?sample=level3`;
+                    try {
+                      await navigator.clipboard.writeText(shareUrl);
+                    } catch {
+                      // ignore clipboard restrictions
+                    }
+                    setGiftCopied(true);
+                    window.setTimeout(() => setGiftCopied(false), 2600);
+                  }}
+                  className="inline-flex items-center gap-1 text-[#1D3557] hover:text-[#457B9D] cursor-pointer"
+                >
+                  <Gift className="w-3.5 h-3.5 text-[#C7A66A]" />
+                  <span>
+                    {giftCopied ? 'Mock exam link copied' : 'Gift a classmate a free mock exam'}
+                  </span>
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </div>

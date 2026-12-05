@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { StudentProfile } from '../types/quantum';
 import { COURSE_LEVELS } from '../lib/courseCurriculum';
+import { StreakState, createDefaultStreakState, loadAndRecordDailyStreak } from '../lib/deviceCredential';
 
 interface HomePageProps {
   profile: StudentProfile;
@@ -49,8 +50,16 @@ export const HomePage: React.FC<HomePageProps> = ({
   onOpenGlossary,
   onOpenCertificate,
 }) => {
+  const [streakState, setStreakState] = React.useState<StreakState>(createDefaultStreakState);
+
+  React.useEffect(() => {
+    setStreakState(loadAndRecordDailyStreak());
+  }, []);
+
   const completedCount = profile.completedLevels?.length || 0;
   const progressPercent = Math.min(100, Math.round((completedCount / COURSE_LEVELS.length) * 100));
+  const daysToBadge = Math.max(0, 30 - streakState.currentDays);
+  const freezeUnit = streakState.freezesLeft === 1 ? 'freeze' : 'freezes';
 
   return (
     <div className="space-y-6 sm:space-y-8 max-w-5xl mx-auto py-2 sm:py-4 font-sans selection:bg-sky-200">
@@ -72,9 +81,13 @@ export const HomePage: React.FC<HomePageProps> = ({
             <span>Device Workstation Active</span>
           </div>
 
-          <div className="flex items-center gap-1 text-amber-700 font-semibold bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200/80">
+          <div className="flex items-center gap-1 text-amber-700 font-semibold bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200/80">
             <Flame className="w-3.5 h-3.5 fill-amber-500 text-amber-600" />
-            <span>Streak Active</span>
+            <span>
+              {streakState.currentDays > 0
+                ? `${daysToBadge} days to your 30-day badge · ${streakState.freezesLeft} ${freezeUnit} left`
+                : 'Streak tracking ready'}
+            </span>
           </div>
         </div>
       </div>
@@ -367,10 +380,20 @@ export const HomePage: React.FC<HomePageProps> = ({
                 }`}
               >
                 <div className="space-y-1.5 w-full">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono font-bold text-sky-900 bg-sky-50 px-2 py-0.5 rounded border border-sky-200">
-                      Level 0{lvl.id}
-                    </span>
+                  <div className="flex items-center justify-between gap-1">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[10px] font-mono font-bold text-sky-900 bg-sky-50 px-2 py-0.5 rounded border border-sky-200">
+                        Level 0{lvl.id}
+                      </span>
+                      {lvl.id >= 4 && (
+                        <span
+                          title="Included in your Pro track"
+                          className="text-[10px] font-mono font-bold text-[#C7A66A] bg-[#FFE7A8]/25 border border-[#C7A66A]/45 px-1.5 py-0.5 rounded"
+                        >
+                          Pro
+                        </span>
+                      )}
+                    </div>
 
                     {isCompleted ? (
                       <span className="text-[10px] text-emerald-700 font-semibold flex items-center gap-1">
@@ -380,7 +403,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       <span className="text-[10px] text-sky-700 font-medium">Ready</span>
                     ) : (
                       <span className="text-[10px] text-slate-400 flex items-center gap-1">
-                        <Lock className="w-3 h-3" /> Locked
+                        <Lock className="w-3 h-3" /> Included in Pro
                       </span>
                     )}
                   </div>

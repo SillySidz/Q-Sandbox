@@ -21,7 +21,7 @@ export const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5">
           {items.map((item, idx) => {
             const isLast = idx === items.length - 1;
-            const href = item.path === '/' ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}${item.path}`;
+            const href = item.path === '/' ? '/' : item.path;
 
             return (
               <React.Fragment key={item.path}>

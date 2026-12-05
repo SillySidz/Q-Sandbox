@@ -1416,3 +1416,75 @@ export function evaluateLabWithGentleGuidance(
   };
 }
 
+export function gridToOpenQasm(grid: CircuitGrid, numQubits: number): string {
+  const lines: string[] = [
+    'OPENQASM 2.0;',
+    'include "qelib1.inc";',
+    `qreg q[${numQubits}];`,
+    `creg c[${numQubits}];`,
+  ];
+
+  for (let s = 0; s < MAX_STEPS; s++) {
+    for (let q = 0; q < numQubits; q++) {
+      const cell = grid[q]?.[s];
+      if (!cell) continue;
+      if (cell.type === 'CNOT') {
+        const tgt = cell.targetQubit ?? (q + 1 < numQubits ? q + 1 : 0);
+        lines.push(`cx q[${q}],q[${tgt}];`);
+      } else if (cell.type === 'M') {
+        lines.push(`measure q[${q}] -> c[${q}];`);
+      } else {
+        lines.push(`${cell.type.toLowerCase()} q[${q}];`);
+      }
+    }
+  }
+
+  return lines.join('\n');
+}
+
+export interface CircuitMilestoneInfo {
+  id: 'bell' | 'ghz' | 'superposition';
+  label: string;
+}
+
+export function detectCircuitMilestone(
+  grid: CircuitGrid,
+  numQubits: number
+): CircuitMilestoneInfo | null {
+  const hasCnot = grid.some((row) => row.some((c) => c?.type === 'CNOT'));
+  const hasH = grid.some((row) => row.some((c) => c?.type === 'H'));
+  if (!hasH) return null;
+
+  const snaps = evaluateCircuitSteps(grid, numQubits);
+  const finalSnap = snaps[snaps.length - 1];
+  if (!finalSnap) return null;
+
+  if (numQubits >= 3 && hasCnot) {
+    const pAllZero =
+      finalSnap.probabilities.find((p) => p.index === 0)?.probability ?? 0;
+    const pAllOne =
+      finalSnap.probabilities.find((p) => p.index === (1 << numQubits) - 1)
+        ?.probability ?? 0;
+    const entangledCount = finalSnap.blochVectors.filter((b) => b.isEntangled).length;
+    if (entangledCount >= 3 && pAllZero > 0.45 && pAllOne > 0.45) {
+      return { id: 'ghz', label: 'a GHZ state' };
+    }
+  }
+
+  if (numQubits >= 2 && hasCnot) {
+    const b0 = finalSnap.blochVectors[0];
+    const b1 = finalSnap.blochVectors[1];
+    if (b0?.isEntangled && b1?.isEntangled) {
+      return { id: 'bell', label: 'a Bell state' };
+    }
+  }
+
+  const b0 = finalSnap.blochVectors[0];
+  if (b0 && Math.abs(b0.prob0 - 0.5) < 0.03 && Math.abs(b0.prob1 - 0.5) < 0.03) {
+    return { id: 'superposition', label: 'a Superposition circuit' };
+  }
+
+  return null;
+}
+
+

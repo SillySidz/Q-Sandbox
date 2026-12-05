@@ -4,128 +4,49 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="google-site-verification" content="Y_9jHL6mYpYYcjoNyvl8Mys0X-YWACeHZk7caDqm31s" />
-    <title>QSandbox — Free Online Quantum Circuit Simulator for Students</title>
+    <title>QSandbox — Free Quantum Circuit Simulator for Students</title>
     <meta
       name="description"
-      content="Learn quantum computing visually from zero. Simulate 2–4 qubit circuits live in your browser with zero install, guided labs, and instant results."
+      content="Build and simulate quantum circuits in your browser with a live Bloch sphere and measurement probabilities. Free, visual, and beginner-friendly. No install."
     />
     <meta
       name="keywords"
-      content="QSandbox, Q-Sandbox, online quantum circuit simulator, free quantum circuit builder, quantum circuit drawer online, visual quantum simulator no install, quantum computing for high school students, quantum computing for schools, learn quantum computing without coding, quantum computing lab for CBSE students, free quantum computing bootcamp for students, deep tech skills for high school students"
+      content="QSandbox, Q-Sandbox, free quantum circuit simulator, learn quantum computing from zero, quantum computing for CBSE students"
     />
     <meta name="robots" content="index, follow, max-image-preview:large" />
-    <link rel="canonical" href="https://q-sandbox.vercel.app/" />
+    <link rel="canonical" href="https://qsandbox.in/" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="QSandbox (Q-Sandbox)" />
-    <meta property="og:url" content="https://q-sandbox.vercel.app/" />
+    <meta property="og:site_name" content="QSandbox" />
+    <meta property="og:url" content="https://qsandbox.in/" />
     <meta
       property="og:title"
-      content="QSandbox — Free Online Quantum Circuit Simulator for Students"
+      content="QSandbox — Free Quantum Circuit Simulator for Students"
     />
     <meta
       property="og:description"
-      content="Learn quantum computing visually from zero. Simulate 2–4 qubit circuits live in your browser with zero install, guided labs, and instant results."
+      content="Build and simulate quantum circuits in your browser with a live Bloch sphere and measurement probabilities. Free, visual, and beginner-friendly. No install."
     />
     <meta
       property="og:image"
-      content="https://q-sandbox.vercel.app/assets/aistudio/Q-Sandbox_educational_logo_6b9c2445.png"
+      content="https://qsandbox.in/assets/aistudio/Q-Sandbox_educational_logo_6b9c2445.png"
     />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
-      content="QSandbox — Free Online Quantum Circuit Simulator for Students"
+      content="QSandbox — Free Quantum Circuit Simulator for Students"
     />
     <meta
       name="twitter:description"
-      content="Learn quantum computing visually from zero. Simulate 2–4 qubit circuits live in your browser with zero install, guided labs, and instant results."
+      content="Build and simulate quantum circuits in your browser with a live Bloch sphere and measurement probabilities. Free, visual, and beginner-friendly. No install."
     />
     <meta
       name="twitter:image"
-      content="https://q-sandbox.vercel.app/assets/aistudio/Q-Sandbox_educational_logo_6b9c2445.png"
+      content="https://qsandbox.in/assets/aistudio/Q-Sandbox_educational_logo_6b9c2445.png"
     />
-
-    <!-- Synchronously align title, meta description, OpenGraph, and canonical URL with current route before React mounts -->
-    <script>
-      (function () {
-        var ORIGIN = 'https://q-sandbox.vercel.app';
-        var raw = (window.location.pathname || '/').replace(/\/+$/, '').toLowerCase() || '/';
-        var ROUTES = [
-          {
-            path: '/',
-            aliases: ['/'],
-            title: 'QSandbox — Free Online Quantum Circuit Simulator for Students',
-            desc: 'Learn quantum computing visually from zero. Simulate 2–4 qubit circuits live in your browser with zero install, guided labs, and instant results.'
-          },
-          {
-            path: '/basics',
-            aliases: ['/basics', '/basics/quantum-from-zero', '/level-0', '/level-1', '/beginners'],
-            title: 'Level 0: Quantum Computing Basics for Beginners | QSandbox',
-            desc: 'No physics, maths, or coding needed. Explore spinning coins, wave interference, and linked pairs before building your first quantum circuit.'
-          },
-          {
-            path: '/studio',
-            aliases: ['/studio', '/simulator', '/simulator/quantum-circuit-drawer'],
-            title: 'Circuit Studio — Free Quantum Circuit Simulator | QSandbox',
-            desc: 'Drag and drop H, X, Y, Z, S, T, and CNOT gates onto 2–4 qubit wires with live Bloch sphere tweening and 1,000-shot Monte Carlo sampling.'
-          },
-          {
-            path: '/labs',
-            aliases: ['/labs', '/bootcamp', '/bootcamp/self-paced-quantum-labs'],
-            title: '10 Quantum Labs for Students | QSandbox',
-            desc: 'Complete 10 hands-on quantum circuit labs from Foundations to Advanced Protocols, get gentle hints, and earn a printable Device Credential.'
-          },
-          {
-            path: '/learn',
-            aliases: ['/learn', '/lessons', '/lessons/quantum-video-masterclass', '/videos'],
-            title: 'Lesson Library & Video Masterclasses | QSandbox',
-            desc: 'Follow a guided Level 0 to Level 8 quantum learning path with 24 curated video lessons, ruled note previews, and plain-English guides.'
-          },
-          {
-            path: '/institutions',
-            aliases: ['/institutions', '/schools', '/schools/cbse-quantum-computing-lab'],
-            title: 'Quantum Workshops for Schools & Colleges | QSandbox',
-            desc: 'Deploy zero-install 45-minute quantum workshops for CBSE Class 9–12, colleges, and training centres. Preview the agenda and request a session.'
-          },
-          {
-            path: '/careers',
-            aliases: ['/careers', '/careers/quantum-computing-futures', '/guides', '/guides/post-ai-bubble-quantum-careers', '/post-ai', '/newsletter'],
-            title: 'Quantum Computing Careers & Dispatches | QSandbox',
-            desc: 'Explore five career pathways across quantum engineering, hardware physics, and cryptography, plus creator dispatches from B.P.K. Siddharth.'
-          },
-          {
-            path: '/about',
-            aliases: ['/about', '/about/bpk-siddharth', '/founder'],
-            title: 'About B.P.K. Siddharth — Founder | QSandbox',
-            desc: 'Meet B.P.K. Siddharth, Founder of QSandbox, and read the mission behind building a free, visual, beginner-first quantum computing simulator.'
-          }
-        ];
-        var match = ROUTES[0];
-        for (var i = 0; i < ROUTES.length; i++) {
-          if (ROUTES[i].aliases.indexOf(raw) !== -1) {
-            match = ROUTES[i];
-            break;
-          }
-        }
-        var canonicalUrl = match.path === '/' ? ORIGIN + '/' : ORIGIN + match.path;
-        document.title = match.title;
-        var canonEl = document.querySelector('link[rel="canonical"]');
-        if (canonEl) canonEl.setAttribute('href', canonicalUrl);
-        var setMeta = function (sel, val) {
-          var el = document.querySelector(sel);
-          if (el) el.setAttribute('content', val);
-        };
-        setMeta('meta[name="description"]', match.desc);
-        setMeta('meta[property="og:url"]', canonicalUrl);
-        setMeta('meta[property="og:title"]', match.title);
-        setMeta('meta[property="og:description"]', match.desc);
-        setMeta('meta[name="twitter:title"]', match.title);
-        setMeta('meta[name="twitter:description"]', match.desc);
-      })();
-    </script>
 
     <link rel="icon" type="image/png" href="/assets/aistudio/Q-Sandbox_educational_logo_6b9c2445.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -135,105 +56,10 @@
       rel="stylesheet"
     />
 
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@graph": [
-          {
-            "@type": ["SoftwareApplication", "EducationalApplication"],
-            "name": "QSandbox",
-            "alternateName": "Q-Sandbox",
-            "url": "https://q-sandbox.vercel.app/",
-            "applicationCategory": "EducationalApplication",
-            "operatingSystem": "Web Browser",
-            "browserRequirements": "Requires JavaScript. Works in all modern desktop and mobile browsers.",
-            "description": "QSandbox (Q-Sandbox) is a browser-based quantum circuit simulator featuring an interactive quantum gate drawer, real-time 3D Bloch sphere visualizer, 1,000-shot Monte Carlo probability sampler, curated video masterclasses, and school/CBSE Class 9-12 quantum lab modules.",
-            "featureList": [
-              "Interactive 2-to-4 qubit drag-and-drop quantum gate drawer (H, X, Y, Z, S, T, CNOT, Measure)",
-              "Live 3D SVG Bloch sphere statevector visualizer and measurement probability chart",
-              "10-lab verified self-paced quantum computing bootcamp with device credential certificates",
-              "Zero-install CBSE Class 9-12 and college workshop modules and curated video lectures"
-            ],
-            "offers": [
-              {
-                "@type": "Offer",
-                "price": "0",
-                "priceCurrency": "INR"
-              },
-              {
-                "@type": "Offer",
-                "price": "0",
-                "priceCurrency": "USD"
-              }
-            ]
-          },
-          {
-            "@type": "Course",
-            "name": "10 Quantum Labs for Students | QSandbox",
-            "description": "A structured 10-lab self-paced quantum computing bootcamp and 8-level curated video masterclass for high school and college students covering superposition, Bloch sphere rotations, Bell states, quantum entanglement, and quantum teleportation.",
-            "provider": {
-              "@type": "Organization",
-              "name": "QSandbox",
-              "url": "https://q-sandbox.vercel.app/"
-            },
-            "isAccessibleForFree": true,
-            "educationalLevel": "High School",
-            "numberOfCredits": 10
-          },
-          {
-            "@type": "ItemList",
-            "name": "QSandbox Multi-Page Navigation",
-            "itemListElement": [
-              {
-                "@type": "SiteNavigationElement",
-                "position": 1,
-                "name": "Level 0: Quantum Computing Basics",
-                "url": "https://q-sandbox.vercel.app/basics"
-              },
-              {
-                "@type": "SiteNavigationElement",
-                "position": 2,
-                "name": "Circuit Studio — Free Quantum Circuit Simulator",
-                "url": "https://q-sandbox.vercel.app/studio"
-              },
-              {
-                "@type": "SiteNavigationElement",
-                "position": 3,
-                "name": "10 Quantum Labs for Students",
-                "url": "https://q-sandbox.vercel.app/labs"
-              },
-              {
-                "@type": "SiteNavigationElement",
-                "position": 4,
-                "name": "Lesson Library & Video Masterclasses",
-                "url": "https://q-sandbox.vercel.app/learn"
-              },
-              {
-                "@type": "SiteNavigationElement",
-                "position": 5,
-                "name": "Quantum Workshops for Schools & Colleges",
-                "url": "https://q-sandbox.vercel.app/institutions"
-              },
-              {
-                "@type": "SiteNavigationElement",
-                "position": 6,
-                "name": "Quantum Computing Careers & Dispatches",
-                "url": "https://q-sandbox.vercel.app/careers"
-              },
-              {
-                "@type": "SiteNavigationElement",
-                "position": 7,
-                "name": "About Founder",
-                "url": "https://q-sandbox.vercel.app/about"
-              }
-            ]
-          }
-        ]
-      }
-    </script>
+    <script id="qsandbox-ld-json" type="application/ld+json">{}</script>
   </head>
   <body class="bg-[#F6FBF8] text-[#123A57] antialiased font-sans selection:bg-[#A8DADC]/70 selection:text-[#123A57]">
-    <div id="root"></div>
+    <div id="root"><!--ssr-outlet--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

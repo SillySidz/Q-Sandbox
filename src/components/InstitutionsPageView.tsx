@@ -31,7 +31,7 @@ const WORKSHOP_AGENDA = [
   {
     time: '00–10 min',
     title: 'First Contact: Light Switch vs. Spinning Coin',
-    desc: 'Launch Q-Sandbox on any projector or lab computer with zero login barriers. Students see how qubits differ from standard 0/1 switches.',
+    desc: 'Launch QSandbox on any projector or lab computer with zero login barriers. Students see how qubits differ from standard 0/1 switches.',
   },
   {
     time: '10–25 min',
@@ -85,12 +85,23 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
   const [cityCountry, setCityCountry] = useState('');
   const [classGrade, setClassGrade] = useState('Class 11–12 Physics & CS');
   const [studentCount, setStudentCount] = useState('40');
+  const [planTrack, setPlanTrack] = useState<'individual' | 'school' | 'campus'>('school');
   const [workshopType, setWorkshopType] = useState('45-Minute Live Workshop Demo');
   const [preferredDate, setPreferredDate] = useState('');
   const [message, setMessage] = useState('');
 
   const [submittedRecord, setSubmittedRecord] = useState<InstitutionEnquiryRecord | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+
+  const handleStudentCountChange = (val: string) => {
+    setStudentCount(val);
+    const parsed = Number(val);
+    if (!Number.isNaN(parsed) && parsed >= 5 && planTrack === 'individual') {
+      setPlanTrack('school');
+    } else if (!Number.isNaN(parsed) && parsed > 0 && parsed < 5 && planTrack === 'school') {
+      setPlanTrack('individual');
+    }
+  };
 
   const handleCopyRequestEmail = async () => {
     const active = submittedRecord;
@@ -108,7 +119,7 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
       `Estimated Students: ${active?.studentCount || studentCount || '40'}`,
       `Workshop Type: ${active?.workshopType || workshopType}`,
       `Preferred Date: ${active?.preferredDate || preferredDate || 'Flexible'}`,
-      `Notes: ${active?.message || message || 'Interested in a 45-minute Q-Sandbox workshop.'}`,
+      `Notes: ${active?.message || message || 'Interested in a 45-minute QSandbox workshop.'}`,
     ].join('\n');
 
     try {
@@ -128,16 +139,25 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
 
   const handleDownloadBrochure = () => {
     const content = [
-      'Q-SANDBOX — INSTITUTIONAL & CBSE QUANTUM COMPUTING WORKSHOPS',
-      'Website: https://q-sandbox.vercel.app',
-      `Contact: B.P.K. Siddharth (Founder, Q-Sandbox) · ${PRIMARY_CREATOR_EMAIL}`,
+      'QSANDBOX — SAMPLE CERTIFICATE & INSTITUTION SYLLABUS',
+      'Website: https://qsandbox.in',
+      `Contact: B.P.K. Siddharth (Founder, QSandbox) · ${PRIMARY_CREATOR_EMAIL}`,
       '',
-      'WHY Q-SANDBOX FOR SCHOOLS & COLLEGES:',
+      '------------------------------------------------------------',
+      'SAMPLE DEVICE QUANTUM CREDENTIAL PREVIEW',
+      '------------------------------------------------------------',
+      'Certificate of Quantum Mastery (Level 8 Credential)',
+      'Recipient: [Student Full Name]',
+      'Verification: QR / Device ID · Verify anytime at qsandbox.in/labs',
+      'Tracks Covered: Superposition, Phase Kickback, Bell States, Teleportation, GHZ & Error Syndromes',
+      '------------------------------------------------------------',
+      '',
+      'WHY QSANDBOX FOR SCHOOLS & COLLEGES:',
       '- 100% Browser-based · Zero installation · Student-friendly · Certificate-ready',
       '- Works on school Chromebooks, Windows desktops, and macOS labs without IT setup',
       '- Visual-first progression: Level 0 First Contact -> Circuit Studio -> 10 Verified Labs',
       '',
-      '45-MINUTE CLASSROOM AGENDA:',
+      '45-MINUTE CLASSROOM SYLLABUS & AGENDA:',
       ...WORKSHOP_AGENDA.map((s) => `  [${s.time}] ${s.title}\n    ${s.desc}`),
       '',
       'AVAILABLE FORMATS:',
@@ -153,7 +173,7 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'Q-Sandbox-Institution-Workshop-Brochure.txt';
+      a.download = 'QSandbox-Sample-Certificate-and-Syllabus.txt';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -225,11 +245,11 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
           `Estimated Students: ${submittedRecord.studentCount}`,
           `Workshop Type: ${submittedRecord.workshopType}`,
           `Preferred Date: ${submittedRecord.preferredDate || 'Flexible'}`,
-          `Message: ${submittedRecord.message || 'Interested in hosting a Q-Sandbox workshop.'}`,
+          `Message: ${submittedRecord.message || 'Interested in hosting a QSandbox workshop.'}`,
         ].join('\n')
       )}`
     : `mailto:${PRIMARY_CREATOR_EMAIL}?subject=${encodeURIComponent(
-        'Q-Sandbox Institution Workshop Enquiry'
+        'QSandbox Institution Workshop Enquiry'
       )}`;
 
   return (
@@ -238,14 +258,14 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
       showBreadcrumb
       onNavigate={onNavigate}
       eyebrow="For Schools, Colleges & Training Centres"
-      heading="Bring Q-Sandbox to your institution."
+      heading="Bring QSandbox to your institution."
       subtitle="Zero-install quantum workshops for CBSE Class 9–12, colleges and training centres."
       primaryAction={{
-        label: 'Request a workshop demo',
+        label: 'Get a free 45-min class demo',
         onClick: scrollToForm,
       }}
       secondaryAction={{
-        label: 'Download brochure',
+        label: 'Download sample certificate + syllabus',
         onClick: handleDownloadBrochure,
       }}
     >
@@ -351,7 +371,7 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
                 className="inline-flex items-center gap-1.5 font-semibold text-[#457B9D] hover:text-[#123A57] cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span>Download brochure</span>
+                <span>Download sample certificate + syllabus</span>
               </button>
             </div>
           </div>
@@ -592,16 +612,61 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
 
                   <div className="space-y-1">
                     <label htmlFor="inst-count" className="block text-xs font-mono text-[#123A57]">
-                      Number of Students
+                      Number of Students / Seats
                     </label>
                     <input
                       id="inst-count"
                       type="number"
                       min={1}
                       value={studentCount}
-                      onChange={(e) => setStudentCount(e.target.value)}
+                      onChange={(e) => handleStudentCountChange(e.target.value)}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] bg-white text-sm text-[#123A57] focus:outline-none focus:border-[#457B9D]"
                     />
+                  </div>
+
+                  <div className="sm:col-span-2 space-y-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="block text-xs font-mono text-[#123A57]">
+                        Select Cohort / Plan Track
+                      </span>
+                      {planTrack === 'school' && (
+                        <span className="text-[11px] font-semibold text-[#123A57] bg-[#FFE7A8]/45 border border-[#C7A66A]/60 px-2 py-0.5 rounded-md">
+                          Most schools start here
+                        </span>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      {(
+                        [
+                          { id: 'individual', label: 'Individual Pro', sub: '1–4 learners · ₹799' },
+                          { id: 'school', label: 'School / Classroom', sub: '5+ seats · Most schools start here' },
+                          { id: 'campus', label: 'Campus / ATL Lab', sub: 'Full grade / college batch' },
+                        ] as const
+                      ).map((plan) => {
+                        const active = planTrack === plan.id;
+                        return (
+                          <button
+                            key={plan.id}
+                            type="button"
+                            onClick={() => setPlanTrack(plan.id)}
+                            className={`text-left px-3 py-2 rounded-xl border transition-colors cursor-pointer ${
+                              active
+                                ? 'bg-[#123A57] border-[#123A57] text-white'
+                                : 'bg-white border-[#CFE3E2] text-[#123A57] hover:border-[#457B9D]'
+                            }`}
+                          >
+                            <div className="text-xs font-bold">{plan.label}</div>
+                            <div
+                              className={`text-[11px] ${
+                                active ? 'text-[#A8DADC]' : 'text-[#457B9D]'
+                              }`}
+                            >
+                              {plan.sub}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
 
                   <div className="space-y-1">
@@ -663,7 +728,7 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
                     className="qsb-btn-press min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-white text-sm font-bold cursor-pointer shadow-xs"
                   >
                     <Send className="w-4 h-4 text-[#A8DADC]" />
-                    <span>Request a workshop demo</span>
+                    <span>Get a free 45-min class demo</span>
                   </button>
 
                   <a
@@ -704,7 +769,31 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
                 “Schools shouldn’t need university labs, Python setups, or student logins just to let teenagers see how qubits work. We’ll tailor a single 45-minute session to your computer lab or assembly projector and share the offline-ready worksheet afterward.”
               </p>
               <div className="text-xs font-semibold text-[#123A57]">
-                — B.P.K. Siddharth, Founder of Q-Sandbox ({PRIMARY_CREATOR_EMAIL})
+                — B.P.K. Siddharth, Founder of QSandbox ({PRIMARY_CREATOR_EMAIL})
+              </div>
+              <div className="pt-1 flex flex-wrap gap-4 text-xs font-semibold">
+                <a
+                  href="/quantum-computing-for-schools"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/quantum-computing-for-schools');
+                  }}
+                  className="text-[#457B9D] hover:text-[#123A57] inline-flex items-center gap-1"
+                >
+                  <span>Read CBSE &amp; ATL Schools Guide</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A]" />
+                </a>
+                <a
+                  href="/quantum-computing-project-ideas"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/quantum-computing-project-ideas');
+                  }}
+                  className="text-[#457B9D] hover:text-[#123A57] inline-flex items-center gap-1"
+                >
+                  <span>Browse Student Project Ideas</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A]" />
+                </a>
               </div>
             </div>
           </div>

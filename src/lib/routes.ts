@@ -1,3 +1,11 @@
+export type TopicGuideSlug =
+  | 'what-is-a-qubit'
+  | 'superposition-explained'
+  | 'quantum-computing-for-beginners'
+  | 'quantum-computing-for-schools'
+  | 'online-quantum-circuit-simulator'
+  | 'quantum-computing-project-ideas';
+
 export type PageId =
   | 'home'
   | 'basics'
@@ -6,7 +14,10 @@ export type PageId =
   | 'learn'
   | 'schools'
   | 'careers'
-  | 'about';
+  | 'about'
+  | TopicGuideSlug
+  | 'accessibility'
+  | 'notFound';
 
 export interface BreadcrumbItem {
   label: string;
@@ -22,9 +33,17 @@ export interface RouteConfig {
   description: string;
   keywords: string;
   breadcrumbs: BreadcrumbItem[];
+  indexable?: boolean;
 }
 
-export const SITE_ORIGIN = 'https://q-sandbox.vercel.app';
+export const SITE_ORIGIN = 'https://qsandbox.in';
+
+export const BRAND_NAME = 'QSandbox';
+export const BRAND_ALT_NAME = 'Q-Sandbox';
+export const SOCIAL_SAME_AS = [
+  'https://www.linkedin.com/in/siddharth-bpk',
+  'https://www.instagram.com/asidic.mp3/',
+];
 
 export const ROUTES: RouteConfig[] = [
   {
@@ -32,28 +51,29 @@ export const ROUTES: RouteConfig[] = [
     canonicalPath: '/',
     aliases: ['/'],
     navLabel: 'Home',
-    title: 'QSandbox — Free Online Quantum Circuit Simulator for Students',
+    title: 'QSandbox — Free Quantum Circuit Simulator for Students',
     description:
-      'Learn quantum computing visually from zero. Simulate 2–4 qubit circuits live in your browser with zero install, guided labs, and instant results.',
+      'Build and simulate quantum circuits in your browser with a live Bloch sphere and measurement probabilities. Free, visual, and beginner-friendly. No install.',
     keywords:
-      'QSandbox, Q-Sandbox, learn quantum computing from zero, online quantum circuit simulator, quantum computing lab for CBSE students',
+      'QSandbox, Q-Sandbox, free quantum circuit simulator, learn quantum computing from zero, quantum computing for CBSE students',
     breadcrumbs: [{ label: 'Home', path: '/' }],
+    indexable: true,
   },
   {
     id: 'basics',
     canonicalPath: '/basics',
     aliases: ['/basics', '/basics/quantum-from-zero', '/level-0', '/level-1', '/beginners'],
     navLabel: 'Level 0 Basics',
-    title: 'Level 0: Quantum Computing Basics for Beginners | QSandbox',
+    title: 'Learn Quantum Computing from Zero — QSandbox Basics',
     description:
-      'No physics, maths, or coding needed. Explore spinning coins, wave interference, and linked pairs before building your first quantum circuit.',
+      'Start quantum computing with simple visuals: spinning qubit coins, wave interference and linked pairs. No physics, maths or coding required.',
     keywords:
-      'quantum computing for complete beginners, what is a qubit simple explanation, level 0 quantum computing',
+      'quantum computing for complete beginners, what is a qubit simple explanation, level 0 quantum computing, QSandbox basics',
     breadcrumbs: [
       { label: 'Home', path: '/' },
-      { label: 'Start', path: '/basics' },
       { label: 'Level 0 Basics', path: '/basics' },
     ],
+    indexable: true,
   },
   {
     id: 'studio',
@@ -62,46 +82,46 @@ export const ROUTES: RouteConfig[] = [
     navLabel: 'Circuit Studio',
     title: 'Circuit Studio — Free Quantum Circuit Simulator | QSandbox',
     description:
-      'Drag and drop H, X, Y, Z, S, T, and CNOT gates onto 2–4 qubit wires with live Bloch sphere tweening and 1,000-shot Monte Carlo sampling.',
+      'Build 2–4 qubit circuits with H, X, Y, Z, S, T, CNOT and Measure gates. See the Bloch sphere, probabilities and 1,000-shot sampler live in your browser.',
     keywords:
-      'online quantum circuit simulator, quantum circuit drawer online, free quantum circuit builder, Bloch sphere simulator',
+      'online quantum circuit simulator, quantum circuit drawer online, free quantum circuit builder, Bloch sphere simulator, QSandbox studio',
     breadcrumbs: [
       { label: 'Home', path: '/' },
-      { label: 'Explore', path: '/studio' },
       { label: 'Circuit Studio', path: '/studio' },
     ],
+    indexable: true,
   },
   {
     id: 'labs',
     canonicalPath: '/labs',
     aliases: ['/labs', '/bootcamp', '/bootcamp/self-paced-quantum-labs'],
     navLabel: '10-Lab Bootcamp',
-    title: '10 Quantum Labs for Students | QSandbox',
+    title: '10 Quantum Computing Labs for Students | QSandbox',
     description:
-      'Complete 10 hands-on quantum circuit labs from Foundations to Advanced Protocols, get gentle hints, and earn a printable Device Credential.',
+      'Complete ten guided, verifiable quantum labs from superposition to error correction. Track your progress and earn a printable device credential.',
     keywords:
-      'free quantum computing bootcamp for students, advanced quantum algorithms labs, high school quantum projects',
+      'free quantum computing bootcamp for students, quantum computing labs, high school quantum projects, QSandbox labs',
     breadcrumbs: [
       { label: 'Home', path: '/' },
-      { label: 'Explore', path: '/labs' },
       { label: '10-Lab Bootcamp', path: '/labs' },
     ],
+    indexable: true,
   },
   {
     id: 'learn',
     canonicalPath: '/learn',
     aliases: ['/learn', '/lessons', '/lessons/quantum-video-masterclass', '/videos'],
     navLabel: 'Lesson Library',
-    title: 'Lesson Library & Video Masterclasses | QSandbox',
+    title: 'Quantum Computing Video Lessons & Notes | QSandbox',
     description:
-      'Follow a guided Level 0 to Level 8 quantum learning path with 24 curated video lessons, ruled note previews, and plain-English guides.',
+      'Explore 24 curated quantum computing video lessons with ruled notes and misconception guides, arranged into clear beginner-friendly levels.',
     keywords:
-      'learn quantum computing without coding, quantum computing video lessons, CBSE physics quantum notes',
+      'learn quantum computing without coding, quantum computing video lessons, CBSE physics quantum notes, QSandbox lessons',
     breadcrumbs: [
       { label: 'Home', path: '/' },
-      { label: 'Explore', path: '/learn' },
       { label: 'Lesson Library', path: '/learn' },
     ],
+    indexable: true,
   },
   {
     id: 'schools',
@@ -110,14 +130,14 @@ export const ROUTES: RouteConfig[] = [
     navLabel: 'Schools & Institutions',
     title: 'Quantum Workshops for Schools & Colleges | QSandbox',
     description:
-      'Deploy zero-install 45-minute quantum workshops for CBSE Class 9–12, colleges, and training centres. Preview the agenda and request a session.',
+      'Bring a zero-install quantum computing workshop to your school, college or training centre. CBSE Class 9–12 friendly. Request a live demo.',
     keywords:
-      'quantum computing lab for CBSE students, quantum computing workshop for schools and colleges, ATL quantum lab',
+      'quantum computing lab for CBSE students, quantum computing workshop for schools and colleges, ATL quantum lab, QSandbox workshops',
     breadcrumbs: [
       { label: 'Home', path: '/' },
-      { label: 'For You', path: '/institutions' },
       { label: 'Institutions', path: '/institutions' },
     ],
+    indexable: true,
   },
   {
     id: 'careers',
@@ -131,34 +151,164 @@ export const ROUTES: RouteConfig[] = [
       '/newsletter',
     ],
     navLabel: 'Quantum Careers',
-    title: 'Quantum Computing Careers & Dispatches | QSandbox',
+    title: 'Quantum Computing Careers for Students | QSandbox',
     description:
-      'Explore five career pathways across quantum engineering, hardware physics, and cryptography, plus creator dispatches from B.P.K. Siddharth.',
+      'Explore five quantum career tracks, from hardware physics to post-quantum security, and read the creator roadmap written by B.P.K. Siddharth.',
     keywords:
-      'careers in quantum computing, quantum mechanics careers for students, quantum engineering roadmap',
+      'careers in quantum computing, quantum mechanics careers for students, quantum engineering roadmap, QSandbox careers',
     breadcrumbs: [
       { label: 'Home', path: '/' },
-      { label: 'For You', path: '/careers' },
-      { label: 'Careers & Blog', path: '/careers' },
+      { label: 'Careers & Dispatches', path: '/careers' },
     ],
+    indexable: true,
   },
   {
     id: 'about',
     canonicalPath: '/about',
     aliases: ['/about', '/about/bpk-siddharth', '/founder'],
     navLabel: 'About Founder',
-    title: 'About B.P.K. Siddharth — Founder | QSandbox',
+    title: 'About QSandbox & Founder B.P.K. Siddharth',
     description:
-      'Meet B.P.K. Siddharth, Founder of QSandbox, and read the mission behind building a free, visual, beginner-first quantum computing simulator.',
+      'QSandbox was created to make quantum computing visual and intuitive for every student. Learn about the mission and founder B.P.K. Siddharth.',
     keywords:
-      'B.P.K. Siddharth, Q-Sandbox founder, siddharth-bpk linkedin, asidic.mp3',
+      'B.P.K. Siddharth, QSandbox founder, siddharth-bpk linkedin, asidic.mp3',
     breadcrumbs: [
       { label: 'Home', path: '/' },
-      { label: 'For You', path: '/about' },
-      { label: 'About Founder', path: '/about' },
+      { label: 'About', path: '/about' },
     ],
+    indexable: true,
+  },
+  {
+    id: 'what-is-a-qubit',
+    canonicalPath: '/what-is-a-qubit',
+    aliases: ['/what-is-a-qubit'],
+    navLabel: 'What Is a Qubit?',
+    title: 'What Is a Qubit? Spinning Coin Analogy | QSandbox',
+    description:
+      'Understand qubits in plain English using the spinning coin analogy. Compare classical 0/1 bits with quantum states and test a live qubit in QSandbox.',
+    keywords:
+      'what is a qubit, qubit vs classical bit, spinning coin qubit analogy, quantum bit explained for students',
+    breadcrumbs: [
+      { label: 'Home', path: '/' },
+      { label: 'Guides', path: '/quantum-computing-for-beginners' },
+      { label: 'What Is a Qubit?', path: '/what-is-a-qubit' },
+    ],
+    indexable: true,
+  },
+  {
+    id: 'superposition-explained',
+    canonicalPath: '/superposition-explained',
+    aliases: ['/superposition-explained'],
+    navLabel: 'Superposition Explained',
+    title: 'Superposition Explained Simply | QSandbox',
+    description:
+      'Learn quantum superposition without heavy physics or maths. See how Hadamard gates create 50/50 probabilities and test wave interference in your browser.',
+    keywords:
+      'quantum superposition explained, Hadamard gate explained, superposition for high school students, wave interference quantum',
+    breadcrumbs: [
+      { label: 'Home', path: '/' },
+      { label: 'Guides', path: '/quantum-computing-for-beginners' },
+      { label: 'Superposition Explained', path: '/superposition-explained' },
+    ],
+    indexable: true,
+  },
+  {
+    id: 'quantum-computing-for-beginners',
+    canonicalPath: '/quantum-computing-for-beginners',
+    aliases: ['/quantum-computing-for-beginners'],
+    navLabel: 'Beginner Guide',
+    title: 'Quantum Computing for Beginners Guide | QSandbox',
+    description:
+      'A beginner-first roadmap to quantum computing for Indian high school students and first-time learners. Zero coding needed — start from Level 0 visuals.',
+    keywords:
+      'quantum computing for beginners, learn quantum computing India, quantum computing without coding, CBSE students quantum guide',
+    breadcrumbs: [
+      { label: 'Home', path: '/' },
+      { label: 'Quantum Computing for Beginners', path: '/quantum-computing-for-beginners' },
+    ],
+    indexable: true,
+  },
+  {
+    id: 'quantum-computing-for-schools',
+    canonicalPath: '/quantum-computing-for-schools',
+    aliases: ['/quantum-computing-for-schools'],
+    navLabel: 'For Schools & CBSE',
+    title: 'Quantum Computing for Schools & CBSE | QSandbox',
+    description:
+      'Bring zero-install quantum computing labs to CBSE Class 9–12 classrooms and Atal Tinkering Labs. Explore 45-minute workshops and request a demo.',
+    keywords:
+      'quantum computing for schools India, CBSE Class 9-12 quantum workshop, Atal Tinkering Lab quantum computing, zero install simulator',
+    breadcrumbs: [
+      { label: 'Home', path: '/' },
+      { label: 'For Schools & CBSE', path: '/quantum-computing-for-schools' },
+    ],
+    indexable: true,
+  },
+  {
+    id: 'online-quantum-circuit-simulator',
+    canonicalPath: '/online-quantum-circuit-simulator',
+    aliases: ['/online-quantum-circuit-simulator'],
+    navLabel: 'Online Simulator Guide',
+    title: 'Online Quantum Circuit Simulator Guide | QSandbox',
+    description:
+      'Discover how QSandbox simulates 2–4 qubit gates, Bloch sphere vectors, and 1,000 measurement shots directly in your browser with zero installation.',
+    keywords:
+      'online quantum circuit simulator, browser quantum simulator, Bloch sphere 3D visualization, 1000 shots Monte Carlo quantum',
+    breadcrumbs: [
+      { label: 'Home', path: '/' },
+      { label: 'Online Simulator Guide', path: '/online-quantum-circuit-simulator' },
+    ],
+    indexable: true,
+  },
+  {
+    id: 'quantum-computing-project-ideas',
+    canonicalPath: '/quantum-computing-project-ideas',
+    aliases: ['/quantum-computing-project-ideas'],
+    navLabel: 'Project Ideas',
+    title: 'Quantum Computing Project Ideas | QSandbox',
+    description:
+      'Explore hands-on quantum computing science fair and ATL project ideas for Class 9–12 and college students, complete with verifiable QSandbox labs.',
+    keywords:
+      'quantum computing project ideas, school science exhibition quantum projects, ATL marathon quantum projects, CBSE physics investigatory project',
+    breadcrumbs: [
+      { label: 'Home', path: '/' },
+      { label: 'Project Ideas', path: '/quantum-computing-project-ideas' },
+    ],
+    indexable: true,
+  },
+  {
+    id: 'accessibility',
+    canonicalPath: '/accessibility',
+    aliases: ['/accessibility'],
+    navLabel: 'Accessibility Statement',
+    title: 'Accessibility Statement | QSandbox',
+    description:
+      'Read the QSandbox accessibility commitment covering keyboard navigation, skip links, screen-reader landmarks, reduced motion, and 44px touch targets.',
+    keywords: 'QSandbox accessibility statement, keyboard shortcuts quantum simulator, WCAG educational web app',
+    breadcrumbs: [
+      { label: 'Home', path: '/' },
+      { label: 'Accessibility', path: '/accessibility' },
+    ],
+    indexable: true,
+  },
+  {
+    id: 'notFound',
+    canonicalPath: '/404',
+    aliases: ['/404'],
+    navLabel: 'Page Not Found',
+    title: 'Page Not Found (404) | QSandbox',
+    description:
+      'The page you requested could not be found on QSandbox. Return to the home page, Circuit Studio, Level 0 Basics, or the 10-Lab Bootcamp.',
+    keywords: 'QSandbox 404, page not found',
+    breadcrumbs: [
+      { label: 'Home', path: '/' },
+      { label: '404 Not Found', path: '/404' },
+    ],
+    indexable: false,
   },
 ];
+
+export const NOT_FOUND_ROUTE: RouteConfig = ROUTES.find((r) => r.id === 'notFound')!;
 
 export function normalizeAppPath(rawPath: string): string {
   const hashClean = rawPath.startsWith('#') ? rawPath.slice(1) : rawPath;
@@ -171,5 +321,5 @@ export function normalizeAppPath(rawPath: string): string {
 export function resolveRoute(rawPath: string): RouteConfig {
   const path = normalizeAppPath(rawPath);
   const found = ROUTES.find((r) => r.aliases.includes(path));
-  return found || ROUTES[0];
+  return found || NOT_FOUND_ROUTE;
 }

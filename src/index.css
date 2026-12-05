@@ -265,13 +265,13 @@ body {
   transform-origin: center;
 }
 
-/* Reveal-on-scroll for non-studio pages */
+/* Reveal-on-scroll for non-studio pages (never hides content during SSR) */
 .qsb-reveal {
-  opacity: 0;
-  transform: translateY(14px);
+  opacity: 0.94;
+  transform: translateY(10px);
   transition:
-    opacity 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    transform 400ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    opacity 360ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 360ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .qsb-reveal-visible {

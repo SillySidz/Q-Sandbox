@@ -34,8 +34,18 @@ export const LabCard: React.FC<LabCardProps> = ({
       <div className="space-y-2.5">
         {/* Zero-pill quiet metadata */}
         <div className="flex items-center justify-between gap-2 text-xs font-mono text-[#457B9D]">
-          <span>
-            {levelText} · {mod.numQubits}Q
+          <span className="inline-flex items-center gap-1.5">
+            <span>
+              {levelText} · {mod.numQubits}Q
+            </span>
+            {mod.track === 'advanced' && (
+              <span
+                title="Included in your Pro track"
+                className="px-1.5 py-0.2 rounded bg-[#C7A66A]/20 border border-[#C7A66A]/55 text-[10px] font-bold text-[#123A57] leading-tight"
+              >
+                Pro
+              </span>
+            )}
           </span>
           <span
             className={`inline-flex items-center gap-1 font-medium ${

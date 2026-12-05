@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Award,
   BarChart3,
@@ -23,7 +23,11 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import { MotionIntensity, UserUxPreferences } from '../lib/deviceCredential';
+import {
+  FREE_WEEKLY_AUTOGRADER_LIMIT,
+  MotionIntensity,
+  UserUxPreferences,
+} from '../lib/deviceCredential';
 import {
   BootcampModule,
   BootcampVerificationResult,
@@ -36,22 +40,29 @@ import {
   buildShareableCircuitUrl,
   cloneGrid,
   createEmptyGrid,
+  detectCircuitMilestone,
   evaluateCircuitSteps,
   getLastActiveStep,
+  gridToOpenQasm,
   runMonteCarloShots,
 } from '../lib/quantumEngine';
 import { playUiSound } from '../lib/soundEffects';
 import { BreadcrumbItem } from '../lib/routes';
 import { GateTile } from './GateButton';
 import { CircuitCanvas } from './CircuitCanvas';
-import { BlochSphere } from './BlochSphere';
 import { ProbabilityBars } from './ProbabilityBars';
-import { CoinFlipLab } from './CoinFlipLab';
 import { InspectorTabId, InspectorTabs } from './InspectorTabs';
 import { TransportBar } from './TransportBar';
 import { StudioToast } from './StudioToast';
 import { MilestoneConfetti } from './MilestoneConfetti';
 import { GlossaryConceptKey, GlossaryTooltip } from './GlossaryTooltip';
+
+const BlochSphere = lazy(() =>
+  import('./BlochSphere').then((m) => ({ default: m.BlochSphere }))
+);
+const CoinFlipLab = lazy(() =>
+  import('./CoinFlipLab').then((m) => ({ default: m.CoinFlipLab }))
+);
 
 interface StudioPageViewProps {
   breadcrumbs: BreadcrumbItem[];
@@ -74,6 +85,7 @@ interface StudioPageViewProps {
   isFocusMode: boolean;
   onToggleFocusMode: () => void;
   justPassedLabKey: number;
+  weeklyAutograderRuns?: number;
   onChangeNumQubits: (count: number) => void;
   onChangeGrid: (grid: CircuitGrid) => void;
   onChangeInspectQubit: (q: number) => void;
@@ -204,6 +216,7 @@ function getNextStepHint(
 }
 
 export const StudioPageView: React.FC<StudioPageViewProps> = ({
+  breadcrumbs,
   onNavigate,
   numQubits,
   grid,
@@ -223,6 +236,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
   isFocusMode,
   onToggleFocusMode,
   justPassedLabKey,
+  weeklyAutograderRuns = 0,
   onChangeNumQubits,
   onChangeGrid,
   onChangeInspectQubit,
@@ -263,6 +277,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
   const [whatChangedOpen, setWhatChangedOpen] = useState(false);
   const [prefsOpen, setPrefsOpen] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
+  const [milestoneCopied, setMilestoneCopied] = useState(false);
 
   const presetTimersRef = useRef<number[]>([]);
   const toastTimerRef = useRef<number | null>(null);
@@ -388,6 +403,16 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
   const whatChangedSummary = useMemo(
     () => describeWhatChanged(prevSnapshot, currentSnapshot, inspectQubit),
     [prevSnapshot, currentSnapshot, inspectQubit]
+  );
+
+  const circuitMilestone = useMemo(
+    () => detectCircuitMilestone(grid, numQubits),
+    [grid, numQubits]
+  );
+
+  const openQasmSnippet = useMemo(
+    () => (circuitMilestone ? gridToOpenQasm(grid, numQubits) : ''),
+    [circuitMilestone, grid, numQubits]
   );
 
   useEffect(() => {
@@ -720,6 +745,30 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
     }
   }, [grid, inspectQubit, numQubits, showToast]);
 
+  const handleCopyMilestoneBadge = useCallback(async () => {
+    if (!circuitMilestone) return;
+    const shareUrl = buildShareableCircuitUrl(grid, numQubits, inspectQubit);
+    const payload = [
+      `I built ${circuitMilestone.label} in QASM — verify my badge: ${shareUrl}`,
+      '',
+      openQasmSnippet,
+    ].join('\n');
+    try {
+      await navigator.clipboard.writeText(payload);
+      setMilestoneCopied(true);
+      window.setTimeout(() => setMilestoneCopied(false), 2600);
+      showToast({
+        message: `Copied ${circuitMilestone.label} badge & OpenQASM snippet.`,
+        tone: 'gold',
+      });
+    } catch {
+      showToast({
+        message: 'Copy badge ready: use Copy link to share your circuit.',
+        tone: 'gold',
+      });
+    }
+  }, [circuitMilestone, grid, inspectQubit, numQubits, openQasmSnippet, showToast]);
+
   const handleStepPrev = useCallback(() => {
     setIsPlaying(false);
     setStepCursor((prev) => {
@@ -933,9 +982,36 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
                 </span>
               )}
             </div>
-            <p className="text-xs text-[#457B9D] leading-snug hidden sm:block">
-              Place gates along wires and inspect quantum states live.
-            </p>
+            <div className="hidden sm:flex items-center gap-2 text-xs text-[#457B9D] leading-snug">
+              <nav aria-label="Breadcrumb" className="inline-flex items-center gap-1 shrink-0">
+                {breadcrumbs.map((crumb, idx) => {
+                  const isLast = idx === breadcrumbs.length - 1;
+                  return (
+                    <React.Fragment key={crumb.path}>
+                      {idx > 0 && <span aria-hidden="true">/</span>}
+                      {isLast ? (
+                        <span aria-current="page" className="font-semibold text-[#123A57]">
+                          {crumb.label}
+                        </span>
+                      ) : (
+                        <a
+                          href={crumb.path}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            onNavigate(crumb.path);
+                          }}
+                          className="hover:text-[#123A57] hover:underline"
+                        >
+                          {crumb.label}
+                        </a>
+                      )}
+                    </React.Fragment>
+                  );
+                })}
+              </nav>
+              <span aria-hidden="true">·</span>
+              <span className="truncate">Place gates along wires and inspect quantum states live.</span>
+            </div>
           </div>
         </div>
 
@@ -1183,7 +1259,14 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
 
           {showTaskDrawer && (
             <div className="mt-2 pt-2 border-t border-[#CFE3E2]/80 space-y-2 text-xs animate-panel-enter">
-              <p className="text-[#457B9D] leading-snug">{activeTestModule.testPrompt}</p>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-[#457B9D] leading-snug">{activeTestModule.testPrompt}</p>
+                <span className="font-mono text-[11px] text-[#457B9D] tabular-nums shrink-0">
+                  {weeklyAutograderRuns <= FREE_WEEKLY_AUTOGRADER_LIMIT
+                    ? `${weeklyAutograderRuns} of ${FREE_WEEKLY_AUTOGRADER_LIMIT} free runs used this week`
+                    : `${weeklyAutograderRuns} runs this week`} · Pro = unlimited
+                </span>
+              </div>
 
               {testFeedback && (
                 <div
@@ -1349,8 +1432,8 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
             onCycleCnotTarget={handleCycleCnotTarget}
           />
 
-          <div className="flex items-center justify-between pt-2 text-[11px] font-mono text-[#457B9D] shrink-0">
-            <span className="inline-flex items-center gap-1.5">
+          <div className="flex items-center justify-between gap-2 pt-2 text-[11px] font-mono text-[#457B9D] shrink-0">
+            <span className="inline-flex items-center gap-1.5 min-w-0 truncate">
               <span>Tip: Click ● or ⊕ on</span>
               <GlossaryTooltip
                 term="CNOT"
@@ -1360,13 +1443,37 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
               />
               <span>to retarget wire</span>
             </span>
-            <button
-              type="button"
-              onClick={() => onNavigate('/labs')}
-              className="font-sans font-bold text-[#123A57] hover:text-[#457B9D] cursor-pointer"
-            >
-              Browse 10 Labs →
-            </button>
+            <div className="flex items-center gap-3 shrink-0">
+              {circuitMilestone && (
+                <button
+                  type="button"
+                  onClick={handleCopyMilestoneBadge}
+                  title={openQasmSnippet}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FFE7A8]/45 border border-[#C7A66A]/65 text-[11px] font-sans font-semibold text-[#123A57] hover:bg-[#FFE7A8]/70 cursor-pointer"
+                >
+                  {milestoneCopied ? (
+                    <Check className="w-3 h-3 text-[#457B9D]" />
+                  ) : (
+                    <Copy className="w-3 h-3 text-[#C7A66A]" />
+                  )}
+                  <span>
+                    {milestoneCopied
+                      ? 'Badge & QASM copied ✓'
+                      : `I built ${circuitMilestone.label} in QASM — verify my badge`}
+                  </span>
+                </button>
+              )}
+              <a
+                href="/labs"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate('/labs');
+                }}
+                className="font-sans font-bold text-[#123A57] hover:text-[#457B9D] cursor-pointer"
+              >
+                Browse 10 Labs →
+              </a>
+            </div>
           </div>
         </section>
 
@@ -1376,17 +1483,25 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
 
           <div className="flex-1 min-h-0 overflow-y-auto pt-1 pr-0.5 space-y-2.5">
             {inspectorTab === 'bloch' && (
-              <BlochSphere
-                vector={activeBloch}
-                numQubits={numQubits}
-                selectedQubit={inspectQubit}
-                collapsePulseKey={collapsePulseKey}
-                collapsedResultLabel={shotResults?.lastCollapsedLabel ?? null}
-                showMath={uxPrefs.showMath}
-                seenGlossaryTerms={uxPrefs.seenGlossaryTerms}
-                onMarkGlossarySeen={handleMarkGlossarySeen}
-                onSelectQubit={onChangeInspectQubit}
-              />
+              <Suspense
+                fallback={
+                  <div className="h-[290px] rounded-xl border border-[#CFE3E2] bg-[#F6FBF8] flex items-center justify-center text-xs font-mono text-[#457B9D]">
+                    Loading 3D Bloch sphere…
+                  </div>
+                }
+              >
+                <BlochSphere
+                  vector={activeBloch}
+                  numQubits={numQubits}
+                  selectedQubit={inspectQubit}
+                  collapsePulseKey={collapsePulseKey}
+                  collapsedResultLabel={shotResults?.lastCollapsedLabel ?? null}
+                  showMath={uxPrefs.showMath}
+                  seenGlossaryTerms={uxPrefs.seenGlossaryTerms}
+                  onMarkGlossarySeen={handleMarkGlossarySeen}
+                  onSelectQubit={onChangeInspectQubit}
+                />
+              </Suspense>
             )}
 
             {inspectorTab === 'probabilities' && (
@@ -1401,7 +1516,15 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
             )}
 
             {inspectorTab === 'coin' && (
-              <CoinFlipLab probZeroOnQ0={q0Prob0} isHActiveOnQ0={isHActiveOnQ0} />
+              <Suspense
+                fallback={
+                  <div className="h-[290px] rounded-xl border border-[#CFE3E2] bg-[#F6FBF8] flex items-center justify-center text-xs font-mono text-[#457B9D]">
+                    Loading Coin Flip Lab…
+                  </div>
+                }
+              >
+                <CoinFlipLab probZeroOnQ0={q0Prob0} isHActiveOnQ0={isHActiveOnQ0} />
+              </Suspense>
             )}
 
             {/* Plain-Language "What changed?" Expander + Unified Show Math Toggle */}
@@ -1607,17 +1730,25 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
           <section className="qsb-glass rounded-2xl p-4 space-y-3.5 animate-panel-enter">
             <InspectorTabs activeTab={inspectorTab} onSelectTab={setInspectorTab} />
             {inspectorTab === 'bloch' && (
-              <BlochSphere
-                vector={activeBloch}
-                numQubits={numQubits}
-                selectedQubit={inspectQubit}
-                collapsePulseKey={collapsePulseKey}
-                collapsedResultLabel={shotResults?.lastCollapsedLabel ?? null}
-                showMath={uxPrefs.showMath}
-                seenGlossaryTerms={uxPrefs.seenGlossaryTerms}
-                onMarkGlossarySeen={handleMarkGlossarySeen}
-                onSelectQubit={onChangeInspectQubit}
-              />
+              <Suspense
+                fallback={
+                  <div className="h-[260px] rounded-xl border border-[#CFE3E2] bg-[#F6FBF8] flex items-center justify-center text-xs font-mono text-[#457B9D]">
+                    Loading 3D Bloch sphere…
+                  </div>
+                }
+              >
+                <BlochSphere
+                  vector={activeBloch}
+                  numQubits={numQubits}
+                  selectedQubit={inspectQubit}
+                  collapsePulseKey={collapsePulseKey}
+                  collapsedResultLabel={shotResults?.lastCollapsedLabel ?? null}
+                  showMath={uxPrefs.showMath}
+                  seenGlossaryTerms={uxPrefs.seenGlossaryTerms}
+                  onMarkGlossarySeen={handleMarkGlossarySeen}
+                  onSelectQubit={onChangeInspectQubit}
+                />
+              </Suspense>
             )}
             {inspectorTab === 'probabilities' && (
               <ProbabilityBars
@@ -1630,7 +1761,15 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
               />
             )}
             {inspectorTab === 'coin' && (
-              <CoinFlipLab probZeroOnQ0={q0Prob0} isHActiveOnQ0={isHActiveOnQ0} />
+              <Suspense
+                fallback={
+                  <div className="h-[260px] rounded-xl border border-[#CFE3E2] bg-[#F6FBF8] flex items-center justify-center text-xs font-mono text-[#457B9D]">
+                    Loading Coin Flip Lab…
+                  </div>
+                }
+              >
+                <CoinFlipLab probZeroOnQ0={q0Prob0} isHActiveOnQ0={isHActiveOnQ0} />
+              </Suspense>
             )}
 
             <div className="rounded-xl border border-[#CFE3E2] bg-white/90 overflow-hidden">

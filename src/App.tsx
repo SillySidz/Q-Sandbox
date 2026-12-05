@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { Analytics } from '@vercel/analytics/react';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
@@ -15,8 +15,9 @@ import { LearnPageView } from './components/LearnPageView';
 import { InstitutionsPageView } from './components/InstitutionsPageView';
 import { CareersPageView } from './components/CareersPageView';
 import { AboutPageView } from './components/AboutPageView';
-import { CertificateModal } from './components/CertificateModal';
-import { ExperienceLevelModal } from './components/ExperienceLevelModal';
+import { TopicGuidePageView } from './components/TopicGuidePageView';
+import { AccessibilityPageView } from './components/AccessibilityPageView';
+import { NotFoundPageView } from './components/NotFoundPageView';
 import {
   BOOTCAMP_MODULES,
   BootcampModule,
@@ -32,13 +33,19 @@ import {
 } from './lib/quantumEngine';
 import {
   CareerAccessRecord,
+  DEFAULT_UX_PREFERENCES,
   DeviceBootcampRecord,
   ExperienceLevel,
   LastActivitySnapshot,
   PlacementChoice,
+  StreakState,
   UserUxPreferences,
+  createDefaultDeviceBootcampRecord,
+  createDefaultStreakState,
   generateAdvancedCredentialId,
   generateCredentialId,
+  incrementWeeklyAutograderRuns,
+  loadAndRecordDailyStreak,
   loadCareerAccessRecord,
   loadCompletedChapters,
   loadDeviceBootcampRecord,
@@ -47,6 +54,7 @@ import {
   loadPlacementChoice,
   loadSavedCircuit,
   loadUxPreferences,
+  loadWeeklyAutograderRuns,
   saveCircuitSnapshot,
   saveCompletedChapters,
   saveDeviceBootcampRecord,
@@ -56,13 +64,25 @@ import {
   saveUxPreferences,
 } from './lib/deviceCredential';
 import { playUiSound } from './lib/soundEffects';
-import {
-  SITE_ORIGIN,
-  normalizeAppPath,
-  resolveRoute,
-} from './lib/routes';
+import { normalizeAppPath, resolveRoute } from './lib/routes';
+import { applyClientSeo } from './lib/seo';
+import { TOPIC_GUIDES } from './lib/topicGuides';
 
-function getInitialAppPath(): string {
+const CertificateModal = lazy(() =>
+  import('./components/CertificateModal').then((m) => ({
+    default: m.CertificateModal,
+  }))
+);
+const ExperienceLevelModal = lazy(() =>
+  import('./components/ExperienceLevelModal').then((m) => ({
+    default: m.ExperienceLevelModal,
+  }))
+);
+
+function getInitialAppPath(initialPath?: string): string {
+  if (initialPath) {
+    return normalizeAppPath(initialPath);
+  }
   if (typeof window === 'undefined') return '/';
   if (window.location.hash && window.location.hash.startsWith('#/')) {
     return normalizeAppPath(window.location.hash);
@@ -70,177 +90,83 @@ function getInitialAppPath(): string {
   return normalizeAppPath(window.location.pathname);
 }
 
-function upsertMetaTag(attr: 'name' | 'property', key: string, content: string) {
-  let el = document.querySelector(`meta[${attr}="${key}"]`);
-  if (!el) {
-    el = document.createElement('meta');
-    el.setAttribute(attr, key);
-    document.head.appendChild(el);
-  }
-  el.setAttribute('content', content);
+interface AppProps {
+  initialPath?: string;
 }
 
-function upsertCanonicalLink(url: string) {
-  let el = document.querySelector('link[rel="canonical"]');
-  if (!el) {
-    el = document.createElement('link');
-    el.setAttribute('rel', 'canonical');
-    document.head.appendChild(el);
-  }
-  el.setAttribute('href', url);
-}
+export default function App({ initialPath }: AppProps = {}) {
+  const starterPreset = useRef(buildPreset('superposition')).current;
 
-function upsertDynamicBreadcrumbSchema(
-  breadcrumbs: { label: string; path: string }[],
-  canonicalUrl: string,
-  title: string,
-  description: string
-) {
-  let script = document.getElementById('qsandbox-dynamic-ld');
-  if (!script) {
-    script = document.createElement('script');
-    script.id = 'qsandbox-dynamic-ld';
-    script.setAttribute('type', 'application/ld+json');
-    document.head.appendChild(script);
-  }
-
-  const schema = {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'WebPage',
-        name: title,
-        url: canonicalUrl,
-        description,
-      },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: breadcrumbs.map((item, idx) => ({
-          '@type': 'ListItem',
-          position: idx + 1,
-          name: item.label,
-          item:
-            item.path === '/' ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}${item.path}`,
-        })),
-      },
-    ],
-  };
-
-  script.textContent = JSON.stringify(schema);
-}
-
-interface InitialCircuitSetup {
-  numQubits: number;
-  inspectQubit: number;
-  grid: CircuitGrid;
-  banner: string | null;
-  restored: boolean;
-}
-
-function resolveInitialCircuit(): InitialCircuitSetup {
-  if (typeof window !== 'undefined') {
-    const shared = parseShareableCircuitFromUrl(window.location.search);
-    if (shared) {
-      return {
-        numQubits: shared.numQubits,
-        inspectQubit: shared.inspectQubit,
-        grid: shared.grid,
-        banner: 'Shared circuit loaded from link.',
-        restored: false,
-      };
-    }
-
-    const saved = loadSavedCircuit();
-    if (saved) {
-      const decoded = decodeCircuitCompact(saved.encodedCircuit, saved.numQubits);
-      if (decoded) {
-        return {
-          numQubits: saved.numQubits,
-          inspectQubit: Math.min(saved.inspectQubit, saved.numQubits - 1),
-          grid: decoded,
-          banner: null,
-          restored: true,
-        };
-      }
-    }
-  }
-
-  const preset = buildPreset('superposition');
-  return {
-    numQubits: preset.numQubits,
-    inspectQubit: preset.inspectQubit,
-    grid: preset.grid,
-    banner: 'Preset Loaded: Superposition (H Gate)',
-    restored: false,
-  };
-}
-
-export default function App() {
-  const initialSetupRef = useRef<InitialCircuitSetup | null>(null);
-  if (!initialSetupRef.current) {
-    initialSetupRef.current = resolveInitialCircuit();
-  }
-  const initialSetup = initialSetupRef.current;
-
-  const [currentPath, setCurrentPath] = useState<string>(() => getInitialAppPath());
-  const [numQubits, setNumQubits] = useState<number>(initialSetup.numQubits);
-  const [grid, setGrid] = useState<CircuitGrid>(initialSetup.grid);
-  const [inspectQubit, setInspectQubit] = useState<number>(initialSetup.inspectQubit);
+  const [currentPath, setCurrentPath] = useState<string>(() =>
+    getInitialAppPath(initialPath)
+  );
+  const [numQubits, setNumQubits] = useState<number>(starterPreset.numQubits);
+  const [grid, setGrid] = useState<CircuitGrid>(starterPreset.grid);
+  const [inspectQubit, setInspectQubit] = useState<number>(
+    starterPreset.inspectQubit
+  );
   const [activeBannerMessage, setActiveBannerMessage] = useState<string | null>(
-    initialSetup.banner
+    'Preset Loaded: Superposition (H Gate)'
   );
-  const [restoredFromLastSession, setRestoredFromLastSession] = useState<boolean>(
-    initialSetup.restored
-  );
+  const [restoredFromLastSession, setRestoredFromLastSession] =
+    useState<boolean>(false);
 
-  // Per-device Bootcamp Assessment, Resume & UX Preferences State
+  // Per-device Bootcamp Assessment, Resume & UX Preferences State (SSR-deterministic initial values)
   const [deviceRecord, setDeviceRecord] = useState<DeviceBootcampRecord>(() =>
-    loadDeviceBootcampRecord()
+    createDefaultDeviceBootcampRecord()
   );
-  const [careerAccess, setCareerAccess] = useState<CareerAccessRecord | null>(() =>
-    loadCareerAccessRecord()
-  );
-  const [experienceLevel, setExperienceLevel] = useState<ExperienceLevel | null>(() =>
-    loadExperienceLevel()
-  );
-  const [placementChoice, setPlacementChoice] = useState<PlacementChoice | null>(() =>
-    loadPlacementChoice()
-  );
-  const [completedChapters, setCompletedChapters] = useState<number[]>(() =>
-    loadCompletedChapters()
-  );
-  const [lastActivity, setLastActivity] = useState<LastActivitySnapshot | null>(() =>
-    loadLastActivity()
-  );
-  const [uxPrefs, setUxPrefs] = useState<UserUxPreferences>(() => loadUxPreferences());
+  const [careerAccess, setCareerAccess] = useState<CareerAccessRecord | null>(null);
+  const [experienceLevel, setExperienceLevel] =
+    useState<ExperienceLevel | null>(null);
+  const [placementChoice, setPlacementChoice] =
+    useState<PlacementChoice | null>(null);
+  const [completedChapters, setCompletedChapters] = useState<number[]>([]);
+  const [lastActivity, setLastActivity] =
+    useState<LastActivitySnapshot | null>(null);
+  const [uxPrefs, setUxPrefs] = useState<UserUxPreferences>(() => ({
+    ...DEFAULT_UX_PREFERENCES,
+  }));
+
+  const [isClient, setIsClient] = useState<boolean>(false);
+  const hasHydratedRef = useRef<boolean>(false);
 
   const [isLevelModalOpen, setIsLevelModalOpen] = useState<boolean>(false);
   const [bootcampTrackFilter, setBootcampTrackFilter] = useState<
     'all' | 'foundations' | 'advanced'
-  >(() => {
-    const saved = loadExperienceLevel();
-    if (saved === 'level3') return 'advanced';
-    if (saved === 'level2') return 'foundations';
-    return 'all';
-  });
-  const [activeTestModuleId, setActiveTestModuleId] = useState<number | null>(null);
-  const [testFeedback, setTestFeedback] = useState<BootcampVerificationResult | null>(null);
+  >('all');
+  const [activeTestModuleId, setActiveTestModuleId] = useState<number | null>(
+    null
+  );
+  const [testFeedback, setTestFeedback] =
+    useState<BootcampVerificationResult | null>(null);
   const [isCertificateOpen, setIsCertificateOpen] = useState<boolean>(false);
   const [isFocusMode, setIsFocusMode] = useState<boolean>(false);
   const [justPassedLabKey, setJustPassedLabKey] = useState<number>(0);
-  const [savedIndicatorVisible, setSavedIndicatorVisible] = useState<boolean>(false);
+  const [streakState, setStreakState] = useState<StreakState>(() =>
+    createDefaultStreakState()
+  );
+  const [weeklyAutograderRuns, setWeeklyAutograderRuns] = useState<number>(0);
+  const [savedNoticeText, setSavedNoticeText] = useState<string>(
+    'Saved on this device ✓'
+  );
+  const [lastCompletedClause, setLastCompletedClause] = useState<string | null>(
+    null
+  );
+  const [savedIndicatorVisible, setSavedIndicatorVisible] =
+    useState<boolean>(false);
   const savedTimerRef = useRef<number | null>(null);
 
   const activeRoute = resolveRoute(currentPath);
 
-  const triggerSavedNotice = useCallback(() => {
+  const triggerSavedNotice = useCallback((customText?: string) => {
+    setSavedNoticeText(customText || 'Saved on this device ✓');
     setSavedIndicatorVisible(true);
     if (savedTimerRef.current) {
       window.clearTimeout(savedTimerRef.current);
     }
     savedTimerRef.current = window.setTimeout(() => {
       setSavedIndicatorVisible(false);
-    }, 2600);
+    }, customText ? 3600 : 2600);
   }, []);
 
   useEffect(() => {
@@ -251,26 +177,88 @@ export default function App() {
     };
   }, []);
 
+  // Hydrate browser-only localStorage & URL circuit state strictly after initial mount
+  useEffect(() => {
+    setIsClient(true);
+    setDeviceRecord(loadDeviceBootcampRecord());
+    setCareerAccess(loadCareerAccessRecord());
+    const savedExp = loadExperienceLevel();
+    setExperienceLevel(savedExp);
+    if (savedExp === 'level3') setBootcampTrackFilter('advanced');
+    else if (savedExp === 'level2') setBootcampTrackFilter('foundations');
+
+    setPlacementChoice(loadPlacementChoice());
+    setCompletedChapters(loadCompletedChapters());
+    setLastActivity(loadLastActivity());
+    setUxPrefs(loadUxPreferences());
+    setStreakState(loadAndRecordDailyStreak());
+    setWeeklyAutograderRuns(loadWeeklyAutograderRuns().usedCount);
+
+    const shared = parseShareableCircuitFromUrl(window.location.search);
+    if (shared) {
+      setNumQubits(shared.numQubits);
+      setInspectQubit(shared.inspectQubit);
+      setGrid(shared.grid);
+      setActiveBannerMessage('Shared circuit loaded from link.');
+      setRestoredFromLastSession(false);
+    } else {
+      const savedCircuit = loadSavedCircuit();
+      if (savedCircuit) {
+        const decoded = decodeCircuitCompact(
+          savedCircuit.encodedCircuit,
+          savedCircuit.numQubits
+        );
+        if (decoded) {
+          setNumQubits(savedCircuit.numQubits);
+          setInspectQubit(
+            Math.min(savedCircuit.inspectQubit, savedCircuit.numQubits - 1)
+          );
+          setGrid(decoded);
+          setActiveBannerMessage(null);
+          setRestoredFromLastSession(true);
+        }
+      }
+    }
+
+    hasHydratedRef.current = true;
+  }, []);
+
   // Sync UX Preferences to localStorage & document motion attribute
   useEffect(() => {
+    if (!hasHydratedRef.current) return;
     saveUxPreferences(uxPrefs);
     document.documentElement.dataset.motion = uxPrefs.motionIntensity;
   }, [uxPrefs]);
 
-  const handleUpdateUxPrefs = useCallback((patch: Partial<UserUxPreferences>) => {
-    setUxPrefs((prev) => ({ ...prev, ...patch }));
-  }, []);
+  const handleUpdateUxPrefs = useCallback(
+    (patch: Partial<UserUxPreferences>) => {
+      setUxPrefs((prev) => ({ ...prev, ...patch }));
+    },
+    []
+  );
 
   const recordActivity = useCallback(
-    (patch: Partial<LastActivitySnapshot> & { lastPath: string; lastTitle: string }) => {
+    (
+      patch: Partial<LastActivitySnapshot> & {
+        lastPath: string;
+        lastTitle: string;
+      }
+    ) => {
       setLastActivity((prev) => {
         const next: LastActivitySnapshot = {
           lastPath: patch.lastPath,
           lastLevel:
-            patch.lastLevel !== undefined ? patch.lastLevel : prev?.lastLevel ?? experienceLevel,
+            patch.lastLevel !== undefined
+              ? patch.lastLevel
+              : prev?.lastLevel ?? experienceLevel,
           lastLessonId:
-            patch.lastLessonId !== undefined ? patch.lastLessonId : prev?.lastLessonId ?? null,
-          lastLabId: patch.lastLabId !== undefined ? patch.lastLabId : prev?.lastLabId ?? null,
+            patch.lastLessonId !== undefined
+              ? patch.lastLessonId
+              : prev?.lastLessonId ?? null,
+          lastLabId:
+            patch.lastLabId !== undefined
+              ? patch.lastLabId
+              : prev?.lastLabId ?? null,
           lastTitle: patch.lastTitle,
           updatedAt: new Date().toISOString(),
         };
@@ -281,11 +269,12 @@ export default function App() {
     [experienceLevel]
   );
 
-  // Auto-save circuit edits locally
-  const firstCircuitRenderRef = useRef(true);
+  // Auto-save circuit edits locally after hydration
+  const skipFirstSaveRef = useRef(true);
   useEffect(() => {
-    if (firstCircuitRenderRef.current) {
-      firstCircuitRenderRef.current = false;
+    if (!hasHydratedRef.current) return;
+    if (skipFirstSaveRef.current) {
+      skipFirstSaveRef.current = false;
       return;
     }
     saveCircuitSnapshot({
@@ -327,47 +316,37 @@ export default function App() {
     };
   }, []);
 
-  // Dynamically sync SEO tags, canonical URL, and BreadcrumbList JSON-LD on route change
+  // Dynamically sync SEO tags, canonical URL, and JSON-LD schema on client route change
   useEffect(() => {
     const currentNormalized = normalizeAppPath(window.location.pathname);
-    if (currentNormalized !== activeRoute.canonicalPath) {
+    if (
+      activeRoute.id !== 'notFound' &&
+      currentNormalized !== activeRoute.canonicalPath
+    ) {
       const nextUrl = `${activeRoute.canonicalPath}${window.location.search || ''}`;
       window.history.replaceState({}, '', nextUrl);
     }
 
-    const canonicalUrl =
-      activeRoute.canonicalPath === '/'
-        ? `${SITE_ORIGIN}/`
-        : `${SITE_ORIGIN}${activeRoute.canonicalPath}`;
-
-    document.title = activeRoute.title;
-    upsertCanonicalLink(canonicalUrl);
-    upsertMetaTag('name', 'description', activeRoute.description);
-    upsertMetaTag('name', 'keywords', activeRoute.keywords);
-    upsertMetaTag('property', 'og:url', canonicalUrl);
-    upsertMetaTag('property', 'og:title', activeRoute.title);
-    upsertMetaTag('property', 'og:description', activeRoute.description);
-    upsertMetaTag('name', 'twitter:title', activeRoute.title);
-    upsertMetaTag('name', 'twitter:description', activeRoute.description);
-    upsertDynamicBreadcrumbSchema(
-      activeRoute.breadcrumbs,
-      canonicalUrl,
-      activeRoute.title,
-      activeRoute.description
-    );
+    applyClientSeo(activeRoute);
   }, [activeRoute]);
 
   useEffect(() => {
+    if (!hasHydratedRef.current) return;
     saveDeviceBootcampRecord(deviceRecord);
   }, [deviceRecord]);
 
   const navigateTo = (targetPath: string) => {
     const normalized = normalizeAppPath(targetPath);
     const route = resolveRoute(normalized);
-    if (normalizeAppPath(window.location.pathname) !== route.canonicalPath) {
+    if (
+      route.id !== 'notFound' &&
+      normalizeAppPath(window.location.pathname) !== route.canonicalPath
+    ) {
       window.history.pushState({}, '', route.canonicalPath);
+    } else if (route.id === 'notFound') {
+      window.history.pushState({}, '', normalized);
     }
-    setCurrentPath(route.canonicalPath);
+    setCurrentPath(route.id === 'notFound' ? normalized : route.canonicalPath);
     if (route.id !== 'studio') {
       setIsFocusMode(false);
     }
@@ -441,7 +420,9 @@ export default function App() {
     triggerSavedNotice();
   };
 
-  const handleLoadPreset = (presetId: 'superposition' | 'bell' | 'teleportation') => {
+  const handleLoadPreset = (
+    presetId: 'superposition' | 'bell' | 'teleportation'
+  ) => {
     const preset = buildPreset(presetId);
     setRestoredFromLastSession(false);
     setActiveTestModuleId(null);
@@ -481,13 +462,16 @@ export default function App() {
 
   const handleVerifyTest = () => {
     if (!activeTestModule) return;
+    const updatedRuns = incrementWeeklyAutograderRuns();
+    setWeeklyAutograderRuns(updatedRuns.usedCount);
+
     const result = evaluateLabWithGentleGuidance(activeTestModule, grid, numQubits);
     setTestFeedback(result);
 
     if (result.passed) {
       setJustPassedLabKey((k) => k + 1);
       playUiSound('success', uxPrefs.soundEnabled);
-      triggerSavedNotice();
+      triggerSavedNotice('Saved on this device ✓ · +50 XP · 2% closer to your certificate');
 
       setDeviceRecord((prev) => {
         const nextCompleted = prev.completedModules.includes(activeTestModule.id)
@@ -514,7 +498,8 @@ export default function App() {
             ? prev.credentialIssuedAt || new Date().toISOString()
             : prev.credentialIssuedAt,
           advancedCredentialId: allTenDoneNow
-            ? prev.advancedCredentialId || generateAdvancedCredentialId(prev.deviceId)
+            ? prev.advancedCredentialId ||
+              generateAdvancedCredentialId(prev.deviceId)
             : prev.advancedCredentialId,
           advancedIssuedAt: allTenDoneNow
             ? prev.advancedIssuedAt || new Date().toISOString()
@@ -638,6 +623,7 @@ export default function App() {
   };
 
   const handleToggleChapterComplete = (level: number) => {
+    const isAdding = !completedChapters.includes(level);
     setCompletedChapters((prev) => {
       const next = prev.includes(level)
         ? prev.filter((item) => item !== level)
@@ -645,7 +631,12 @@ export default function App() {
       saveCompletedChapters(next);
       return next;
     });
-    triggerSavedNotice();
+    if (isAdding) {
+      setLastCompletedClause('+50 XP · 2% closer to your certificate');
+      triggerSavedNotice('Saved on this device ✓ · +50 XP · 2% closer to your certificate');
+    } else {
+      triggerSavedNotice();
+    }
   };
 
   const handleSelectLesson = (lessonId: number, title: string) => {
@@ -670,6 +661,10 @@ export default function App() {
   };
 
   const isStudioRoute = activeRoute.id === 'studio';
+  const activeTopicGuide =
+    activeRoute.id in TOPIC_GUIDES
+      ? TOPIC_GUIDES[activeRoute.id as keyof typeof TOPIC_GUIDES]
+      : null;
 
   return (
     <div
@@ -701,9 +696,11 @@ export default function App() {
         <Header
           activePageId={activeRoute.id}
           completedLabsCount={deviceRecord.completedModules.length}
+          completedChaptersCount={completedChapters.length}
           totalLabsCount={BOOTCAMP_MODULES.length}
           experienceLevel={experienceLevel}
           savedIndicatorVisible={savedIndicatorVisible}
+          savedNoticeText={savedNoticeText}
           onNavigate={navigateTo}
           onOpenLevelSelector={() => setIsLevelModalOpen(true)}
         />
@@ -716,22 +713,58 @@ export default function App() {
           isStudioRoute ? 'flex-1 min-h-0 overflow-hidden' : 'flex-1'
         }`}
       >
-        {activeRoute.id === 'home' && (
-          <HomePageView
-            experienceLevel={experienceLevel}
-            placementChoice={placementChoice}
-            completedLabsCount={deviceRecord.completedModules.length}
-            lastActivity={lastActivity}
-            uxPrefs={uxPrefs}
-            onUpdateUxPrefs={handleUpdateUxPrefs}
-            onResumeActivity={handleResumeActivity}
-            onNavigate={navigateTo}
-            onSelectPlacement={handleSelectPlacement}
-            onOpenLevelSelector={() => setIsLevelModalOpen(true)}
-            onLaunchClassroomDemo={handleLaunchClassroomDemo}
-            onLaunchPreset={handleLoadPreset}
-          />
-        )}
+        {activeRoute.id === 'home' && (() => {
+          const isReturningUser =
+            isClient &&
+            (experienceLevel !== null ||
+              completedChapters.length > 0 ||
+              deviceRecord.completedModules.length > 0 ||
+              lastActivity !== null);
+          const highestChapter =
+            completedChapters.length > 0 ? Math.max(...completedChapters) : 0;
+          const levelFromExp =
+            experienceLevel === 'level3'
+              ? 4
+              : experienceLevel === 'level2'
+              ? 2
+              : experienceLevel === 'level1'
+              ? 1
+              : 0;
+          const returningLevelNumber = Math.max(
+            1,
+            highestChapter,
+            levelFromExp,
+            deviceRecord.completedModules.length > 0 ? 3 : 0
+          );
+          const returningPath =
+            lastActivity?.lastPath ||
+            (deviceRecord.completedModules.length > 0
+              ? '/labs'
+              : completedChapters.length > 0
+              ? '/learn'
+              : '/learn');
+
+          return (
+            <HomePageView
+              experienceLevel={experienceLevel}
+              placementChoice={placementChoice}
+              completedLabsCount={deviceRecord.completedModules.length}
+              lastActivity={lastActivity}
+              streakState={streakState}
+              isReturningUser={isReturningUser}
+              returningLevelNumber={returningLevelNumber}
+              returningPath={returningPath}
+              uxPrefs={uxPrefs}
+              onUpdateUxPrefs={handleUpdateUxPrefs}
+              onResumeActivity={handleResumeActivity}
+              onNavigate={navigateTo}
+              onSelectPlacement={handleSelectPlacement}
+              onOpenLevelSelector={() => setIsLevelModalOpen(true)}
+              onLaunchClassroomDemo={handleLaunchClassroomDemo}
+              onLaunchPreset={handleLoadPreset}
+            />
+          );
+        })()}
 
         {activeRoute.id === 'basics' && (
           <BasicsPageView
@@ -764,6 +797,7 @@ export default function App() {
             isFocusMode={isFocusMode}
             onToggleFocusMode={() => setIsFocusMode((v) => !v)}
             justPassedLabKey={justPassedLabKey}
+            weeklyAutograderRuns={weeklyAutograderRuns}
             onChangeNumQubits={handleChangeNumQubits}
             onChangeGrid={(next) => {
               setGrid(next);
@@ -786,6 +820,7 @@ export default function App() {
             onNavigate={navigateTo}
             deviceRecord={deviceRecord}
             activeTestModuleId={activeTestModuleId}
+            weeklyAutograderRuns={weeklyAutograderRuns}
             trackFilter={bootcampTrackFilter}
             onChangeTrackFilter={setBootcampTrackFilter}
             onStartModuleTest={handleStartModuleTest}
@@ -799,6 +834,9 @@ export default function App() {
             completedChapters={completedChapters}
             completedLabsCount={deviceRecord.completedModules.length}
             totalLabsCount={BOOTCAMP_MODULES.length}
+            deviceRecord={deviceRecord}
+            streakState={streakState}
+            lastCompletedClause={lastCompletedClause}
             uxPrefs={uxPrefs}
             onUpdateUxPrefs={handleUpdateUxPrefs}
             onSelectLesson={handleSelectLesson}
@@ -833,25 +871,56 @@ export default function App() {
             onNavigate={navigateTo}
           />
         )}
+
+        {activeTopicGuide && (
+          <TopicGuidePageView
+            guide={activeTopicGuide}
+            breadcrumbs={activeRoute.breadcrumbs}
+            onNavigate={navigateTo}
+            onLaunchPreset={handleLoadPreset}
+          />
+        )}
+
+        {activeRoute.id === 'accessibility' && (
+          <AccessibilityPageView
+            breadcrumbs={activeRoute.breadcrumbs}
+            onNavigate={navigateTo}
+          />
+        )}
+
+        {activeRoute.id === 'notFound' && (
+          <NotFoundPageView
+            breadcrumbs={activeRoute.breadcrumbs}
+            onNavigate={navigateTo}
+          />
+        )}
       </main>
 
       {!isStudioRoute && <Footer onNavigate={navigateTo} />}
 
-      <CertificateModal
-        isOpen={isCertificateOpen}
-        onClose={() => setIsCertificateOpen(false)}
-        record={deviceRecord}
-        onUpdateHolderName={handleUpdateHolderName}
-      />
+      {isCertificateOpen && (
+        <Suspense fallback={null}>
+          <CertificateModal
+            isOpen={isCertificateOpen}
+            onClose={() => setIsCertificateOpen(false)}
+            record={deviceRecord}
+            onUpdateHolderName={handleUpdateHolderName}
+          />
+        </Suspense>
+      )}
 
-      <ExperienceLevelModal
-        isOpen={isLevelModalOpen}
-        currentLevel={experienceLevel}
-        onSelectLevel={handleSelectExperienceLevel}
-        onClose={() => setIsLevelModalOpen(false)}
-      />
+      {isLevelModalOpen && (
+        <Suspense fallback={null}>
+          <ExperienceLevelModal
+            isOpen={isLevelModalOpen}
+            currentLevel={experienceLevel}
+            onSelectLevel={handleSelectExperienceLevel}
+            onClose={() => setIsLevelModalOpen(false)}
+          />
+        </Suspense>
+      )}
 
-      <Analytics />
+      {isClient && <Analytics />}
     </div>
   );
 }

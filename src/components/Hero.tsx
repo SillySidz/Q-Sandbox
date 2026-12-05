@@ -4,8 +4,12 @@ import { ExperienceLevel } from '../lib/deviceCredential';
 
 interface HeroProps {
   experienceLevel: ExperienceLevel | null;
+  isReturningUser?: boolean;
+  returningLevelNumber?: number;
+  returningPath?: string;
   onOpenStudio: () => void;
   onStartBasics: () => void;
+  onContinueReturning?: () => void;
   onOpenLevelSelector: () => void;
 }
 
@@ -18,8 +22,12 @@ const LEVEL_NAMES: Record<ExperienceLevel, string> = {
 
 export const Hero: React.FC<HeroProps> = ({
   experienceLevel,
+  isReturningUser = false,
+  returningLevelNumber = 1,
+  returningPath = '/learn',
   onOpenStudio,
   onStartBasics,
+  onContinueReturning,
   onOpenLevelSelector,
 }) => {
   const [visualStage, setVisualStage] = useState<'coin' | 'bloch'>('coin');
@@ -77,7 +85,7 @@ export const Hero: React.FC<HeroProps> = ({
 
       <div className="relative max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
         {/* Left Column: Beginner-First Messaging + 2 Clear CTAs */}
-        <div className="lg:col-span-7 space-y-6 animate-page-enter">
+        <div className="lg:col-span-7 space-y-6">
           <button
             type="button"
             onClick={onOpenLevelSelector}
@@ -100,24 +108,34 @@ export const Hero: React.FC<HeroProps> = ({
           </p>
 
           <div className="flex flex-wrap items-center gap-3.5 pt-1">
-            <button
-              type="button"
-              onClick={onStartBasics}
+            <a
+              href={isReturningUser ? returningPath : '/basics'}
+              onClick={(e) => {
+                e.preventDefault();
+                if (isReturningUser && onContinueReturning) {
+                  onContinueReturning();
+                } else {
+                  onStartBasics();
+                }
+              }}
               className="qsb-btn-press min-h-[44px] inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-white text-sm font-bold cursor-pointer whitespace-nowrap shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57]"
             >
               <Compass className="w-4 h-4 text-[#A8DADC]" />
-              <span>Start Level 0</span>
+              <span>{isReturningUser ? `Continue · Level ${returningLevelNumber}` : 'Start Level 0'}</span>
               <ArrowRight className="w-4 h-4 text-[#C7A66A]" />
-            </button>
+            </a>
 
-            <button
-              type="button"
-              onClick={onOpenStudio}
+            <a
+              href="/studio"
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenStudio();
+              }}
               className="qsb-btn-press min-h-[44px] inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/90 hover:bg-[#F6FBF8] border border-[#CFE3E2] hover:border-[#457B9D] text-[#123A57] text-sm font-semibold cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57]"
             >
               <Cpu className="w-4 h-4 text-[#457B9D]" />
               <span>I already know the basics</span>
-            </button>
+            </a>
           </div>
         </div>
 

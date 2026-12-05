@@ -187,6 +187,7 @@ export const VideoExplainerSection: React.FC<VideoExplainerSectionProps> = ({
                 <iframe
                   key={currentVideo.youtubeId}
                   className="w-full h-full"
+                  loading="lazy"
                   src={`https://www.youtube-nocookie.com/embed/${currentVideo.youtubeId}?rel=0&modestbranding=1`}
                   title={currentVideo.title}
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"

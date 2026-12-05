@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowRight,
@@ -16,15 +16,26 @@ import {
   Layers,
   Linkedin,
   Play,
+  QrCode,
   Search,
   Sparkles,
-  Video,
 } from 'lucide-react';
 import { COURSE_LEVELS, VIDEO_EXPLAINERS } from '../lib/courseCurriculum';
-import { UserUxPreferences } from '../lib/deviceCredential';
+import {
+  DeviceBootcampRecord,
+  StreakState,
+  UserUxPreferences,
+  formatCertificateHolderName,
+} from '../lib/deviceCredential';
 import { BreadcrumbItem } from '../lib/routes';
+import { SHARED_FAQ } from '../lib/seo';
 import { PageShell } from './PageShell';
-import { VideoExplainerSection } from './VideoExplainerSection';
+
+const VideoExplainerSection = lazy(() =>
+  import('./VideoExplainerSection').then((m) => ({
+    default: m.VideoExplainerSection,
+  }))
+);
 import {
   BEGINNER_LEVEL_PATH,
   BeginnerLevelNode,
@@ -38,6 +49,9 @@ interface LearnPageViewProps {
   completedChapters: number[];
   completedLabsCount: number;
   totalLabsCount: number;
+  deviceRecord?: DeviceBootcampRecord;
+  streakState?: StreakState;
+  lastCompletedClause?: string | null;
   uxPrefs: UserUxPreferences;
   onUpdateUxPrefs: (patch: Partial<UserUxPreferences>) => void;
   onSelectLesson?: (lessonId: number, title: string) => void;
@@ -64,28 +78,6 @@ interface FlattenedLesson {
   tag: string;
 }
 
-const LEARN_FAQ = [
-  {
-    q: 'Do students need coding experience?',
-    a: 'No coding required. Start at Level 0 with visuals, then drag gates visually inside Circuit Studio.',
-  },
-  {
-    q: 'Is this suitable for CBSE Class 9–12?',
-    a: 'Yes. Every chapter aligns gently with high school physics, waves, and probability intuition.',
-  },
-  {
-    q: 'Is Q-Sandbox free for students?',
-    a: 'Yes. All 24 video lessons, ruled note previews, and Device Credentials are free with no login walls.',
-  },
-  {
-    q: 'Can schools request a workshop?',
-    a: 'Yes. Teachers can book a 45-minute classroom demo or download our brochure from the Institutions page.',
-  },
-  {
-    q: 'What certificate do learners get?',
-    a: 'Verify Foundations Labs 1–5 for the Foundations Device Credential or complete all 10 labs for Advanced.',
-  },
-];
 
 const COMPANION_QUIZ = [
   {
@@ -108,6 +100,39 @@ const COMPANION_QUIZ = [
   },
 ];
 
+const LEVEL_3_SAMPLE_EXAM = [
+  {
+    id: 'l3_q1',
+    prompt: '1. Before measurement, a spinning qubit in superposition holds:',
+    options: ['Amplitudes for both |0⟩ and |1⟩', 'Both 0 and 1 on readout simultaneously'],
+    correctIdx: 0,
+  },
+  {
+    id: 'l3_q2',
+    prompt: '2. Applying one Hadamard (H) gate to |0⟩ produces roughly:',
+    options: ['100% |1⟩ every shot', '50% |0⟩ and 50% |1⟩ over 1,000 shots'],
+    correctIdx: 1,
+  },
+  {
+    id: 'l3_q3',
+    prompt: '3. Which gate flips |0⟩ to |1⟩ with 100% certainty?',
+    options: ['Pauli-X (NOT)', 'Pauli-Z (Phase Flip)'],
+    correctIdx: 0,
+  },
+  {
+    id: 'l3_q4',
+    prompt: '4. What does a Pauli-Z gate change on |1⟩?',
+    options: ['Flips the hidden phase sign (−1) on |1⟩', 'Deletes the qubit wire'],
+    correctIdx: 0,
+  },
+  {
+    id: 'l3_q5',
+    prompt: '5. Why do we repeat quantum measurements 1,000 times?',
+    options: ['Each single shot returns one bit; repeats reveal true odds', 'To recharge the quantum processor'],
+    correctIdx: 0,
+  },
+];
+
 function parseMinutes(dur: string): number {
   const m = parseInt(dur.split(':')[0] || '8', 10);
   return Number.isNaN(m) ? 8 : m;
@@ -118,6 +143,9 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
   completedChapters,
   completedLabsCount,
   totalLabsCount,
+  deviceRecord,
+  streakState,
+  lastCompletedClause,
   uxPrefs,
   onUpdateUxPrefs,
   onSelectLesson,
@@ -147,9 +175,25 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
   >('notes');
   const [activeGlossaryTerm, setActiveGlossaryTerm] = useState<string>('Qubit');
   const [quizResponses, setQuizResponses] = useState<Record<number, number>>({});
+  const [level3SampleOpen, setLevel3SampleOpen] = useState<boolean>(false);
+  const [level3SampleAnswers, setLevel3SampleAnswers] = useState<Record<string, number>>({});
   const [openFaqIdx, setOpenFaqIdx] = useState<number>(0);
 
   const playerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const qParam = params.get('q');
+    if (qParam && qParam.trim()) {
+      setSearchQuery(qParam.trim());
+    }
+    if (params.get('sample') === 'level3') {
+      setActivePathLevel(3);
+      setSelectedChapterId(3);
+      setLevel3SampleOpen(true);
+    }
+  }, []);
 
   const allLessons: FlattenedLesson[] = useMemo(() => {
     const items: FlattenedLesson[] = [];
@@ -255,8 +299,16 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
       eyebrow="Guided Learning Path · Levels 0–8"
       heading="Learn Quantum Computing Step by Step"
       subtitle="Start from zero with plain-English analogies, explore visual video chapters and ruled notes, then test yourself in Circuit Studio."
-      primaryAction={{ label: 'Start Level 0', onClick: () => onNavigate('/basics') }}
-      secondaryAction={{ label: 'Open Studio', onClick: () => onNavigate('/studio') }}
+      primaryAction={{
+        label: 'Start Level 0',
+        href: '/basics',
+        onClick: () => onNavigate('/basics'),
+      }}
+      secondaryAction={{
+        label: 'Open Studio',
+        href: '/studio',
+        onClick: () => onNavigate('/studio'),
+      }}
     >
       <div className="space-y-12">
         {/* 1. Connected Winding Learning Path Map (Level 0 -> Level 8) */}
@@ -279,17 +331,27 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
+              {streakState && streakState.currentDays > 0 && (
+                <div className="px-3 py-2 rounded-xl bg-[#F6FBF8] border border-[#CFE3E2] text-xs font-mono text-[#457B9D] tabular-nums">
+                  {Math.max(0, 30 - streakState.currentDays)} days to your 30-day badge · {streakState.freezesLeft}{' '}
+                  {streakState.freezesLeft === 1 ? 'freeze' : 'freezes'} left
+                </div>
+              )}
               <div className="px-3.5 py-2 rounded-xl bg-[#F6FBF8] border border-[#CFE3E2] text-xs font-mono text-[#123A57] tabular-nums">
                 {completedChapters.length}/{BEGINNER_LEVEL_PATH.length} Steps Complete ({pathProgressPct}%)
+                {lastCompletedClause ? ` · ${lastCompletedClause}` : ''}
               </div>
-              <button
-                type="button"
-                onClick={() => onNavigate('/basics')}
+              <a
+                href="/basics"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate('/basics');
+                }}
                 className="qsb-btn-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-white text-xs font-bold cursor-pointer"
               >
                 <span>Open Level 0</span>
                 <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A]" />
-              </button>
+              </a>
             </div>
           </div>
 
@@ -355,8 +417,18 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
                     className="text-left space-y-2.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57] rounded-xl"
                   >
                     <div className="flex items-center justify-between gap-2 text-xs font-mono text-[#457B9D]">
-                      <span className="font-semibold text-[#123A57]">
-                        Level {node.level} · {node.duration}
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-[#123A57]">
+                        <span>
+                          Level {node.level} · {node.duration}
+                        </span>
+                        {node.level >= 4 && (
+                          <span
+                            title="Included in your Pro track"
+                            className="text-[10px] font-mono font-bold text-[#C7A66A] bg-[#FFE7A8]/25 border border-[#C7A66A]/45 px-1.5 py-0.2 rounded"
+                          >
+                            Pro
+                          </span>
+                        )}
                       </span>
                       <span className="inline-flex items-center gap-1 text-[11px]">
                         {isDone ? (
@@ -561,8 +633,18 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
 
                     {/* Clean single metadata row */}
                     <div className="flex items-center justify-between text-[11px] font-mono text-[#457B9D]">
-                      <span>
-                        Level {lesson.levelId} · {lesson.friendlyChapterTitle}
+                      <span className="inline-flex items-center gap-1.5">
+                        <span>
+                          Level {lesson.levelId} · {lesson.friendlyChapterTitle}
+                        </span>
+                        {lesson.levelId >= 4 && (
+                          <span
+                            title="Included in your Pro track"
+                            className="text-[10px] font-mono font-bold text-[#C7A66A] bg-[#FFE7A8]/25 border border-[#C7A66A]/45 px-1.5 py-0.2 rounded"
+                          >
+                            Pro
+                          </span>
+                        )}
                       </span>
                       <span className="inline-flex items-center gap-1">
                         <Clock className="w-3 h-3" />
@@ -668,16 +750,24 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
 
         {/* 3. Active Chapter Player & Handwritten Notes Stage */}
         <div ref={playerRef} className="scroll-mt-24 space-y-6">
-          <VideoExplainerSection
-            levelId={selectedChapterId}
-            initialVideoIndex={playerVideoIndex}
-            initialMediaTab={playerMediaTab}
-            selectionVersion={selectionVersion}
-            showMath={uxPrefs.showMath}
-            onToggleShowMath={() => onUpdateUxPrefs({ showMath: !uxPrefs.showMath })}
-            onSelectLevel={(lvl) => openLessonInPlayer(lvl, 0, playerMediaTab)}
-            onPracticeInSimulator={onPracticeLevelInSimulator}
-          />
+          <Suspense
+            fallback={
+              <div className="bg-white border border-[#CFE3E2] rounded-2xl p-6 min-h-[320px] flex items-center justify-center text-xs font-mono text-[#457B9D]">
+                Loading interactive video masterclass player…
+              </div>
+            }
+          >
+            <VideoExplainerSection
+              levelId={selectedChapterId}
+              initialVideoIndex={playerVideoIndex}
+              initialMediaTab={playerMediaTab}
+              selectionVersion={selectionVersion}
+              showMath={uxPrefs.showMath}
+              onToggleShowMath={() => onUpdateUxPrefs({ showMath: !uxPrefs.showMath })}
+              onSelectLevel={(lvl) => openLessonInPlayer(lvl, 0, playerMediaTab)}
+              onPracticeInSimulator={onPracticeLevelInSimulator}
+            />
+          </Suspense>
 
           {/* 4. Study Companion Tabs: Notes Preview · Misconceptions · Formulas · Quiz · Glossary */}
           <section className="qsb-glass rounded-[24px] p-6 sm:p-8 space-y-6">
@@ -906,44 +996,163 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
                 </div>
               </div>
             )}
+            {selectedChapterId === 3 && (
+              <div className="pt-4 border-t border-[#CFE3E2] space-y-3">
+                <button
+                  type="button"
+                  aria-expanded={level3SampleOpen}
+                  onClick={() => setLevel3SampleOpen((v) => !v)}
+                  className="w-full flex items-center justify-between gap-3 rounded-xl bg-[#F6FBF8] border border-[#CFE3E2] hover:border-[#C7A66A] px-4 py-3 text-left text-xs font-bold text-[#123A57] cursor-pointer"
+                >
+                  <span>End-of-Level 3 Checkpoint · Try 5 Sample Exam Questions</span>
+                  <ChevronDown
+                    className={`w-4 h-4 text-[#457B9D] shrink-0 transition-transform ${
+                      level3SampleOpen ? 'rotate-180 text-[#C7A66A]' : ''
+                    }`}
+                  />
+                </button>
+
+                {level3SampleOpen && (
+                  <div className="rounded-2xl bg-[#F6FBF8] border border-[#CFE3E2] p-4 sm:p-5 space-y-4 animate-panel-enter">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      {LEVEL_3_SAMPLE_EXAM.map((item) => {
+                        const chosen = level3SampleAnswers[item.id];
+                        return (
+                          <div
+                            key={item.id}
+                            className="rounded-xl bg-white border border-[#CFE3E2] p-3.5 space-y-2"
+                          >
+                            <div className="text-xs font-bold text-[#123A57]">{item.prompt}</div>
+                            <div className="space-y-1.5">
+                              {item.options.map((opt, idx) => {
+                                const picked = chosen === idx;
+                                const right = idx === item.correctIdx;
+                                return (
+                                  <button
+                                    key={idx}
+                                    type="button"
+                                    onClick={() =>
+                                      setLevel3SampleAnswers((prev) => ({
+                                        ...prev,
+                                        [item.id]: idx,
+                                      }))
+                                    }
+                                    className={`w-full text-left px-3 py-2 rounded-lg border text-xs cursor-pointer transition-colors ${
+                                      picked
+                                        ? right
+                                          ? 'bg-[#A8DADC]/35 border-[#457B9D] text-[#123A57] font-semibold'
+                                          : 'bg-[#FFF5F5] border-[#E63946]/45 text-[#123A57]'
+                                        : 'bg-[#F6FBF8] border-[#CFE3E2] text-[#457B9D] hover:border-[#457B9D]'
+                                    }`}
+                                  >
+                                    {opt}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {Object.keys(level3SampleAnswers).length > 0 && (
+                      <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#CFE3E2] text-xs">
+                        <span className="font-semibold text-[#123A57]">
+                          You scored{' '}
+                          {
+                            LEVEL_3_SAMPLE_EXAM.filter(
+                              (q) => level3SampleAnswers[q.id] === q.correctIdx
+                            ).length
+                          }
+                          /{LEVEL_3_SAMPLE_EXAM.length} — ready for the full exam?
+                        </span>
+                        <a
+                          href="/labs"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            onNavigate('/labs');
+                          }}
+                          className="font-semibold text-[#457B9D] hover:text-[#123A57] underline underline-offset-2"
+                        >
+                          See full syllabus
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
           </section>
         </div>
 
         {/* 5. Certificate Progress Strip */}
-        <section className="qsb-glass rounded-[24px] p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="flex items-start gap-4">
+        <section className="qsb-glass relative overflow-hidden rounded-[24px] p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          {!(deviceRecord?.credentialId || deviceRecord?.advancedCredentialId) && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none select-none absolute inset-0 flex items-center justify-center font-display text-5xl sm:text-6xl font-extrabold tracking-[0.25em] text-[#123A57]/[0.05] -rotate-12"
+            >
+              SAMPLE
+            </span>
+          )}
+          <div className="relative flex items-start gap-4">
             <div className="w-12 h-12 rounded-2xl bg-[#F6FBF8] border border-[#C7A66A]/60 flex items-center justify-center shrink-0">
               <Award className="w-6 h-6 text-[#C7A66A]" />
             </div>
             <div className="space-y-1">
-              <div className="text-xs font-mono text-[#457B9D]">
-                Device Credential · {completedLabsCount}/{totalLabsCount} Verified Labs
+              <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[#457B9D]">
+                <span>
+                  {formatCertificateHolderName(deviceRecord?.holderName)} · {completedLabsCount}/{totalLabsCount} Verified Labs
+                </span>
+                <span aria-hidden="true">·</span>
+                <span className="inline-flex items-center gap-1 text-[#123A57]">
+                  <QrCode className="w-3.5 h-3.5 text-[#457B9D]" />
+                  <span>Verify anytime</span>
+                </span>
               </div>
               <h2 className="font-display text-xl font-bold text-[#123A57]">
                 Earn Your Browser Certificate
               </h2>
               <p className="text-xs text-[#457B9D]">
-                Verify Labs 1–5 for Foundations Certification, or complete all 10 for Capstone Mastery.
+                Unlocks at Level 8 · Verify Labs 1–5 for Foundations Certification, or complete all 10 for Capstone Mastery.
               </p>
+              <div className="pt-1 space-y-0.5 text-xs">
+                <div className="flex flex-wrap items-center gap-2 font-mono">
+                  <span className="line-through text-[#457B9D]">₹1,499</span>
+                  <span className="font-bold text-[#123A57]">₹799 launch price</span>
+                  <span className="text-[#457B9D]">· ₹2.19/day · yours for life</span>
+                </div>
+                <p className="text-[11px] text-[#457B9D]">
+                  One payment. Lifetime credential. Free retake if you don’t pass. · Issued once · verified forever · free retake
+                </p>
+              </div>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={onOpenCertificate}
-              className="px-4 py-2.5 rounded-xl bg-white hover:bg-[#F6FBF8] border border-[#CFE3E2] hover:border-[#C7A66A] text-xs font-semibold text-[#123A57] cursor-pointer"
-            >
-              Preview Certificate
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('/labs')}
-              className="qsb-btn-press inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-white text-xs font-bold cursor-pointer"
-            >
-              <span>Open 10-Lab Bootcamp</span>
-              <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A]" />
-            </button>
+          <div className="relative flex flex-col items-start md:items-end gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={onOpenCertificate}
+                className="px-4 py-2.5 rounded-xl bg-white hover:bg-[#F6FBF8] border border-[#CFE3E2] hover:border-[#C7A66A] text-xs font-semibold text-[#123A57] cursor-pointer"
+              >
+                Preview Certificate
+              </button>
+              <a
+                href="/labs"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate('/labs');
+                }}
+                className="qsb-btn-press inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-white text-xs font-bold cursor-pointer"
+              >
+                <span>Open 10-Lab Bootcamp</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A]" />
+              </a>
+            </div>
+            <span className="text-[11px] text-[#457B9D]">
+              Be one of the first 100 certified learners
+            </span>
           </div>
         </section>
 
@@ -953,7 +1162,7 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
             Frequently Asked Questions
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {LEARN_FAQ.map((item, idx) => {
+            {SHARED_FAQ.map((item, idx) => {
               const isOpen = openFaqIdx === idx;
               return (
                 <div
@@ -992,7 +1201,7 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
             </div>
             <div>
               <div className="text-sm font-bold text-[#123A57]">
-                B.P.K. Siddharth · Founder, Q-Sandbox
+                B.P.K. Siddharth · Founder, QSandbox
               </div>
               <p className="text-xs text-[#457B9D]">
                 Building visual-first quantum learning for beginners, schools, and self-learners.

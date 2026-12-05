@@ -222,8 +222,16 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
       eyebrow="Level 0 · First Contact (Absolute Beginner)"
       heading="What even is quantum computing?"
       subtitle="No prior physics, math, or coding needed. Explore spinning coins, canceling waves, and twin boxes before touching your first circuit."
-      primaryAction={{ label: 'Enter Level 1', onClick: () => onNavigate('/learn') }}
-      secondaryAction={{ label: 'Open Circuit Studio', onClick: onAdvanceToLevel2 }}
+      primaryAction={{
+        label: 'Enter Level 1',
+        href: '/learn',
+        onClick: () => onNavigate('/learn'),
+      }}
+      secondaryAction={{
+        label: 'Open Circuit Studio',
+        href: '/studio',
+        onClick: onAdvanceToLevel2,
+      }}
     >
       <div className="space-y-10">
         {/* Level 0 Visual Primer Cards */}
@@ -719,30 +727,39 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => onNavigate('/learn')}
+              <a
+                href="/learn"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate('/learn');
+                }}
                 className="qsb-btn-press inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white hover:bg-[#F6FBF8] text-[#123A57] text-xs font-bold cursor-pointer"
               >
                 <BookOpen className="w-3.5 h-3.5" />
                 <span>Enter Level 1</span>
-              </button>
-              <button
-                type="button"
-                onClick={onAdvanceToLevel2}
+              </a>
+              <a
+                href="/studio"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onAdvanceToLevel2();
+                }}
                 className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-white/25 hover:bg-white/10 text-white text-xs font-semibold cursor-pointer"
               >
                 <Cpu className="w-3.5 h-3.5" />
                 <span>Open Studio</span>
-              </button>
-              <button
-                type="button"
-                onClick={onStartLab1}
+              </a>
+              <a
+                href="/labs"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onStartLab1();
+                }}
                 className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#C7A66A]/60 hover:bg-[#C7A66A]/15 text-white text-xs font-semibold cursor-pointer"
               >
                 <span>Start Lab 1</span>
                 <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A]" />
-              </button>
+              </a>
             </div>
           </div>
         </article>

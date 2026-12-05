@@ -51,7 +51,30 @@ export function generateAdvancedCredentialId(deviceId: string): string {
   return `QSB-2026-${shortDev}-10ADV`;
 }
 
+export const DEFAULT_UX_PREFERENCES: UserUxPreferences = {
+  soundEnabled: false,
+  motionIntensity: 'full',
+  showMath: false,
+  seenGlossaryTerms: [],
+};
+
+export function createDefaultDeviceBootcampRecord(): DeviceBootcampRecord {
+  return {
+    deviceId: 'DEV-QSANDBOX',
+    holderName: 'Quantum Explorer',
+    completedModules: [],
+    revealedModules: [],
+    credentialId: null,
+    credentialIssuedAt: null,
+    advancedCredentialId: null,
+    advancedIssuedAt: null,
+  };
+}
+
 export function loadDeviceBootcampRecord(): DeviceBootcampRecord {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
+    return createDefaultDeviceBootcampRecord();
+  }
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
@@ -287,13 +310,6 @@ export function saveCircuitSnapshot(snapshot: SavedCircuitSnapshot): void {
   }
 }
 
-const DEFAULT_UX_PREFERENCES: UserUxPreferences = {
-  soundEnabled: false,
-  motionIntensity: 'full',
-  showMath: false,
-  seenGlossaryTerms: [],
-};
-
 export function loadUxPreferences(): UserUxPreferences {
   try {
     const raw = localStorage.getItem(UX_PREFERENCES_KEY);
@@ -322,4 +338,157 @@ export function saveUxPreferences(prefs: UserUxPreferences): void {
     // Ignore storage errors
   }
 }
+
+export interface StreakState {
+  currentDays: number;
+  freezesLeft: number;
+  lastVisitDate: string;
+}
+
+const STREAK_STORAGE_KEY = 'qsandbox_streak_v1';
+const AUTOGRADER_RUNS_KEY = 'qsandbox_autograder_runs_v1';
+export const FREE_WEEKLY_AUTOGRADER_LIMIT = 3;
+
+export function createDefaultStreakState(): StreakState {
+  return {
+    currentDays: 0,
+    freezesLeft: 1,
+    lastVisitDate: '',
+  };
+}
+
+function formatLocalIsoDate(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+export function loadAndRecordDailyStreak(): StreakState {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
+    return createDefaultStreakState();
+  }
+  const today = new Date();
+  const todayKey = formatLocalIsoDate(today);
+  const yesterday = new Date(today.getTime() - 86400000);
+  const yesterdayKey = formatLocalIsoDate(yesterday);
+  const twoDaysAgo = new Date(today.getTime() - 2 * 86400000);
+  const twoDaysAgoKey = formatLocalIsoDate(twoDaysAgo);
+
+  try {
+    const raw = localStorage.getItem(STREAK_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<StreakState>;
+      const prevDays = typeof parsed.currentDays === 'number' && parsed.currentDays > 0 ? parsed.currentDays : 1;
+      const prevFreezes = typeof parsed.freezesLeft === 'number' && parsed.freezesLeft >= 0 ? parsed.freezesLeft : 1;
+      const lastDate = typeof parsed.lastVisitDate === 'string' ? parsed.lastVisitDate : '';
+
+      if (lastDate === todayKey) {
+        return { currentDays: prevDays, freezesLeft: prevFreezes, lastVisitDate: todayKey };
+      }
+
+      let nextState: StreakState;
+      if (lastDate === yesterdayKey) {
+        nextState = {
+          currentDays: prevDays + 1,
+          freezesLeft: prevFreezes,
+          lastVisitDate: todayKey,
+        };
+      } else if (lastDate === twoDaysAgoKey && prevFreezes > 0) {
+        nextState = {
+          currentDays: prevDays + 1,
+          freezesLeft: prevFreezes - 1,
+          lastVisitDate: todayKey,
+        };
+      } else {
+        nextState = {
+          currentDays: 1,
+          freezesLeft: 1,
+          lastVisitDate: todayKey,
+        };
+      }
+      localStorage.setItem(STREAK_STORAGE_KEY, JSON.stringify(nextState));
+      return nextState;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+
+  const initial: StreakState = {
+    currentDays: 1,
+    freezesLeft: 1,
+    lastVisitDate: todayKey,
+  };
+  try {
+    localStorage.setItem(STREAK_STORAGE_KEY, JSON.stringify(initial));
+  } catch {
+    // Ignore storage errors
+  }
+  return initial;
+}
+
+export interface WeeklyAutograderState {
+  weekKey: string;
+  usedCount: number;
+}
+
+function getIsoWeekKey(date = new Date()): string {
+  const temp = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  const dayNum = temp.getUTCDay() || 7;
+  temp.setUTCDate(temp.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(temp.getUTCFullYear(), 0, 1));
+  const weekNo = Math.ceil(((temp.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
+  return `${temp.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+}
+
+export function loadWeeklyAutograderRuns(): WeeklyAutograderState {
+  const currentWeek = getIsoWeekKey();
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
+    return { weekKey: currentWeek, usedCount: 0 };
+  }
+  try {
+    const raw = localStorage.getItem(AUTOGRADER_RUNS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<WeeklyAutograderState>;
+      if (parsed.weekKey === currentWeek && typeof parsed.usedCount === 'number') {
+        return { weekKey: currentWeek, usedCount: Math.max(0, parsed.usedCount) };
+      }
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return { weekKey: currentWeek, usedCount: 0 };
+}
+
+export function incrementWeeklyAutograderRuns(): WeeklyAutograderState {
+  const current = loadWeeklyAutograderRuns();
+  const next: WeeklyAutograderState = {
+    weekKey: current.weekKey,
+    usedCount: current.usedCount + 1,
+  };
+  try {
+    localStorage.setItem(AUTOGRADER_RUNS_KEY, JSON.stringify(next));
+  } catch {
+    // Ignore storage errors
+  }
+  return next;
+}
+
+export function calculateCertificateProgressPct(
+  completedChaptersCount: number,
+  completedLabsCount: number
+): number {
+  const chapterRatio = Math.min(1, Math.max(0, completedChaptersCount) / 9);
+  const labRatio = Math.min(1, Math.max(0, completedLabsCount) / 5);
+  return Math.min(100, Math.round(Math.max(chapterRatio, labRatio) * 100));
+}
+
+export function formatCertificateHolderName(rawName: string | null | undefined): string {
+  const cleaned = (rawName || '').trim();
+  if (!cleaned || cleaned === 'Quantum Explorer') {
+    return 'Your name here';
+  }
+  return cleaned;
+}
+
 

@@ -22,6 +22,7 @@ import {
   ExperienceLevel,
   LastActivitySnapshot,
   PlacementChoice,
+  StreakState,
   UserUxPreferences,
 } from '../lib/deviceCredential';
 import { useRevealOnScroll } from '../lib/useRevealOnScroll';
@@ -29,12 +30,18 @@ import { Hero } from './Hero';
 import { GlossaryConceptKey, GlossaryTooltip } from './GlossaryTooltip';
 import { LINKEDIN_URL, INSTAGRAM_URL } from './Footer';
 import { ClassroomLabSvg } from './QuantumIllustrations';
+import { SHARED_FAQ } from '../lib/seo';
+import { TOPIC_GUIDES } from '../lib/topicGuides';
 
 interface HomePageViewProps {
   experienceLevel: ExperienceLevel | null;
   placementChoice: PlacementChoice | null;
   completedLabsCount: number;
   lastActivity: LastActivitySnapshot | null;
+  streakState?: StreakState;
+  isReturningUser?: boolean;
+  returningLevelNumber?: number;
+  returningPath?: string;
   uxPrefs: UserUxPreferences;
   onUpdateUxPrefs: (patch: Partial<UserUxPreferences>) => void;
   onResumeActivity: () => void;
@@ -79,34 +86,15 @@ const PLACEMENT_OPTIONS: {
   },
 ];
 
-const HOME_FAQ = [
-  {
-    q: 'Do students need coding experience?',
-    a: 'No coding is required. Level 0 uses plain English and visuals, and Circuit Studio uses drag-and-drop gate blocks.',
-  },
-  {
-    q: 'Is this suitable for CBSE Class 9–12?',
-    a: 'Yes. The platform fits high school physics, probability, and Atal Tinkering Lab periods in a single browser tab.',
-  },
-  {
-    q: 'Is Q-Sandbox free for students?',
-    a: 'Yes. Every simulator lab, video chapter, ruled note, and Device Credential is free with zero student signups.',
-  },
-  {
-    q: 'Can schools request a workshop?',
-    a: 'Yes. Schools, colleges, and training centres can request a 45-minute demo or download our brochure on the Institutions page.',
-  },
-  {
-    q: 'What certificate do learners get?',
-    a: 'Passing Labs 1–5 unlocks the Foundations Device Credential, and passing all 10 unlocks the Advanced Credential.',
-  },
-];
-
 export const HomePageView: React.FC<HomePageViewProps> = ({
   experienceLevel,
   placementChoice,
   completedLabsCount,
   lastActivity,
+  streakState,
+  isReturningUser = false,
+  returningLevelNumber = 0,
+  returningPath = '/learn',
   uxPrefs,
   onUpdateUxPrefs,
   onResumeActivity,
@@ -166,10 +154,14 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
   };
 
   return (
-    <div className="animate-page-enter">
+    <div>
       {/* 1. Beginner-First Hero */}
       <Hero
         experienceLevel={experienceLevel}
+        isReturningUser={isReturningUser}
+        returningLevelNumber={returningLevelNumber}
+        returningPath={returningPath}
+        onContinueReturning={() => onNavigate(returningPath)}
         onOpenStudio={() => onNavigate('/studio')}
         onStartBasics={() => onNavigate('/basics')}
         onOpenLevelSelector={onOpenLevelSelector}
@@ -203,6 +195,13 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
               {lastActivity.lastLabId !== null && (
                 <span className="px-2 py-0.5 rounded-md bg-[#FFE7A8]/45 border border-[#C7A66A]/50 font-mono text-[11px] text-[#123A57]">
                   Lab {lastActivity.lastLabId}
+                </span>
+              )}
+              {streakState && streakState.currentDays > 0 && (
+                <span className="font-mono text-[11px] text-[#457B9D] tabular-nums">
+                  · {Math.max(0, 30 - streakState.currentDays)} days to your 30-day badge ·{' '}
+                  {streakState.freezesLeft}{' '}
+                  {streakState.freezesLeft === 1 ? 'freeze' : 'freezes'} left
                 </span>
               )}
             </div>
@@ -262,10 +261,13 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                 const Icon = opt.icon;
                 const active = placementChoice === opt.choice;
                 return (
-                  <button
+                  <a
                     key={opt.choice}
-                    type="button"
-                    onClick={() => onSelectPlacement(opt.choice, true)}
+                    href={opt.targetPath}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onSelectPlacement(opt.choice, true);
+                    }}
                     className={`qsb-card-interactive qsb-btn-press text-left rounded-2xl p-4 sm:p-5 bg-white border flex flex-col justify-between gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57] ${
                       active
                         ? 'border-[#C7A66A] ring-2 ring-[#C7A66A]/25'
@@ -292,7 +294,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                       <span>{opt.cta}</span>
                       <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A]" />
                     </div>
-                  </button>
+                  </a>
                 );
               })}
             </div>
@@ -318,14 +320,17 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
               Try Quantum Ideas in 10 Seconds
             </h2>
           </div>
-          <button
-            type="button"
-            onClick={() => onNavigate('/basics')}
+          <a
+            href="/basics"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/basics');
+            }}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#457B9D] hover:text-[#123A57] cursor-pointer self-start sm:self-auto"
           >
             <span>Open full Level 0 playground</span>
             <ArrowRight className="w-3.5 h-3.5" />
-          </button>
+          </a>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
@@ -380,14 +385,17 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
               </button>
             </div>
 
-            <button
-              type="button"
-              onClick={() => onNavigate('/basics')}
+            <a
+              href="/basics"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/basics');
+              }}
               className="text-xs font-semibold text-[#123A57] hover:text-[#457B9D] inline-flex items-center gap-1 cursor-pointer"
             >
               <span>Explore Level 0</span>
               <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A]" />
-            </button>
+            </a>
           </div>
 
           {/* Toy 2: Wave Interference Slider */}
@@ -428,14 +436,17 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => onLaunchPreset('bell')}
+            <a
+              href="/studio"
+              onClick={(e) => {
+                e.preventDefault();
+                onLaunchPreset('bell');
+              }}
               className="text-xs font-semibold text-[#123A57] hover:text-[#457B9D] inline-flex items-center gap-1 cursor-pointer"
             >
               <span>Open in Studio</span>
               <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A]" />
-            </button>
+            </a>
           </div>
 
           {/* Toy 3: One-Gate Circuit + 1,000 Shots */}
@@ -480,14 +491,17 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => onLaunchPreset('superposition')}
+            <a
+              href="/studio"
+              onClick={(e) => {
+                e.preventDefault();
+                onLaunchPreset('superposition');
+              }}
               className="text-xs font-semibold text-[#123A57] hover:text-[#457B9D] inline-flex items-center gap-1 cursor-pointer"
             >
               <span>Open in Studio</span>
               <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A]" />
-            </button>
+            </a>
           </div>
         </div>
       </section>
@@ -510,20 +524,26 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
               Your Step-by-Step Quantum Path
             </h2>
           </div>
-          <button
-            type="button"
-            onClick={() => onNavigate('/learn')}
+          <a
+            href="/learn"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/learn');
+            }}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#457B9D] hover:text-[#123A57] cursor-pointer self-start sm:self-auto"
           >
             <span>View Level 0–8 Map</span>
             <ArrowRight className="w-3.5 h-3.5" />
-          </button>
+          </a>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <button
-            type="button"
-            onClick={() => onNavigate('/basics')}
+          <a
+            href="/basics"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/basics');
+            }}
             className="qsb-glass qsb-card-interactive text-left rounded-[24px] p-6 flex flex-col justify-between gap-4 cursor-pointer"
           >
             <div className="space-y-3">
@@ -542,11 +562,14 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
               <span>Start Level 0</span>
               <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A]" />
             </div>
-          </button>
+          </a>
 
-          <button
-            type="button"
-            onClick={() => onNavigate('/learn')}
+          <a
+            href="/learn"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/learn');
+            }}
             className="qsb-glass qsb-card-interactive text-left rounded-[24px] p-6 flex flex-col justify-between gap-4 cursor-pointer"
           >
             <div className="space-y-3">
@@ -565,11 +588,14 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
               <span>Open Lesson Library</span>
               <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A]" />
             </div>
-          </button>
+          </a>
 
-          <button
-            type="button"
-            onClick={() => onNavigate('/labs')}
+          <a
+            href="/labs"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/labs');
+            }}
             className="qsb-glass qsb-card-interactive text-left rounded-[24px] p-6 flex flex-col justify-between gap-4 cursor-pointer"
           >
             <div className="space-y-3">
@@ -588,7 +614,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
               <span>View 10-Lab Bootcamp</span>
               <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A]" />
             </div>
-          </button>
+          </a>
         </div>
       </section>
 
@@ -610,7 +636,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
               id="home-schools-heading"
               className="font-display text-2xl sm:text-3xl font-bold text-[#123A57] leading-snug"
             >
-              Bring Q-Sandbox to your institution.
+              Bring QSandbox to your institution.
             </h2>
             <p className="text-sm text-[#457B9D] leading-relaxed">
               Zero-install quantum workshops for CBSE Class 9–12, colleges, and training centres — ready in one browser click.
@@ -619,14 +645,17 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
               Browser-based · No install · Student-friendly · Certificate-ready
             </div>
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <button
-                type="button"
-                onClick={() => onNavigate('/institutions')}
+              <a
+                href="/institutions"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate('/institutions');
+                }}
                 className="qsb-btn-press inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-white text-sm font-bold cursor-pointer whitespace-nowrap shadow-xs"
               >
                 <span>Request a workshop demo</span>
                 <ArrowRight className="w-4 h-4 text-[#C7A66A]" />
-              </button>
+              </a>
               <button
                 type="button"
                 onClick={onLaunchClassroomDemo}
@@ -643,7 +672,64 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
         </div>
       </section>
 
-      {/* 6. 5-Question Beginner & Institution FAQ */}
+      {/* 6. Beginner Topic Guides & Project Ideas */}
+      <section
+        aria-labelledby="home-guides-heading"
+        className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 pb-14 space-y-5"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div className="space-y-1">
+            <p className="text-xs font-mono text-[#457B9D]">Plain-English Study Guides</p>
+            <h2
+              id="home-guides-heading"
+              className="font-display text-2xl sm:text-3xl font-bold text-[#123A57]"
+            >
+              Core Concepts &amp; Project Ideas
+            </h2>
+          </div>
+          <a
+            href="/quantum-computing-for-beginners"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/quantum-computing-for-beginners');
+            }}
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#457B9D] hover:text-[#123A57]"
+          >
+            <span>Read beginner roadmap</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </a>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {Object.values(TOPIC_GUIDES).map((guide) => (
+            <a
+              key={guide.slug}
+              href={`/${guide.slug}`}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate(`/${guide.slug}`);
+              }}
+              className="qsb-glass qsb-card-interactive rounded-2xl p-5 flex flex-col justify-between gap-3"
+            >
+              <div className="space-y-1.5">
+                <span className="text-[11px] font-mono text-[#457B9D]">{guide.eyebrow}</span>
+                <h3 className="font-display text-base font-bold text-[#123A57]">
+                  {guide.h1}
+                </h3>
+                <p className="text-xs text-[#457B9D] leading-relaxed line-clamp-2">
+                  {guide.subtitle}
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-[#123A57]">
+                <span>Read guide</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A]" />
+              </span>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      {/* 7. 5-Question Beginner & Institution FAQ */}
       <section className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 pb-14 space-y-5">
         <div className="flex items-center justify-between gap-2">
           <h2 className="font-display text-xl sm:text-2xl font-bold text-[#123A57]">
@@ -653,7 +739,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {HOME_FAQ.map((item, idx) => {
+          {SHARED_FAQ.map((item, idx) => {
             const isOpen = openFaqIdx === idx;
             return (
               <div
@@ -684,7 +770,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
         </div>
       </section>
 
-      {/* 7. Compact Founder Attribution Strip */}
+      {/* 8. Compact Founder Attribution Strip */}
       <section className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 pb-14">
         <div className="rounded-2xl border border-[#CFE3E2] bg-white/80 px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
@@ -693,7 +779,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
             </div>
             <div>
               <div className="text-sm font-bold text-[#123A57]">
-                B.P.K. Siddharth · Founder, Q-Sandbox
+                B.P.K. Siddharth · Founder, QSandbox
               </div>
               <p className="text-xs text-[#457B9D]">
                 Making quantum intuition calm, visual, and accessible for students before heavy math.
@@ -720,13 +806,16 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
               <Instagram className="w-3.5 h-3.5 text-[#E63946]" />
               <span>@asidic.mp3</span>
             </a>
-            <button
-              type="button"
-              onClick={() => onNavigate('/about')}
+            <a
+              href="/about"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/about');
+              }}
               className="px-3 py-1.5 rounded-lg bg-[#F6FBF8] hover:bg-[#A8DADC]/35 text-xs font-semibold text-[#123A57] cursor-pointer"
             >
               About →
-            </button>
+            </a>
           </div>
         </div>
       </section>

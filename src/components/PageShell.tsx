@@ -1,6 +1,12 @@
 import React from 'react';
 import { ChevronRight } from 'lucide-react';
-import { BreadcrumbItem, SITE_ORIGIN } from '../lib/routes';
+import { BreadcrumbItem } from '../lib/routes';
+
+interface ShellAction {
+  label: string;
+  href?: string;
+  onClick: () => void;
+}
 
 interface PageShellProps {
   breadcrumbs?: BreadcrumbItem[];
@@ -9,14 +15,8 @@ interface PageShellProps {
   eyebrow?: string;
   heading?: string;
   subtitle?: string;
-  primaryAction?: {
-    label: string;
-    onClick: () => void;
-  };
-  secondaryAction?: {
-    label: string;
-    onClick: () => void;
-  };
+  primaryAction?: ShellAction;
+  secondaryAction?: ShellAction;
   children: React.ReactNode;
 }
 
@@ -36,11 +36,9 @@ export const PageShell: React.FC<PageShellProps> = ({
       {showBreadcrumb && breadcrumbs.length > 0 && (
         <div className="border-b border-[#CFE3E2]/60 bg-white/50">
           <div className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 py-2.5">
-            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs">
+            <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs">
               {breadcrumbs.map((crumb, idx) => {
                 const isLast = idx === breadcrumbs.length - 1;
-                const href =
-                  crumb.path === '/' ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}${crumb.path}`;
                 return (
                   <React.Fragment key={`${crumb.label}-${idx}`}>
                     {idx > 0 && (
@@ -58,12 +56,12 @@ export const PageShell: React.FC<PageShellProps> = ({
                       </span>
                     ) : (
                       <a
-                        href={href}
+                        href={crumb.path}
                         onClick={(e) => {
                           e.preventDefault();
                           onNavigate(crumb.path);
                         }}
-                        className="text-[#457B9D] hover:text-[#123A57] transition-colors"
+                        className="text-[#457B9D] hover:text-[#123A57] hover:underline transition-colors"
                       >
                         {crumb.label}
                       </a>
@@ -95,24 +93,48 @@ export const PageShell: React.FC<PageShellProps> = ({
               )}
               {(primaryAction || secondaryAction) && (
                 <div className="flex flex-wrap items-center gap-3 pt-2">
-                  {primaryAction && (
-                    <button
-                      type="button"
-                      onClick={primaryAction.onClick}
-                      className="qsb-btn-press px-5 py-2.5 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-white text-sm font-bold cursor-pointer whitespace-nowrap shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57]"
-                    >
-                      {primaryAction.label}
-                    </button>
-                  )}
-                  {secondaryAction && (
-                    <button
-                      type="button"
-                      onClick={secondaryAction.onClick}
-                      className="qsb-btn-press px-5 py-2.5 rounded-xl bg-white/90 hover:bg-[#F6FBF8] border border-[#CFE3E2] hover:border-[#C7A66A] text-[#123A57] text-sm font-semibold cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57]"
-                    >
-                      {secondaryAction.label}
-                    </button>
-                  )}
+                  {primaryAction &&
+                    (primaryAction.href ? (
+                      <a
+                        href={primaryAction.href}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          primaryAction.onClick();
+                        }}
+                        className="qsb-btn-press min-h-[44px] inline-flex items-center px-5 py-2.5 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-white text-sm font-bold cursor-pointer whitespace-nowrap shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57]"
+                      >
+                        {primaryAction.label}
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={primaryAction.onClick}
+                        className="qsb-btn-press min-h-[44px] inline-flex items-center px-5 py-2.5 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-white text-sm font-bold cursor-pointer whitespace-nowrap shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57]"
+                      >
+                        {primaryAction.label}
+                      </button>
+                    ))}
+                  {secondaryAction &&
+                    (secondaryAction.href ? (
+                      <a
+                        href={secondaryAction.href}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          secondaryAction.onClick();
+                        }}
+                        className="qsb-btn-press min-h-[44px] inline-flex items-center px-5 py-2.5 rounded-xl bg-white/90 hover:bg-[#F6FBF8] border border-[#CFE3E2] hover:border-[#C7A66A] text-[#123A57] text-sm font-semibold cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57]"
+                      >
+                        {secondaryAction.label}
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={secondaryAction.onClick}
+                        className="qsb-btn-press min-h-[44px] inline-flex items-center px-5 py-2.5 rounded-xl bg-white/90 hover:bg-[#F6FBF8] border border-[#CFE3E2] hover:border-[#C7A66A] text-[#123A57] text-sm font-semibold cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57]"
+                      >
+                        {secondaryAction.label}
+                      </button>
+                    ))}
                 </div>
               )}
             </div>

@@ -172,16 +172,59 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
 
       {/* KPI Overview Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="bg-white border border-[#E8DEC8] p-4 rounded-xl shadow-2xs">
-          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
-            Class 10 Pilot Students
-          </span>
-          <span className="text-2xl font-mono font-bold text-slate-900 mt-1 block">
-            {roster.length} Active
-          </span>
-          <span className="text-[11px] text-emerald-700 font-medium mt-0.5 block">
-            Sections: {teacher.assignedSections.join(', ')}
-          </span>
+        <div className="bg-white border border-[#E8DEC8] p-4 rounded-xl shadow-2xs flex items-center justify-between gap-2">
+          <div>
+            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
+              Class 10 Pilot Students
+            </span>
+            <span className="text-2xl font-mono font-bold text-slate-900 mt-1 block">
+              {roster.length} Active
+            </span>
+            <span className="text-[11px] text-[#457B9D] font-medium mt-0.5 block">
+              {(() => {
+                const readyCount = roster.filter(
+                  (s) => s.postScore >= 6 || s.explorerBadge || s.levelReached >= 6
+                ).length;
+                const readinessPct =
+                  roster.length > 0 ? Math.round((readyCount / roster.length) * 100) : 0;
+                return `Class exam-readiness: ${readinessPct}%`;
+              })()}
+            </span>
+          </div>
+          {(() => {
+            const readyCount = roster.filter(
+              (s) => s.postScore >= 6 || s.explorerBadge || s.levelReached >= 6
+            ).length;
+            const readinessPct =
+              roster.length > 0 ? Math.round((readyCount / roster.length) * 100) : 0;
+            const dash = `${readinessPct}, 100`;
+            return (
+              <svg viewBox="0 0 36 36" className="w-11 h-11 shrink-0" aria-label={`Class exam-readiness ${readinessPct}%`}>
+                <path
+                  d="M18 2.5 a 15.5 15.5 0 0 1 0 31 a 15.5 15.5 0 0 1 0 -31"
+                  fill="none"
+                  stroke="#E8DEC8"
+                  strokeWidth="3.5"
+                />
+                <path
+                  d="M18 2.5 a 15.5 15.5 0 0 1 0 31 a 15.5 15.5 0 0 1 0 -31"
+                  fill="none"
+                  stroke="#123A57"
+                  strokeWidth="3.5"
+                  strokeDasharray={dash}
+                  strokeLinecap="round"
+                />
+                <text
+                  x="18"
+                  y="20.5"
+                  textAnchor="middle"
+                  className="fill-[#123A57] font-mono text-[8.5px] font-bold"
+                >
+                  {readinessPct}%
+                </text>
+              </svg>
+            );
+          })()}
         </div>
 
         <div className="bg-white border border-[#E8DEC8] p-4 rounded-xl shadow-2xs">

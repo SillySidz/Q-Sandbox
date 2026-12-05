@@ -292,7 +292,7 @@ export const BootcampSchoolsBento: React.FC<BootcampSchoolsBentoProps> = ({
                         ? '10-Lab Advanced Quantum Honors Unlocked!'
                         : foundationsUnlocked
                         ? 'Foundations Device Credential Unlocked!'
-                        : 'Device Quantum Credential (Locked)'}
+                        : 'Device Quantum Credential (Included in Pro)'}
                     </span>
                     <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white border border-[#CFE3E2] text-[#457B9D]">
                       {deviceRecord.deviceId}

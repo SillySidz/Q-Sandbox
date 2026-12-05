@@ -8,7 +8,6 @@ import {
   School,
   Users,
 } from 'lucide-react';
-import { SITE_ORIGIN } from '../lib/routes';
 
 interface SchoolsWorkshopSectionProps {
   onLaunchClassroomDemo: () => void;
@@ -19,7 +18,7 @@ const LESSON_TIMELINE = [
   {
     step: '00–10 min',
     title: 'Classical Bits vs. Superposition Coins',
-    desc: 'Teachers open Q-Sandbox directly on classroom projectors or student Chromebooks with zero logins. Students compare binary switches against a spinning coin.',
+    desc: 'Teachers open QSandbox directly on classroom projectors or student Chromebooks with zero logins. Students compare binary switches against a spinning coin.',
   },
   {
     step: '10–25 min',
@@ -78,7 +77,7 @@ export const SchoolsWorkshopSection: React.FC<SchoolsWorkshopSectionProps> = ({
               </button>
 
               <a
-                href={`${SITE_ORIGIN}/learn`}
+                href="/learn"
                 onClick={(e) => {
                   e.preventDefault();
                   onNavigate('/learn');

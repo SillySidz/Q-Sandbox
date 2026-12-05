@@ -7,6 +7,10 @@ import {
   ChevronUp,
   Clock,
   Cpu,
+  Download,
+  ExternalLink,
+  Gift,
+  QrCode,
   Search,
   Sparkles,
 } from 'lucide-react';
@@ -15,7 +19,11 @@ import {
   BootcampModule,
   QUANTUM_SKILLS,
 } from '../lib/quantumEngine';
-import { DeviceBootcampRecord } from '../lib/deviceCredential';
+import {
+  DeviceBootcampRecord,
+  FREE_WEEKLY_AUTOGRADER_LIMIT,
+  formatCertificateHolderName,
+} from '../lib/deviceCredential';
 import { BreadcrumbItem } from '../lib/routes';
 import { PageShell } from './PageShell';
 import { ProgressRing } from './ProgressRing';
@@ -26,6 +34,7 @@ interface LabsPageViewProps {
   onNavigate: (path: string) => void;
   deviceRecord: DeviceBootcampRecord;
   activeTestModuleId: number | null;
+  weeklyAutograderRuns?: number;
   trackFilter: 'all' | 'foundations' | 'advanced';
   onChangeTrackFilter: (track: 'all' | 'foundations' | 'advanced') => void;
   onStartModuleTest: (mod: BootcampModule) => void;
@@ -37,12 +46,14 @@ export const LabsPageView: React.FC<LabsPageViewProps> = ({
   onNavigate,
   deviceRecord,
   activeTestModuleId,
+  weeklyAutograderRuns = 0,
   trackFilter,
   onChangeTrackFilter,
   onStartModuleTest,
   onOpenCertificate,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
+  const [giftCopied, setGiftCopied] = useState(false);
   const [selectedLabId, setSelectedLabId] = useState<number>(
     activeTestModuleId || 1
   );
@@ -81,6 +92,59 @@ export const LabsPageView: React.FC<LabsPageViewProps> = ({
     deviceRecord.credentialId || deviceRecord.advancedCredentialId
   );
 
+  const certDisplayName = formatCertificateHolderName(deviceRecord.holderName);
+  const activeCertId =
+    deviceRecord.advancedCredentialId || deviceRecord.credentialId || '';
+  const linkedInCertUrl = `https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=${encodeURIComponent(
+    deviceRecord.advancedCredentialId
+      ? 'QSandbox Advanced Quantum Engineering (10 Labs)'
+      : 'QSandbox Verified Quantum Foundations'
+  )}&organizationName=${encodeURIComponent('QSandbox')}&certId=${encodeURIComponent(
+    activeCertId || deviceRecord.deviceId
+  )}&certUrl=${encodeURIComponent('https://qsandbox.in/labs')}`;
+
+  const handleDownloadTranscript = () => {
+    const passedTitles = BOOTCAMP_MODULES.filter((m) =>
+      deviceRecord.completedModules.includes(m.id)
+    )
+      .map((m) => `  - [PASS] Lab ${m.id}: ${m.title}`)
+      .join('\n');
+    const content = [
+      'QSANDBOX — OFFICIAL LAB TRANSCRIPT',
+      `Learner: ${certDisplayName}`,
+      `Device ID: ${deviceRecord.deviceId}`,
+      `Credential ID: ${activeCertId || 'In Progress'}`,
+      `Completed Labs: ${deviceRecord.completedModules.length}/10`,
+      '',
+      'Verified Labs:',
+      passedTitles || '  No labs completed yet.',
+      '',
+      'Verify anytime: https://qsandbox.in/labs',
+    ].join('\n');
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `QSandbox-Transcript-${deviceRecord.deviceId}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleGiftMockExam = async () => {
+    const mockUrl = `${
+      typeof window !== 'undefined' ? window.location.origin : 'https://qsandbox.in'
+    }/learn?sample=level3`;
+    try {
+      await navigator.clipboard.writeText(mockUrl);
+    } catch {
+      // Clipboard fallback ignored
+    }
+    setGiftCopied(true);
+    window.setTimeout(() => setGiftCopied(false), 2600);
+  };
+
   return (
     <PageShell
       breadcrumbs={breadcrumbs}
@@ -92,8 +156,19 @@ export const LabsPageView: React.FC<LabsPageViewProps> = ({
     >
       <div className="space-y-8">
         {/* Progress & Device Credential Summary Card */}
-        <section className="qsb-glass rounded-[26px] p-6 sm:p-8 space-y-6">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <section className="qsb-glass rounded-[26px] p-6 sm:p-8 space-y-6 relative overflow-hidden">
+          {!hasAnyCredential && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none select-none absolute inset-0 flex items-center justify-center"
+            >
+              <span className="font-display text-5xl sm:text-6xl font-extrabold tracking-[0.26em] text-[#123A57]/[0.045] -rotate-6">
+                SAMPLE
+              </span>
+            </div>
+          )}
+
+          <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="flex items-center gap-5">
               <ProgressRing
                 completed={deviceRecord.completedModules.length}
@@ -102,50 +177,117 @@ export const LabsPageView: React.FC<LabsPageViewProps> = ({
               />
 
               <div className="space-y-1.5">
-                <p className="text-xs font-mono text-[#457B9D]">
-                  Device Credential · {deviceRecord.deviceId}
+                <p className="text-xs font-mono text-[#457B9D] flex flex-wrap items-center gap-2">
+                  <span>Device Credential · {deviceRecord.deviceId}</span>
+                  <span className="inline-flex items-center gap-1 text-[#123A57]/80">
+                    <QrCode className="w-3.5 h-3.5 text-[#C7A66A]" />
+                    <span>Verify anytime</span>
+                  </span>
                 </p>
-                <h2 className="font-display text-xl sm:text-2xl font-bold text-[#123A57]">
-                  {deviceRecord.holderName}
-                </h2>
+                <div className="flex flex-wrap items-baseline gap-2.5">
+                  <h2 className="font-display text-xl sm:text-2xl font-bold text-[#123A57]">
+                    {certDisplayName}
+                  </h2>
+                  {!hasAnyCredential && (
+                    <span className="text-xs font-mono text-[#457B9D]">
+                      Unlocks at Level 8
+                    </span>
+                  )}
+                </div>
                 <p className="text-xs sm:text-sm text-[#457B9D] tabular-nums">
                   Level 2 Core: <strong className="text-[#123A57]">{completedCore}/5</strong>
                   {' · '}
                   Level 3 Advanced: <strong className="text-[#123A57]">{completedAdvanced}/5</strong>
                 </p>
+
+                {!hasAnyCredential ? (
+                  <div className="pt-1 space-y-0.5">
+                    <div className="flex flex-wrap items-baseline gap-2 text-xs">
+                      <span className="font-mono line-through text-[#457B9D]/75 tabular-nums">
+                        ₹1,499
+                      </span>
+                      <span className="font-bold text-[#123A57] tabular-nums">
+                        ₹799 launch price
+                      </span>
+                      <span className="text-[#457B9D] font-mono text-[11px] tabular-nums">
+                        · ₹2.19/day · yours for life
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#457B9D]">
+                      One payment. Lifetime credential. Free retake if you don’t pass. · Issued once · verified forever · free retake
+                    </p>
+                  </div>
+                ) : (
+                  <div className="pt-1 flex flex-wrap items-center gap-3 text-xs font-semibold">
+                    <a
+                      href={linkedInCertUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[#123A57] hover:text-[#457B9D] underline-offset-2 hover:underline"
+                    >
+                      <span>Add to LinkedIn</span>
+                      <ExternalLink className="w-3 h-3 text-[#C7A66A]" />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={handleDownloadTranscript}
+                      className="inline-flex items-center gap-1 text-[#123A57] hover:text-[#457B9D] cursor-pointer"
+                    >
+                      <Download className="w-3 h-3 text-[#457B9D]" />
+                      <span>Download transcript</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleGiftMockExam}
+                      className="inline-flex items-center gap-1 text-[#123A57] hover:text-[#457B9D] cursor-pointer"
+                    >
+                      <Gift className="w-3 h-3 text-[#C7A66A]" />
+                      <span>
+                        {giftCopied
+                          ? 'Mock exam link copied'
+                          : 'Gift a classmate a free mock exam'}
+                      </span>
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setShowSkillsMatrix((v) => !v)}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white hover:bg-[#F6FBF8] border border-[#CFE3E2] text-xs font-semibold text-[#123A57] cursor-pointer transition-colors"
-              >
-                <span>Skills Matrix (10)</span>
-                {showSkillsMatrix ? (
-                  <ChevronUp className="w-3.5 h-3.5 text-[#457B9D]" />
-                ) : (
-                  <ChevronDown className="w-3.5 h-3.5 text-[#457B9D]" />
-                )}
-              </button>
+            <div className="flex flex-col items-start md:items-end gap-2">
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setShowSkillsMatrix((v) => !v)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white hover:bg-[#F6FBF8] border border-[#CFE3E2] text-xs font-semibold text-[#123A57] cursor-pointer transition-colors"
+                >
+                  <span>Skills Matrix (10)</span>
+                  {showSkillsMatrix ? (
+                    <ChevronUp className="w-3.5 h-3.5 text-[#457B9D]" />
+                  ) : (
+                    <ChevronDown className="w-3.5 h-3.5 text-[#457B9D]" />
+                  )}
+                </button>
 
-              <button
-                type="button"
-                onClick={onOpenCertificate}
-                className={`qsb-btn-press inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
-                  hasAnyCredential
-                    ? 'bg-[#123A57] hover:bg-[#457B9D] text-white shadow-xs'
-                    : 'bg-[#F6FBF8] hover:bg-[#A8DADC]/35 text-[#123A57] border border-[#CFE3E2] hover:border-[#C7A66A]'
-                }`}
-              >
-                <Award className="w-4 h-4 text-[#C7A66A]" />
-                <span>
-                  {hasAnyCredential
-                    ? 'View Verified Certificate'
-                    : 'Preview Credential Certificate'}
-                </span>
-              </button>
+                <button
+                  type="button"
+                  onClick={onOpenCertificate}
+                  className={`qsb-btn-press inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                    hasAnyCredential
+                      ? 'bg-[#123A57] hover:bg-[#457B9D] text-white shadow-xs'
+                      : 'bg-[#F6FBF8] hover:bg-[#A8DADC]/35 text-[#123A57] border border-[#CFE3E2] hover:border-[#C7A66A]'
+                  }`}
+                >
+                  <Award className="w-4 h-4 text-[#C7A66A]" />
+                  <span>
+                    {hasAnyCredential
+                      ? 'View Verified Certificate'
+                      : 'Preview Credential Certificate'}
+                  </span>
+                </button>
+              </div>
+              <span className="text-[11px] font-mono text-[#457B9D]">
+                Be one of the first 100 certified learners
+              </span>
             </div>
           </div>
 
@@ -312,18 +454,25 @@ export const LabsPageView: React.FC<LabsPageViewProps> = ({
               )}
             </div>
 
-            <button
-              type="button"
-              onClick={() => onStartModuleTest(selectedModule)}
-              className="qsb-btn-press w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-white text-sm font-bold cursor-pointer shadow-xs"
-            >
-              <span>
-                {deviceRecord.completedModules.includes(selectedModule.id)
-                  ? 'Re-open Lab in Studio'
-                  : 'Open in Circuit Studio'}
-              </span>
-              <ArrowRight className="w-4 h-4 text-[#C7A66A]" />
-            </button>
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={() => onStartModuleTest(selectedModule)}
+                className="qsb-btn-press w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-white text-sm font-bold cursor-pointer shadow-xs"
+              >
+                <span>
+                  {deviceRecord.completedModules.includes(selectedModule.id)
+                    ? 'Re-open Lab in Studio'
+                    : 'Open in Circuit Studio'}
+                </span>
+                <ArrowRight className="w-4 h-4 text-[#C7A66A]" />
+              </button>
+              <p className="text-[11px] font-mono text-[#457B9D] text-center tabular-nums">
+                {weeklyAutograderRuns <= FREE_WEEKLY_AUTOGRADER_LIMIT
+                  ? `${weeklyAutograderRuns} of ${FREE_WEEKLY_AUTOGRADER_LIMIT} free runs used this week · Pro = unlimited`
+                  : `${weeklyAutograderRuns} runs used this week (${FREE_WEEKLY_AUTOGRADER_LIMIT} free limit) · Pro = unlimited`}
+              </p>
+            </div>
           </aside>
         </div>
       </div>

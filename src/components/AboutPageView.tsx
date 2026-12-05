@@ -27,13 +27,15 @@ export const AboutPageView: React.FC<AboutPageViewProps> = ({
       onNavigate={onNavigate}
       eyebrow="About Founder"
       heading="B.P.K. Siddharth"
-      subtitle="Founder of Q-Sandbox — making quantum mechanics and circuit intuition visual for students and CBSE classrooms."
+      subtitle="Founder of QSandbox — making quantum mechanics and circuit intuition visual for students and CBSE classrooms."
       primaryAction={{
         label: 'Read Newsletter Dispatches',
+        href: '/careers',
         onClick: () => onNavigate('/careers'),
       }}
       secondaryAction={{
         label: 'Open Circuit Studio',
+        href: '/studio',
         onClick: () => onNavigate('/studio'),
       }}
     >
@@ -48,7 +50,7 @@ export const AboutPageView: React.FC<AboutPageViewProps> = ({
               <h2 className="font-display text-lg font-bold text-[#123A57]">
                 B.P.K. Siddharth
               </h2>
-              <p className="text-xs text-[#457B9D]">Founder, Q-Sandbox</p>
+              <p className="text-xs text-[#457B9D]">Founder, QSandbox</p>
             </div>
           </div>
 
@@ -59,7 +61,7 @@ export const AboutPageView: React.FC<AboutPageViewProps> = ({
             </div>
             <div className="flex items-center gap-2 text-[#123A57]">
               <BookOpen className="w-4 h-4 text-[#457B9D] shrink-0" />
-              <span>Author, Q-Sandbox Quantum Newsletter</span>
+              <span>Author, QSandbox Quantum Newsletter</span>
             </div>
           </div>
 
@@ -96,13 +98,13 @@ export const AboutPageView: React.FC<AboutPageViewProps> = ({
         <div className="lg:col-span-8 space-y-6">
           <div className="space-y-3">
             <h2 className="font-display text-2xl font-bold text-[#123A57]">
-              Why Q-Sandbox Exists
+              Why QSandbox Exists
             </h2>
             <p className="text-sm sm:text-base text-[#457B9D] leading-relaxed">
-              Hi, I’m <strong className="text-[#123A57]">B.P.K. Siddharth</strong>. I created Q-Sandbox so high schoolers, CBSE classrooms, and independent learners can build intuition for superposition, phase interference, entanglement, and error correction directly in a calm browser workspace—before facing steep setup tools or dense equations.
+              Hi, I’m <strong className="text-[#123A57]">B.P.K. Siddharth</strong>. I created QSandbox so high schoolers, CBSE classrooms, and independent learners can build intuition for superposition, phase interference, entanglement, and error correction directly in a calm browser workspace—before facing steep setup tools or dense equations.
             </p>
             <p className="text-sm sm:text-base text-[#457B9D] leading-relaxed">
-              Alongside the interactive 2–4 qubit statevector workbench and 10-lab credential curriculum, I publish the Q-Sandbox Quantum Careers &amp; Research Newsletter to help students map out university tracks and hardware/software roles.
+              Alongside the interactive 2–4 qubit statevector workbench and 10-lab credential curriculum, I publish the QSandbox Quantum Careers &amp; Research Newsletter to help students map out university tracks and hardware/software roles.
             </p>
           </div>
 
@@ -128,14 +130,17 @@ export const AboutPageView: React.FC<AboutPageViewProps> = ({
           </div>
 
           <div className="pt-2">
-            <button
-              type="button"
-              onClick={() => onNavigate('/labs')}
+            <a
+              href="/labs"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/labs');
+              }}
               className="inline-flex items-center gap-2 text-sm font-semibold text-[#123A57] hover:text-[#457B9D] transition-colors cursor-pointer"
             >
               <span>Explore the 10-Lab Quantum Bootcamp</span>
               <ArrowRight className="w-4 h-4 text-[#C7A66A]" />
-            </button>
+            </a>
           </div>
         </div>
       </div>

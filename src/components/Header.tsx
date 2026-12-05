@@ -14,15 +14,21 @@ import {
   Video,
   X,
 } from 'lucide-react';
-import { ExperienceLevel } from '../lib/deviceCredential';
-import { PageId, SITE_ORIGIN } from '../lib/routes';
+import {
+  ExperienceLevel,
+  calculateCertificateProgressPct,
+} from '../lib/deviceCredential';
+import { getCurrentAuthRole } from '../lib/storage';
+import { PageId } from '../lib/routes';
 
 interface HeaderProps {
   activePageId: PageId;
   completedLabsCount: number;
+  completedChaptersCount?: number;
   totalLabsCount: number;
   experienceLevel: ExperienceLevel | null;
   savedIndicatorVisible?: boolean;
+  savedNoticeText?: string;
   onNavigate: (path: string) => void;
   onOpenLevelSelector: () => void;
 }
@@ -140,9 +146,11 @@ const LEVEL_SHORT_LABEL: Record<ExperienceLevel, string> = {
 export const Header: React.FC<HeaderProps> = ({
   activePageId,
   completedLabsCount,
+  completedChaptersCount = 0,
   totalLabsCount,
   experienceLevel,
   savedIndicatorVisible = false,
+  savedNoticeText = 'Saved on this device ✓',
   onNavigate,
   onOpenLevelSelector,
 }) => {
@@ -152,7 +160,12 @@ export const Header: React.FC<HeaderProps> = ({
     'start'
   );
   const [scrolled, setScrolled] = useState(false);
+  const [isTeacherRole, setIsTeacherRole] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    setIsTeacherRole(getCurrentAuthRole() === 'teacher');
+  }, []);
 
   useEffect(() => {
     const onScroll = () => {
@@ -206,6 +219,7 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   const levelBadge = experienceLevel ? LEVEL_SHORT_LABEL[experienceLevel] : 'L0';
+  const certPct = calculateCertificateProgressPct(completedChaptersCount, completedLabsCount);
   const compactHeader = scrolled && activePageId !== 'studio';
 
   return (
@@ -224,21 +238,23 @@ export const Header: React.FC<HeaderProps> = ({
       >
         {/* Brand Wordmark */}
         <a
-          href={`${SITE_ORIGIN}/`}
+          href="/"
           onClick={(e) => {
             e.preventDefault();
             handleLink('/');
           }}
           className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57]"
-          aria-label="Q-Sandbox Home"
+          aria-label="QSandbox Home"
         >
           <img
             src="/assets/aistudio/Q-Sandbox_educational_logo_6b9c2445.png"
             alt=""
-            className="h-8 w-auto object-contain"
+            width={32}
+            height={32}
+            className="h-8 w-8 object-contain"
           />
           <span className="font-display text-lg font-bold tracking-tight text-[#123A57]">
-            Q-Sandbox
+            QSandbox
           </span>
         </a>
 
@@ -270,6 +286,13 @@ export const Header: React.FC<HeaderProps> = ({
                 >
                   <GroupIcon className="w-3.5 h-3.5 text-[#123A57]" />
                   <span>{group.label}</span>
+                  {group.key === 'foryou' && isTeacherRole && (
+                    <span
+                      aria-hidden="true"
+                      title="Educator tools inside"
+                      className="w-1.5 h-1.5 rounded-full bg-[#C7A66A]"
+                    />
+                  )}
                   <ChevronDown
                     className={`w-3.5 h-3.5 transition-transform duration-200 ${
                       isOpen ? 'rotate-180 text-[#C7A66A]' : ''
@@ -286,7 +309,7 @@ export const Header: React.FC<HeaderProps> = ({
                     {group.items.map((item) => {
                       const active = item.id === activePageId;
                       const ItemIcon = item.icon;
-                      const href = item.path ? `${SITE_ORIGIN}${item.path}` : '#';
+                      const href = item.path || '#';
                       return (
                         <a
                           key={`${group.key}-${item.label}`}
@@ -336,7 +359,7 @@ export const Header: React.FC<HeaderProps> = ({
               aria-live="polite"
               className="animate-success-pop hidden xl:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#A8DADC]/30 border border-[#457B9D]/35 text-[11px] font-semibold text-[#123A57]"
             >
-              Saved on this device ✓
+              {savedNoticeText}
             </span>
           )}
 
@@ -351,13 +374,16 @@ export const Header: React.FC<HeaderProps> = ({
               ·
             </span>
             <span>
-              {completedLabsCount}/{totalLabsCount} Labs
+              {completedLabsCount}/{totalLabsCount} Labs · {certPct}% to certificate
             </span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => handleLink('/studio')}
+          <a
+            href="/studio"
+            onClick={(e) => {
+              e.preventDefault();
+              handleLink('/studio');
+            }}
             className={`qsb-btn-press min-h-[44px] inline-flex items-center gap-1 px-3.5 py-2 rounded-xl border text-xs font-bold cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57] ${
               activePageId === 'studio'
                 ? 'bg-[#A8DADC]/35 border-[#457B9D] text-[#123A57] shadow-2xs'
@@ -365,27 +391,33 @@ export const Header: React.FC<HeaderProps> = ({
             }`}
           >
             <span>{activePageId === 'studio' ? 'Studio Active' : 'Open Studio'}</span>
-          </button>
+          </a>
 
-          <button
-            type="button"
-            onClick={() => handleLink('/basics')}
+          <a
+            href="/basics"
+            onClick={(e) => {
+              e.preventDefault();
+              handleLink('/basics');
+            }}
             className="qsb-btn-press min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-white text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57]"
           >
             <span>Start Level 0</span>
             <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A]" />
-          </button>
+          </a>
         </div>
 
         {/* Mobile Menu Trigger */}
         <div className="flex md:hidden items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => handleLink('/basics')}
-            className="min-h-[44px] px-3 py-1.5 rounded-lg bg-[#123A57] text-white text-xs font-bold whitespace-nowrap cursor-pointer"
+          <a
+            href="/basics"
+            onClick={(e) => {
+              e.preventDefault();
+              handleLink('/basics');
+            }}
+            className="min-h-[44px] inline-flex items-center px-3 py-1.5 rounded-lg bg-[#123A57] text-white text-xs font-bold whitespace-nowrap cursor-pointer"
           >
             Start Level 0
-          </button>
+          </a>
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
@@ -418,6 +450,9 @@ export const Header: React.FC<HeaderProps> = ({
                   <span className="inline-flex items-center gap-2">
                     <GroupIcon className="w-4 h-4 text-[#123A57]" />
                     <span>{group.label}</span>
+                    {group.key === 'foryou' && isTeacherRole && (
+                      <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#C7A66A]" />
+                    )}
                   </span>
                   <ChevronDown
                     className={`w-4 h-4 text-[#457B9D] transition-transform ${
@@ -432,7 +467,7 @@ export const Header: React.FC<HeaderProps> = ({
                       return (
                         <a
                           key={`${group.key}-mob-${item.label}`}
-                          href={item.path ? `${SITE_ORIGIN}${item.path}` : '#'}
+                          href={item.path || '#'}
                           onClick={(e) => {
                             e.preventDefault();
                             handleItemActivate(item);
@@ -458,13 +493,16 @@ export const Header: React.FC<HeaderProps> = ({
           })}
 
           <div className="pt-2 flex items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={() => handleLink('/studio')}
+            <a
+              href="/studio"
+              onClick={(e) => {
+                e.preventDefault();
+                handleLink('/studio');
+              }}
               className="flex-1 py-2.5 px-3 rounded-xl bg-[#123A57] text-xs font-bold text-white text-center cursor-pointer"
             >
               Open Studio
-            </button>
+            </a>
             <button
               type="button"
               onClick={() => {
@@ -473,7 +511,7 @@ export const Header: React.FC<HeaderProps> = ({
               }}
               className="flex-1 py-2.5 px-3 rounded-xl border border-[#CFE3E2] bg-white text-xs font-mono text-[#123A57] text-center cursor-pointer"
             >
-              {levelBadge} · {completedLabsCount}/{totalLabsCount} Labs
+              {levelBadge} · {completedLabsCount}/{totalLabsCount} · {certPct}%
             </button>
           </div>
         </div>
