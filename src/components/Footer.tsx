@@ -95,6 +95,33 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                     Lesson Library
                   </a>
                 </li>
+                <li>
+                  <a
+                    href="/tools"
+                    onClick={(e) => handleLink(e, '/tools')}
+                    className="hover:text-[#457B9D] transition-colors"
+                  >
+                    Free Quantum Tools
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/tools/quantum-password-checker"
+                    onClick={(e) => handleLink(e, '/tools/quantum-password-checker')}
+                    className="hover:text-[#457B9D] transition-colors"
+                  >
+                    Password Quantum Checker
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/tools/openqasm-visualizer"
+                    onClick={(e) => handleLink(e, '/tools/openqasm-visualizer')}
+                    className="hover:text-[#457B9D] transition-colors"
+                  >
+                    OpenQASM Visualizer
+                  </a>
+                </li>
               </ul>
             </div>
 

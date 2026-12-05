@@ -149,7 +149,14 @@ export function buildRouteJsonLd(route: RouteConfig): Record<string, unknown> {
     webPageNode,
   ];
 
-  if (route.id === 'home' || route.id === 'studio' || route.id === 'online-quantum-circuit-simulator') {
+  if (
+    route.id === 'home' ||
+    route.id === 'studio' ||
+    route.id === 'online-quantum-circuit-simulator' ||
+    route.id === 'tools' ||
+    route.id === 'quantum-password-checker' ||
+    route.id === 'openqasm-visualizer'
+  ) {
     graph.push(softwareAppNode);
   }
 
@@ -184,6 +191,62 @@ export function buildRouteJsonLd(route: RouteConfig): Record<string, unknown> {
           text: entry.a,
         },
       })),
+    });
+  }
+
+  if (route.id === 'quantum-password-checker') {
+    graph.push({
+      '@type': 'FAQPage',
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: 'Will a quantum computer crack my 12-character password?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'No. Grover’s quantum search algorithm gives a square-root speedup (roughly halving effective bit security), so a strong 14-to-16-character random password remains astronomically hard to brute-force.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'Which encryption algorithms are actually at risk from Shor’s algorithm?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Public-key RSA and Elliptic Curve Cryptography (ECC) are vulnerable once fault-tolerant quantum computers reach millions of physical qubits, which is why NIST standardized ML-KEM and ML-DSA post-quantum algorithms.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'Does this password checker send or store anything I type?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'No. Everything runs locally in your browser memory—only password length and character diversity are inspected to estimate bits of entropy.',
+          },
+        },
+      ],
+    });
+  }
+
+  if (route.id === 'openqasm-visualizer') {
+    graph.push({
+      '@type': 'FAQPage',
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: 'Do I need Qiskit or Python installed to view OpenQASM 2.0 circuits?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'No. QSandbox parses OpenQASM 2.0 gates (h, x, y, z, s, t, cx, measure) directly inside your browser and renders the live wire diagram, Bloch sphere, and 1,000-shot probabilities.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'Can I edit the visualized OpenQASM circuit in Circuit Studio?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Yes. Click Open in Circuit Studio to transfer the parsed qubits and gates directly into QSandbox’s interactive drag-and-drop workbench.',
+          },
+        },
+      ],
     });
   }
 

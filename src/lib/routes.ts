@@ -16,6 +16,9 @@ export type PageId =
   | 'careers'
   | 'about'
   | TopicGuideSlug
+  | 'tools'
+  | 'quantum-password-checker'
+  | 'openqasm-visualizer'
   | 'accessibility'
   | 'notFound';
 
@@ -273,6 +276,56 @@ export const ROUTES: RouteConfig[] = [
     breadcrumbs: [
       { label: 'Home', path: '/' },
       { label: 'Project Ideas', path: '/quantum-computing-project-ideas' },
+    ],
+    indexable: true,
+  },
+  {
+    id: 'tools',
+    canonicalPath: '/tools',
+    aliases: ['/tools'],
+    navLabel: 'Quantum Tools',
+    title: 'Free Quantum Tools & Calculators | QSandbox',
+    description:
+      'Explore free browser quantum tools: test password encryption against Grover and Shor algorithms or convert OpenQASM 2.0 code into live quantum circuits.',
+    keywords:
+      'quantum computing tools online, quantum password checker, openqasm visualizer online, QSandbox tools',
+    breadcrumbs: [
+      { label: 'Home', path: '/' },
+      { label: 'Tools', path: '/tools' },
+    ],
+    indexable: true,
+  },
+  {
+    id: 'quantum-password-checker',
+    canonicalPath: '/tools/quantum-password-checker',
+    aliases: ['/tools/quantum-password-checker', '/quantum-password-checker'],
+    navLabel: 'Quantum Password Checker',
+    title: 'Quantum Password & Shor Risk Checker | QSandbox',
+    description:
+      'Check how Grover and Shor quantum algorithms impact password lengths, AES-128/256, and RSA-2048 encryption. Runs 100% locally in your browser.',
+    keywords:
+      'will quantum computers crack my password, quantum password checker, Grover algorithm password strength, RSA 2048 quantum risk calculator',
+    breadcrumbs: [
+      { label: 'Home', path: '/' },
+      { label: 'Tools', path: '/tools' },
+      { label: 'Quantum Password Checker', path: '/tools/quantum-password-checker' },
+    ],
+    indexable: true,
+  },
+  {
+    id: 'openqasm-visualizer',
+    canonicalPath: '/tools/openqasm-visualizer',
+    aliases: ['/tools/openqasm-visualizer', '/openqasm-visualizer'],
+    navLabel: 'OpenQASM Visualizer',
+    title: 'OpenQASM 2.0 to Circuit Visualizer | QSandbox',
+    description:
+      'Paste OpenQASM 2.0 code to render a live quantum wire diagram, 3D Bloch sphere, and measurement probabilities in your browser with zero setup.',
+    keywords:
+      'openqasm viewer online, openqasm to circuit diagram, qasm visualizer browser, run openqasm without qiskit',
+    breadcrumbs: [
+      { label: 'Home', path: '/' },
+      { label: 'Tools', path: '/tools' },
+      { label: 'OpenQASM Visualizer', path: '/tools/openqasm-visualizer' },
     ],
     indexable: true,
   },

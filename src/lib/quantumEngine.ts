@@ -1487,4 +1487,187 @@ export function detectCircuitMilestone(
   return null;
 }
 
+export interface ParsedOpenQasmResult {
+  numQubits: number;
+  grid: CircuitGrid;
+  gateCount: number;
+  warnings: string[];
+}
+
+export interface OpenQasmExample {
+  id: string;
+  label: string;
+  desc: string;
+  code: string;
+}
+
+export const OPENQASM_EXAMPLES: OpenQasmExample[] = [
+  {
+    id: 'bell',
+    label: 'Bell State (Entanglement)',
+    desc: 'Hadamard + CNOT linking q[0] and q[1] into |00⟩ + |11⟩.',
+    code: `OPENQASM 2.0;\ninclude "qelib1.inc";\nqreg q[2];\ncreg c[2];\nh q[0];\ncx q[0],q[1];\nmeasure q[0] -> c[0];\nmeasure q[1] -> c[1];`,
+  },
+  {
+    id: 'superposition',
+    label: 'Superposition Coin',
+    desc: 'Put q[0] in an equal 50/50 mix of |0⟩ and |1⟩.',
+    code: `OPENQASM 2.0;\ninclude "qelib1.inc";\nqreg q[2];\ncreg c[2];\nh q[0];\nmeasure q[0] -> c[0];`,
+  },
+  {
+    id: 'ghz',
+    label: '3-Qubit GHZ State',
+    desc: 'Entangle three qubits so all three collapse together.',
+    code: `OPENQASM 2.0;\ninclude "qelib1.inc";\nqreg q[3];\ncreg c[3];\nh q[0];\ncx q[0],q[1];\ncx q[1],q[2];\nmeasure q[0] -> c[0];\nmeasure q[1] -> c[1];\nmeasure q[2] -> c[2];`,
+  },
+  {
+    id: 'interference',
+    label: 'Phase Flip (H-Z-H)',
+    desc: 'Cancel |0⟩ amplitude using Z phase interference between H gates.',
+    code: `OPENQASM 2.0;\ninclude "qelib1.inc";\nqreg q[2];\ncreg c[2];\nh q[0];\nz q[0];\nh q[0];\nmeasure q[0] -> c[0];`,
+  },
+];
+
+export function parseOpenQasmToGrid(source: string): ParsedOpenQasmResult {
+  const warnings: string[] = [];
+  const rawLines = source.split(/\r?\n/);
+
+  let requestedQubits = 2;
+  let maxReferencedQubit = 0;
+
+  interface ParsedOp {
+    type: WorkbenchGateType;
+    q: number;
+    targetQubit?: number;
+  }
+  const ops: ParsedOp[] = [];
+
+  for (let i = 0; i < rawLines.length; i++) {
+    const clean = rawLines[i].replace(/\/\/.*$/, '').trim();
+    if (!clean) continue;
+
+    // Ignore headers/declarations cleanly
+    if (
+      /^OPENQASM\b/i.test(clean) ||
+      /^include\b/i.test(clean) ||
+      /^creg\b/i.test(clean) ||
+      /^barrier\b/i.test(clean)
+    ) {
+      continue;
+    }
+
+    const qregMatch = clean.match(/^qreg\s+[a-zA-Z_]\w*\s*\[\s*(\d+)\s*\]\s*;?$/i);
+    if (qregMatch) {
+      const n = parseInt(qregMatch[1], 10);
+      if (n > 4) {
+        warnings.push(`Line ${i + 1}: Studio supports up to 4 qubits; clamped qreg[${n}] to 4.`);
+      }
+      requestedQubits = Math.max(2, Math.min(4, n));
+      continue;
+    }
+
+    const singleMatch = clean.match(
+      /^(h|x|y|z|s|t)\s+[a-zA-Z_]\w*\s*\[\s*(\d+)\s*\]\s*;?$/i
+    );
+    if (singleMatch) {
+      const gateType = singleMatch[1].toUpperCase() as WorkbenchGateType;
+      const q = parseInt(singleMatch[2], 10);
+      if (q < 0 || q >= 4) {
+        warnings.push(`Line ${i + 1}: Qubit index q[${q}] is outside 0–3 range and was skipped.`);
+      } else {
+        maxReferencedQubit = Math.max(maxReferencedQubit, q);
+        ops.push({ type: gateType, q });
+      }
+      continue;
+    }
+
+    const cxMatch = clean.match(
+      /^(?:cx|cnot)\s+[a-zA-Z_]\w*\s*\[\s*(\d+)\s*\]\s*,\s*[a-zA-Z_]\w*\s*\[\s*(\d+)\s*\]\s*;?$/i
+    );
+    if (cxMatch) {
+      const ctrl = parseInt(cxMatch[1], 10);
+      const tgt = parseInt(cxMatch[2], 10);
+      if (ctrl < 0 || ctrl >= 4 || tgt < 0 || tgt >= 4 || ctrl === tgt) {
+        warnings.push(`Line ${i + 1}: Invalid CNOT wires (${ctrl}, ${tgt}) skipped.`);
+      } else {
+        maxReferencedQubit = Math.max(maxReferencedQubit, ctrl, tgt);
+        ops.push({ type: 'CNOT', q: ctrl, targetQubit: tgt });
+      }
+      continue;
+    }
+
+    const measMatch = clean.match(
+      /^measure\s+[a-zA-Z_]\w*\s*\[\s*(\d+)\s*\](?:\s*->\s*[a-zA-Z_]\w*\s*\[\s*\d+\s*\])?\s*;?$/i
+    );
+    if (measMatch) {
+      const q = parseInt(measMatch[1], 10);
+      if (q >= 0 && q < 4) {
+        maxReferencedQubit = Math.max(maxReferencedQubit, q);
+        ops.push({ type: 'M', q });
+      }
+      continue;
+    }
+
+    warnings.push(`Line ${i + 1}: Unsupported or unrecognized instruction ("${clean}").`);
+  }
+
+  const numQubits = Math.max(2, Math.min(4, Math.max(requestedQubits, maxReferencedQubit + 1)));
+  const grid = createEmptyGrid(numQubits, MAX_STEPS);
+  const nextStepPerWire = Array.from({ length: numQubits }, () => 0);
+  let gateCount = 0;
+
+  for (const op of ops) {
+    if (op.type === 'CNOT' && op.targetQubit !== undefined) {
+      let col = Math.max(nextStepPerWire[op.q], nextStepPerWire[op.targetQubit]);
+      while (col < MAX_STEPS) {
+        const ctrlBusy =
+          Boolean(grid[op.q][col]) ||
+          grid.some((r, idx) => idx !== op.q && r[col]?.type === 'CNOT' && r[col]?.targetQubit === op.q);
+        const tgtBusy =
+          Boolean(grid[op.targetQubit][col]) ||
+          grid.some(
+            (r, idx) =>
+              idx !== op.targetQubit &&
+              r[col]?.type === 'CNOT' &&
+              r[col]?.targetQubit === op.targetQubit
+          );
+        if (!ctrlBusy && !tgtBusy) break;
+        col++;
+      }
+      if (col >= MAX_STEPS) {
+        warnings.push(`Circuit exceeded ${MAX_STEPS} visual columns; extra gates were truncated.`);
+        break;
+      }
+      grid[op.q][col] = { type: 'CNOT', targetQubit: op.targetQubit };
+      nextStepPerWire[op.q] = col + 1;
+      nextStepPerWire[op.targetQubit] = col + 1;
+      gateCount++;
+    } else {
+      let col = nextStepPerWire[op.q];
+      while (col < MAX_STEPS) {
+        const busy =
+          Boolean(grid[op.q][col]) ||
+          grid.some((r, idx) => idx !== op.q && r[col]?.type === 'CNOT' && r[col]?.targetQubit === op.q);
+        if (!busy) break;
+        col++;
+      }
+      if (col >= MAX_STEPS) {
+        warnings.push(`Circuit exceeded ${MAX_STEPS} visual columns; extra gates were truncated.`);
+        break;
+      }
+      grid[op.q][col] = { type: op.type };
+      nextStepPerWire[op.q] = col + 1;
+      gateCount++;
+    }
+  }
+
+  return {
+    numQubits,
+    grid,
+    gateCount,
+    warnings,
+  };
+}
+
+
 

@@ -16,6 +16,9 @@ import { InstitutionsPageView } from './components/InstitutionsPageView';
 import { CareersPageView } from './components/CareersPageView';
 import { AboutPageView } from './components/AboutPageView';
 import { TopicGuidePageView } from './components/TopicGuidePageView';
+import { ToolsHubPageView } from './components/ToolsHubPageView';
+import { QuantumPasswordCheckerView } from './components/QuantumPasswordCheckerView';
+import { OpenQasmVisualizerView } from './components/OpenQasmVisualizerView';
 import { AccessibilityPageView } from './components/AccessibilityPageView';
 import { NotFoundPageView } from './components/NotFoundPageView';
 import {
@@ -578,6 +581,20 @@ export default function App({ initialPath }: AppProps = {}) {
     navigateTo('/studio');
   };
 
+  const handleOpenParsedCircuitInStudio = (
+    nextGrid: CircuitGrid,
+    nextNumQubits: number
+  ) => {
+    setRestoredFromLastSession(false);
+    setActiveTestModuleId(null);
+    setTestFeedback(null);
+    setNumQubits(nextNumQubits);
+    setGrid(nextGrid);
+    setInspectQubit(0);
+    setActiveBannerMessage('Loaded OpenQASM circuit into Studio');
+    navigateTo('/studio');
+  };
+
   const handleSelectExperienceLevel = (
     level: ExperienceLevel,
     placement?: PlacementChoice
@@ -878,6 +895,28 @@ export default function App({ initialPath }: AppProps = {}) {
             breadcrumbs={activeRoute.breadcrumbs}
             onNavigate={navigateTo}
             onLaunchPreset={handleLoadPreset}
+          />
+        )}
+
+        {activeRoute.id === 'tools' && (
+          <ToolsHubPageView
+            breadcrumbs={activeRoute.breadcrumbs}
+            onNavigate={navigateTo}
+          />
+        )}
+
+        {activeRoute.id === 'quantum-password-checker' && (
+          <QuantumPasswordCheckerView
+            breadcrumbs={activeRoute.breadcrumbs}
+            onNavigate={navigateTo}
+          />
+        )}
+
+        {activeRoute.id === 'openqasm-visualizer' && (
+          <OpenQasmVisualizerView
+            breadcrumbs={activeRoute.breadcrumbs}
+            onNavigate={navigateTo}
+            onOpenCircuitInStudio={handleOpenParsedCircuitInStudio}
           />
         )}
 
