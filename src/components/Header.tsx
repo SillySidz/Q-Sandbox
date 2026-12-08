@@ -271,11 +271,11 @@ export const Header: React.FC<HeaderProps> = ({
           aria-label="QSandbox Home"
         >
           <img
-            src="/assets/aistudio/Q-Sandbox_educational_logo_6b9c2445.png"
+            src="/qsandbox-favicon.png"
             alt=""
             width={32}
             height={32}
-            className="h-8 w-8 object-contain"
+            className="h-8 w-8 rounded-full object-cover border border-[#CFE3E2]/80 shadow-2xs"
           />
           <span className="font-display text-lg font-bold tracking-tight text-[#123A57]">
             QSandbox

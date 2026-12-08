@@ -26,12 +26,12 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               className="inline-flex items-center gap-2.5 whitespace-nowrap"
             >
               <img
-                src="/assets/aistudio/Q-Sandbox_educational_logo_6b9c2445.png"
+                src="/qsandbox-favicon.png"
                 alt=""
                 width={32}
                 height={32}
                 loading="lazy"
-                className="h-8 w-8 object-contain"
+                className="h-8 w-8 rounded-full object-cover border border-[#CFE3E2]/80"
               />
               <span className="font-display text-lg font-bold text-[#123A57]">
                 QSandbox
