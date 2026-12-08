@@ -52,7 +52,7 @@ export function getCanonicalUrl(canonicalPath: string): string {
 
 export function buildRouteJsonLd(route: RouteConfig): Record<string, unknown> {
   const canonicalUrl = getCanonicalUrl(route.canonicalPath);
-  const logoUrl = `${SITE_ORIGIN}/assets/aistudio/Q-Sandbox_educational_logo_6b9c2445.png`;
+  const logoUrl = `${SITE_ORIGIN}/qsandbox-favicon.png`;
 
   const organizationNode = {
     '@type': 'Organization',
@@ -63,6 +63,8 @@ export function buildRouteJsonLd(route: RouteConfig): Record<string, unknown> {
     logo: {
       '@type': 'ImageObject',
       url: logoUrl,
+      width: 512,
+      height: 512,
     },
     founder: {
       '@type': 'Person',
