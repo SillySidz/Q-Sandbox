@@ -15,7 +15,7 @@ interface AboutFounderSectionProps {
 }
 
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/siddharth-bpk';
-export const INSTAGRAM_URL = 'https://www.instagram.com/asidic.mp3/';
+export const INSTAGRAM_URL = 'https://www.instagram.com/qsandbox.in/';
 
 export const AboutFounderSection: React.FC<AboutFounderSectionProps> = ({
   compact = false,
@@ -86,7 +86,7 @@ export const AboutFounderSection: React.FC<AboutFounderSectionProps> = ({
               >
                 <span className="inline-flex items-center gap-2">
                   <Instagram className="w-4 h-4 text-[#E63946]" />
-                  <span>Instagram · @asidic.mp3</span>
+                  <span>Instagram · @qsandbox.in</span>
                 </span>
                 <ExternalLink className="w-3.5 h-3.5 text-[#457B9D]" />
               </a>
@@ -148,7 +148,7 @@ export const AboutFounderSection: React.FC<AboutFounderSectionProps> = ({
                   rel="noopener noreferrer"
                   className="text-xs font-semibold text-[#457B9D] hover:text-[#1D3557] hover:underline mt-1 block truncate"
                 >
-                  @asidic.mp3
+                  @qsandbox.in
                 </a>
               </div>
             </div>

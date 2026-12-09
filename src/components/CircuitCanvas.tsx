@@ -28,8 +28,8 @@ export const Playhead: React.FC<PlayheadProps> = ({ stepCursor, isPlaying }) => 
           className={`rounded-xl transition-all duration-300 ${
             idx === stepCursor
               ? isPlaying
-                ? 'bg-[#A8DADC]/45 ring-2 ring-[#457B9D]/60'
-                : 'bg-[#A8DADC]/30 ring-1 ring-[#457B9D]/45'
+                ? 'bg-[#A8DADC]/45 dark:bg-[#193A52]/80 ring-2 ring-[#457B9D]/60 dark:ring-[#7FD1D8]/70'
+                : 'bg-[#A8DADC]/30 dark:bg-[#193A52]/55 ring-1 ring-[#457B9D]/45 dark:ring-[#7FD1D8]/50'
               : ''
           }`}
         />
@@ -107,23 +107,23 @@ export const GateSlot: React.FC<GateSlotProps> = ({
       onMouseLeave={() => setSlotHover(false)}
       className={`relative z-10 h-12 min-w-[44px] flex items-center justify-center rounded-xl border transition-all duration-200 ${
         isDragOver
-          ? 'border-[#457B9D] bg-[#A8DADC]/50 scale-105 shadow-sm'
+          ? 'border-[#457B9D] dark:border-[#7FD1D8] bg-[#A8DADC]/50 dark:bg-[#193A52] scale-105 shadow-sm'
           : isFocused
-          ? 'border-[#123A57]/40 bg-white'
+          ? 'border-[#123A57]/40 dark:border-[#7FD1D8]/60 bg-white dark:bg-[#142B3E]'
           : cell || isTargetOfCnot
           ? 'border-transparent'
           : isActivePlayhead
-          ? 'border-[#457B9D]/60 bg-white/95'
+          ? 'border-[#457B9D]/60 dark:border-[#7FD1D8]/60 bg-white/95 dark:bg-[#13283B]'
           : isSuggestedNextSlot
-          ? 'animate-slot-glow bg-white/90'
-          : 'border-[#CFE3E2]/80 bg-white/80 hover:border-[#457B9D] hover:bg-[#A8DADC]/15'
+          ? 'animate-slot-glow bg-white/90 dark:bg-[#13283B]'
+          : 'border-[#CFE3E2]/80 dark:border-[#233D54] bg-white/80 dark:bg-[#0F2030]/85 hover:border-[#457B9D] dark:hover:border-[#7FD1D8] hover:bg-[#A8DADC]/15 dark:hover:bg-[#193A52]/55'
       } ${!isStepEvaluated ? 'opacity-35' : ''}`}
     >
       {connectorStyle && (
         <div
           aria-hidden="true"
           style={connectorStyle}
-          className="animate-cnot-draw absolute left-1/2 -translate-x-1/2 w-[2px] bg-[#457B9D] pointer-events-none z-0 rounded-full"
+          className="animate-cnot-draw absolute left-1/2 -translate-x-1/2 w-[2px] bg-[#457B9D] dark:bg-[#7FD1D8] pointer-events-none z-0 rounded-full"
         />
       )}
 
@@ -143,9 +143,9 @@ export const GateSlot: React.FC<GateSlotProps> = ({
               onFocus={() => onFocusSlot(q, s)}
               aria-label={`CNOT control on q[${q}] targeting q[${cell.targetQubit ?? 0}]. Click to retarget wire.`}
               title="Click ● or ⊕ to cycle target wire"
-              className="qsb-btn-press w-11 h-11 rounded-full bg-white border-2 border-[#123A57] flex items-center justify-center cursor-pointer shadow-xs hover:border-[#C7A66A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57]"
+              className="qsb-btn-press w-11 h-11 rounded-full bg-white dark:bg-[#0F2030] border-2 border-[#123A57] dark:border-[#7FD1D8] flex items-center justify-center cursor-pointer shadow-xs hover:border-[#C7A66A] dark:hover:border-[#DFBF84] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57] dark:focus-visible:ring-[#7FD1D8]"
             >
-              <span className="w-3 h-3 rounded-full bg-[#123A57]" />
+              <span className="w-3 h-3 rounded-full bg-[#123A57] dark:bg-[#7FD1D8]" />
             </button>
             <button
               type="button"
@@ -154,7 +154,7 @@ export const GateSlot: React.FC<GateSlotProps> = ({
                 onRemoveGate(q, s);
               }}
               aria-label={`Remove CNOT at q[${q}] step ${s + 1}`}
-              className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-white border border-[#CFE3E2] text-[#457B9D] hover:text-[#E63946] hover:border-[#E63946] flex items-center justify-center opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity cursor-pointer shadow-2xs"
+              className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-white dark:bg-[#0F2030] border border-[#CFE3E2] dark:border-[#233D54] text-[#457B9D] dark:text-[#9CC3D5] hover:text-[#E63946] dark:hover:text-[#F26D78] hover:border-[#E63946] dark:hover:border-[#F26D78] flex items-center justify-center opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity cursor-pointer shadow-2xs"
             >
               <X className="w-3 h-3" />
             </button>
@@ -171,8 +171,8 @@ export const GateSlot: React.FC<GateSlotProps> = ({
               onFocus={() => onFocusSlot(q, s)}
               aria-label={`${gateMeta?.name || cell.type} gate on q[${q}] step ${s + 1}. Click to remove.`}
               title={`Click to remove ${gateMeta?.name || cell.type}`}
-              className={`qsb-btn-press w-11 h-11 rounded-xl border-2 font-mono text-sm font-bold flex items-center justify-center cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57] ${
-                gateMeta?.slotClass || 'border-[#123A57] bg-[#123A57] text-white'
+              className={`qsb-btn-press w-11 h-11 rounded-xl border-2 font-mono text-sm font-bold flex items-center justify-center cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57] dark:focus-visible:ring-[#7FD1D8] ${
+                gateMeta?.slotClass || 'border-[#123A57] dark:border-[#7FD1D8] bg-[#123A57] dark:bg-[#2F6F95] text-white'
               }`}
             >
               {cell.type}
@@ -189,7 +189,7 @@ export const GateSlot: React.FC<GateSlotProps> = ({
           onFocus={() => onFocusSlot(q, s)}
           aria-label={`CNOT target on q[${q}]. Click to cycle target wire.`}
           title="Click to cycle target wire"
-          className="qsb-btn-press relative z-10 w-11 h-11 rounded-full border-2 border-[#457B9D] bg-[#CDEBFF]/55 text-[#123A57] font-mono text-base font-bold flex items-center justify-center cursor-pointer hover:border-[#C7A66A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57]"
+          className="qsb-btn-press relative z-10 w-11 h-11 rounded-full border-2 border-[#457B9D] dark:border-[#7FD1D8] bg-[#CDEBFF]/55 dark:bg-[#193A52] text-[#123A57] dark:text-[#EBF5F7] font-mono text-base font-bold flex items-center justify-center cursor-pointer hover:border-[#C7A66A] dark:hover:border-[#DFBF84] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57] dark:focus-visible:ring-[#7FD1D8]"
         >
           ⊕
         </button>
@@ -202,12 +202,12 @@ export const GateSlot: React.FC<GateSlotProps> = ({
           }}
           onFocus={() => onFocusSlot(q, s)}
           aria-label={`Place ${selectedGate} on q[${q}] step ${s + 1}`}
-          className="w-full h-full flex items-center justify-center text-[#94B3BC] hover:text-[#123A57] text-sm font-mono font-bold cursor-pointer transition-colors rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57]"
+          className="w-full h-full flex items-center justify-center text-[#94B3BC] dark:text-[#5B7D92] hover:text-[#123A57] dark:hover:text-[#7FD1D8] text-sm font-mono font-bold cursor-pointer transition-colors rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57] dark:focus-visible:ring-[#7FD1D8]"
         >
           {ghostMeta ? (
             <span
               aria-hidden="true"
-              className="w-9 h-9 rounded-lg border border-dashed border-[#457B9D]/65 bg-[#A8DADC]/20 text-[#123A57]/65 font-mono text-xs font-bold flex items-center justify-center pointer-events-none animate-panel-enter"
+              className="w-9 h-9 rounded-lg border border-dashed border-[#457B9D]/65 dark:border-[#7FD1D8]/65 bg-[#A8DADC]/20 dark:bg-[#193A52]/65 text-[#123A57]/65 dark:text-[#7FD1D8] font-mono text-xs font-bold flex items-center justify-center pointer-events-none animate-panel-enter"
             >
               {ghostMeta.symbol}
             </span>
@@ -266,10 +266,10 @@ export const CircuitCanvas: React.FC<CircuitCanvasProps> = ({
   const hasAnyGates = grid.some((row) => row.some((cell) => cell !== null));
 
   return (
-    <div className="rounded-2xl border border-[#CFE3E2] bg-[#F6FBF8]/95 p-3.5 sm:p-4 overflow-x-auto flex-1 flex flex-col justify-center">
+    <div className="rounded-2xl border border-[#CFE3E2] dark:border-[#233D54] bg-[#F6FBF8]/95 dark:bg-[#0B1826]/95 p-3.5 sm:p-4 overflow-x-auto flex-1 flex flex-col justify-center">
       <div className="min-w-[490px] space-y-2.5 relative">
         {/* Step Time Axis */}
-        <div className="grid grid-cols-[68px_repeat(8,minmax(44px,1fr))] items-center gap-1.5 text-[11px] font-mono text-[#457B9D]">
+        <div className="grid grid-cols-[68px_repeat(8,minmax(44px,1fr))] items-center gap-1.5 text-[11px] font-mono text-[#457B9D] dark:text-[#9CC3D5]">
           <span className="pl-1 font-semibold">Wires</span>
           {Array.from({ length: MAX_STEPS }, (_, s) => {
             const active = stepCursor !== null && stepCursor === s;
@@ -281,8 +281,8 @@ export const CircuitCanvas: React.FC<CircuitCanvasProps> = ({
                 title={`Inspect state after step t${s + 1}`}
                 className={`min-h-[32px] text-center py-1 rounded-lg transition-colors cursor-pointer tabular-nums font-semibold ${
                   active
-                    ? 'bg-[#123A57] text-white'
-                    : 'hover:bg-white hover:text-[#123A57]'
+                    ? 'bg-[#123A57] dark:bg-[#2F6F95] text-white'
+                    : 'hover:bg-white dark:hover:bg-[#13283B] hover:text-[#123A57] dark:hover:text-[#EBF5F7]'
                 }`}
               >
                 t{s + 1}
@@ -308,8 +308,8 @@ export const CircuitCanvas: React.FC<CircuitCanvasProps> = ({
                   title={`Inspect q[${q}] on Bloch sphere`}
                   className={`qsb-btn-press min-h-[44px] text-left font-mono text-xs px-2.5 py-2 rounded-xl transition-colors cursor-pointer whitespace-nowrap tabular-nums border ${
                     inspectQubit === q
-                      ? 'bg-[#A8DADC]/45 border-[#457B9D] text-[#123A57] font-bold shadow-2xs'
-                      : 'bg-white/75 border-[#CFE3E2] text-[#457B9D] hover:text-[#123A57] hover:border-[#457B9D]'
+                      ? 'bg-[#A8DADC]/45 dark:bg-[#193A52] border-[#457B9D] dark:border-[#7FD1D8] text-[#123A57] dark:text-[#EBF5F7] font-bold shadow-2xs'
+                      : 'bg-white/75 dark:bg-[#0F2030] border-[#CFE3E2] dark:border-[#233D54] text-[#457B9D] dark:text-[#9CC3D5] hover:text-[#123A57] dark:hover:text-[#EBF5F7] hover:border-[#457B9D] dark:hover:border-[#7FD1D8]'
                   }`}
                 >
                   q[{q}] |0⟩
@@ -319,7 +319,7 @@ export const CircuitCanvas: React.FC<CircuitCanvasProps> = ({
                 <div
                   aria-hidden="true"
                   className={`absolute left-[72px] right-2 top-1/2 -translate-y-1/2 h-[2px] pointer-events-none z-0 transition-all duration-300 ${
-                    wireActive ? 'bg-[#457B9D]/55' : 'bg-[#CFE3E2]'
+                    wireActive ? 'bg-[#457B9D]/55 dark:bg-[#7FD1D8]/55' : 'bg-[#CFE3E2] dark:bg-[#233D54]'
                   }`}
                 />
 
@@ -416,15 +416,15 @@ export const CircuitCanvas: React.FC<CircuitCanvasProps> = ({
 
         {/* Warm Empty-State Prompt */}
         {!hasAnyGates && (
-          <div className="rounded-xl bg-white border border-[#CFE3E2] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs font-medium text-[#123A57]">
+          <div className="rounded-xl bg-white dark:bg-[#0F2030] border border-[#CFE3E2] dark:border-[#233D54] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs font-medium text-[#123A57] dark:text-[#EBF5F7]">
             <div className="flex items-center gap-2">
-              <Sparkles className="w-3.5 h-3.5 text-[#C7A66A] shrink-0" />
+              <Sparkles className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#DFBF84] shrink-0" />
               <span>Your certificate portfolio starts with one circuit.</span>
             </div>
             <button
               type="button"
               onClick={() => onPlaceGate(0, 0, 'H')}
-              className="qsb-btn-press min-h-[44px] px-3.5 py-1.5 rounded-xl bg-[#A8DADC]/40 hover:bg-[#A8DADC]/65 border border-[#457B9D]/45 text-xs font-bold text-[#123A57] cursor-pointer"
+              className="qsb-btn-press min-h-[44px] px-3.5 py-1.5 rounded-xl bg-[#A8DADC]/40 dark:bg-[#193A52] hover:bg-[#A8DADC]/65 dark:hover:bg-[#2F6F95] border border-[#457B9D]/45 dark:border-[#7FD1D8]/50 text-xs font-bold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
             >
               Drop H on q[0]
             </button>

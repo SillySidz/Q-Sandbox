@@ -491,4 +491,187 @@ export function formatCertificateHolderName(rawName: string | null | undefined):
   return cleaned;
 }
 
+export type ThemeMode = 'light' | 'dark';
 
+const THEME_STORAGE_KEY = 'qsandbox_theme_v1';
+
+export function loadThemeMode(): ThemeMode {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
+    return 'light';
+  }
+  try {
+    return localStorage.getItem(THEME_STORAGE_KEY) === 'dark' ? 'dark' : 'light';
+  } catch {
+    return 'light';
+  }
+}
+
+export function saveThemeMode(mode: ThemeMode): void {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
+    return;
+  }
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, mode);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export type ProfileRole = 'Student' | 'Educator' | 'Self-Learner' | 'Researcher';
+export type AvatarStyle = 'navy' | 'cyan' | 'gold' | 'violet' | 'emerald';
+export type AccentPalette = 'ocean' | 'gold' | 'cobalt' | 'emerald';
+export type FontScale = 'compact' | 'comfortable' | 'large';
+
+export interface UserProfilePreferences {
+  roleLabel: ProfileRole;
+  gradeOrOrg: string;
+  bio: string;
+  avatarStyle: AvatarStyle;
+  accentPalette: AccentPalette;
+  fontScale: FontScale;
+  weeklyGoalLabs: number;
+}
+
+export const DEFAULT_PROFILE_PREFERENCES: UserProfilePreferences = {
+  roleLabel: 'Student',
+  gradeOrOrg: '',
+  bio: '',
+  avatarStyle: 'navy',
+  accentPalette: 'ocean',
+  fontScale: 'comfortable',
+  weeklyGoalLabs: 3,
+};
+
+const PROFILE_PREFS_KEY = 'qsandbox_profile_prefs_v1';
+const DAILY_ACTIVITY_KEY = 'qsandbox_daily_activity_v1';
+
+export function loadProfilePreferences(): UserProfilePreferences {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
+    return { ...DEFAULT_PROFILE_PREFERENCES };
+  }
+  try {
+    const raw = localStorage.getItem(PROFILE_PREFS_KEY);
+    if (!raw) return { ...DEFAULT_PROFILE_PREFERENCES };
+    const parsed = JSON.parse(raw) as Partial<UserProfilePreferences>;
+    return {
+      roleLabel:
+        parsed.roleLabel === 'Educator' ||
+        parsed.roleLabel === 'Self-Learner' ||
+        parsed.roleLabel === 'Researcher'
+          ? parsed.roleLabel
+          : 'Student',
+      gradeOrOrg: typeof parsed.gradeOrOrg === 'string' ? parsed.gradeOrOrg.slice(0, 64) : '',
+      bio: typeof parsed.bio === 'string' ? parsed.bio.slice(0, 180) : '',
+      avatarStyle:
+        parsed.avatarStyle === 'cyan' ||
+        parsed.avatarStyle === 'gold' ||
+        parsed.avatarStyle === 'violet' ||
+        parsed.avatarStyle === 'emerald'
+          ? parsed.avatarStyle
+          : 'navy',
+      accentPalette:
+        parsed.accentPalette === 'gold' ||
+        parsed.accentPalette === 'cobalt' ||
+        parsed.accentPalette === 'emerald'
+          ? parsed.accentPalette
+          : 'ocean',
+      fontScale:
+        parsed.fontScale === 'compact' || parsed.fontScale === 'large'
+          ? parsed.fontScale
+          : 'comfortable',
+      weeklyGoalLabs:
+        typeof parsed.weeklyGoalLabs === 'number' &&
+        parsed.weeklyGoalLabs >= 1 &&
+        parsed.weeklyGoalLabs <= 10
+          ? Math.round(parsed.weeklyGoalLabs)
+          : 3,
+    };
+  } catch {
+    return { ...DEFAULT_PROFILE_PREFERENCES };
+  }
+}
+
+export function saveProfilePreferences(prefs: UserProfilePreferences): void {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
+    return;
+  }
+  try {
+    localStorage.setItem(PROFILE_PREFS_KEY, JSON.stringify(prefs));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function loadDailyActivityLog(): Record<string, number> {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
+    return {};
+  }
+  try {
+    const raw = localStorage.getItem(DAILY_ACTIVITY_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    const clean: Record<string, number> = {};
+    for (const [k, v] of Object.entries(parsed)) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(k) && typeof v === 'number' && v > 0) {
+        clean[k] = v;
+      }
+    }
+    return clean;
+  } catch {
+    return {};
+  }
+}
+
+export function recordDailyActivityEvent(amount = 1): Record<string, number> {
+  const existing = loadDailyActivityLog();
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
+    return existing;
+  }
+  const todayKey = formatLocalIsoDate(new Date());
+  const next: Record<string, number> = {
+    ...existing,
+    [todayKey]: (existing[todayKey] || 0) + Math.max(1, amount),
+  };
+  // Keep recent 60 days so localStorage stays lean
+  const sortedKeys = Object.keys(next).sort();
+  if (sortedKeys.length > 60) {
+    for (const oldKey of sortedKeys.slice(0, sortedKeys.length - 60)) {
+      delete next[oldKey];
+    }
+  }
+  try {
+    localStorage.setItem(DAILY_ACTIVITY_KEY, JSON.stringify(next));
+  } catch {
+    // Ignore storage errors
+  }
+  return next;
+}
+
+export function getInitialsFromName(rawName: string | null | undefined): string {
+  const cleaned = (rawName || '').trim();
+  if (!cleaned || cleaned === 'Quantum Explorer') return 'QE';
+  const parts = cleaned.split(/\s+/).filter(Boolean);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+export function resetAllLocalQSandboxData(): void {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') return;
+  try {
+    const keysToRemove = [
+      STORAGE_KEY,
+      LEGACY_COMPLETED_KEY,
+      EXPERIENCE_LEVEL_KEY,
+      PLACEMENT_CHOICE_KEY,
+      COMPLETED_CHAPTERS_KEY,
+      LAST_ACTIVITY_KEY,
+      SAVED_CIRCUIT_KEY,
+      STREAK_STORAGE_KEY,
+      AUTOGRADER_RUNS_KEY,
+      DAILY_ACTIVITY_KEY,
+    ];
+    keysToRemove.forEach((k) => localStorage.removeItem(k));
+  } catch {
+    // Ignore storage errors
+  }
+}

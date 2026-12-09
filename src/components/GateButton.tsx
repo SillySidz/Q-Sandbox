@@ -47,10 +47,10 @@ export const GateTile: React.FC<GateTileProps> = ({
       onMouseLeave={() => onInspectHover?.(null)}
       onFocus={() => onInspectHover?.(gate.type)}
       onBlur={() => onInspectHover?.(null)}
-      className={`qsb-btn-press group relative w-full min-h-[60px] flex items-center justify-between gap-2.5 px-3 py-2 rounded-2xl border text-left cursor-grab active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57] ${
+      className={`qsb-btn-press group relative w-full min-h-[60px] flex items-center justify-between gap-2.5 px-3 py-2 rounded-2xl border text-left cursor-grab active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57] dark:focus-visible:ring-[#7FD1D8] ${
         isSelected
-          ? 'bg-[#A8DADC]/35 border-[#457B9D] ring-2 ring-[#A8DADC]/65 shadow-sm'
-          : `${gate.tileBgClass} bg-white/90`
+          ? 'bg-[#A8DADC]/35 dark:bg-[#193A52] border-[#457B9D] dark:border-[#7FD1D8] ring-2 ring-[#A8DADC]/65 dark:ring-[#7FD1D8]/35 shadow-sm'
+          : `${gate.tileBgClass} bg-white/90 dark:bg-[#0F2030]/90`
       } ${shortcutFlash ? 'scale-[1.02]' : ''}`}
     >
       <div className="flex items-center gap-2.5 min-w-0">
@@ -64,10 +64,10 @@ export const GateTile: React.FC<GateTileProps> = ({
 
         {/* Never-Truncated Full Name + Quiet Category */}
         <div className="min-w-0">
-          <div className="text-[13px] font-bold text-[#123A57] leading-tight whitespace-nowrap">
+          <div className="text-[13px] font-bold text-[#123A57] dark:text-[#EBF5F7] leading-tight whitespace-nowrap">
             {gate.name}
           </div>
-          <div className="text-[11px] text-[#457B9D] leading-tight mt-0.5 capitalize">
+          <div className="text-[11px] text-[#457B9D] dark:text-[#9CC3D5] leading-tight mt-0.5 capitalize">
             {gate.category}
           </div>
         </div>
@@ -78,8 +78,8 @@ export const GateTile: React.FC<GateTileProps> = ({
         aria-hidden="true"
         className={`w-6 h-6 rounded-lg border font-mono text-[11px] font-bold flex items-center justify-center shrink-0 transition-colors ${
           isSelected
-            ? 'bg-[#123A57] text-white border-[#123A57]'
-            : 'bg-white/85 text-[#457B9D] border-[#CFE3E2] group-hover:border-[#457B9D] group-hover:text-[#123A57]'
+            ? 'bg-[#123A57] dark:bg-[#2F6F95] text-white border-[#123A57] dark:border-[#7FD1D8]'
+            : 'bg-white/85 dark:bg-[#0B1826] text-[#457B9D] dark:text-[#9CC3D5] border-[#CFE3E2] dark:border-[#233D54] group-hover:border-[#457B9D] dark:group-hover:border-[#7FD1D8] group-hover:text-[#123A57] dark:group-hover:text-[#EBF5F7]'
         }`}
       >
         {gate.shortcutKey}

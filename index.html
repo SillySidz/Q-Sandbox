@@ -66,8 +66,27 @@
     />
 
     <script id="qsandbox-ld-json" type="application/ld+json">{}</script>
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem('qsandbox_theme_v1') === 'dark') {
+            document.documentElement.classList.add('dark');
+          }
+          var rawPrefs = localStorage.getItem('qsandbox_profile_prefs_v1');
+          if (rawPrefs) {
+            var parsed = JSON.parse(rawPrefs);
+            if (parsed.fontScale) {
+              document.documentElement.dataset.fontScale = parsed.fontScale;
+            }
+            if (parsed.accentPalette) {
+              document.documentElement.dataset.accent = parsed.accentPalette;
+            }
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="bg-[#F6FBF8] text-[#123A57] antialiased font-sans selection:bg-[#A8DADC]/70 selection:text-[#123A57]">
+  <body class="bg-[#F6FBF8] dark:bg-[#08131E] text-[#123A57] dark:text-[#EBF5F7] antialiased font-sans transition-colors duration-200 selection:bg-[#A8DADC]/70 selection:text-[#123A57] dark:selection:bg-[#457B9D]/60 dark:selection:text-[#EBF5F7]">
     <div id="root"><!--ssr-outlet--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

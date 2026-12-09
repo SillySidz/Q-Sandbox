@@ -15,6 +15,7 @@ import { LearnPageView } from './components/LearnPageView';
 import { InstitutionsPageView } from './components/InstitutionsPageView';
 import { CareersPageView } from './components/CareersPageView';
 import { AboutPageView } from './components/AboutPageView';
+import { ProfilePageView } from './components/ProfilePageView';
 import { TopicGuidePageView } from './components/TopicGuidePageView';
 import { ToolsHubPageView } from './components/ToolsHubPageView';
 import { QuantumPasswordCheckerView } from './components/QuantumPasswordCheckerView';
@@ -36,12 +37,15 @@ import {
 } from './lib/quantumEngine';
 import {
   CareerAccessRecord,
+  DEFAULT_PROFILE_PREFERENCES,
   DEFAULT_UX_PREFERENCES,
   DeviceBootcampRecord,
   ExperienceLevel,
   LastActivitySnapshot,
   PlacementChoice,
   StreakState,
+  ThemeMode,
+  UserProfilePreferences,
   UserUxPreferences,
   createDefaultDeviceBootcampRecord,
   createDefaultStreakState,
@@ -51,19 +55,26 @@ import {
   loadAndRecordDailyStreak,
   loadCareerAccessRecord,
   loadCompletedChapters,
+  loadDailyActivityLog,
   loadDeviceBootcampRecord,
   loadExperienceLevel,
   loadLastActivity,
   loadPlacementChoice,
+  loadProfilePreferences,
   loadSavedCircuit,
+  loadThemeMode,
   loadUxPreferences,
   loadWeeklyAutograderRuns,
+  recordDailyActivityEvent,
+  resetAllLocalQSandboxData,
   saveCircuitSnapshot,
   saveCompletedChapters,
   saveDeviceBootcampRecord,
   saveExperienceLevel,
   saveLastActivity,
   savePlacementChoice,
+  saveProfilePreferences,
+  saveThemeMode,
   saveUxPreferences,
 } from './lib/deviceCredential';
 import { playUiSound } from './lib/soundEffects';
@@ -129,6 +140,10 @@ export default function App({ initialPath }: AppProps = {}) {
   const [uxPrefs, setUxPrefs] = useState<UserUxPreferences>(() => ({
     ...DEFAULT_UX_PREFERENCES,
   }));
+  const [profilePrefs, setProfilePrefs] = useState<UserProfilePreferences>(() => ({
+    ...DEFAULT_PROFILE_PREFERENCES,
+  }));
+  const [dailyActivityLog, setDailyActivityLog] = useState<Record<string, number>>({});
 
   const [isClient, setIsClient] = useState<boolean>(false);
   const hasHydratedRef = useRef<boolean>(false);
@@ -155,6 +170,7 @@ export default function App({ initialPath }: AppProps = {}) {
   const [lastCompletedClause, setLastCompletedClause] = useState<string | null>(
     null
   );
+  const [themeMode, setThemeMode] = useState<ThemeMode>('light');
   const [savedIndicatorVisible, setSavedIndicatorVisible] =
     useState<boolean>(false);
   const savedTimerRef = useRef<number | null>(null);
@@ -194,8 +210,11 @@ export default function App({ initialPath }: AppProps = {}) {
     setCompletedChapters(loadCompletedChapters());
     setLastActivity(loadLastActivity());
     setUxPrefs(loadUxPreferences());
+    setProfilePrefs(loadProfilePreferences());
+    setDailyActivityLog(loadDailyActivityLog());
     setStreakState(loadAndRecordDailyStreak());
     setWeeklyAutograderRuns(loadWeeklyAutograderRuns().usedCount);
+    setThemeMode(loadThemeMode());
 
     const shared = parseShareableCircuitFromUrl(window.location.search);
     if (shared) {
@@ -226,6 +245,17 @@ export default function App({ initialPath }: AppProps = {}) {
     hasHydratedRef.current = true;
   }, []);
 
+  // Sync Theme Mode to localStorage & html.dark class
+  useEffect(() => {
+    if (!hasHydratedRef.current) return;
+    document.documentElement.classList.toggle('dark', themeMode === 'dark');
+    saveThemeMode(themeMode);
+  }, [themeMode]);
+
+  const handleToggleTheme = useCallback(() => {
+    setThemeMode((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
+
   // Sync UX Preferences to localStorage & document motion attribute
   useEffect(() => {
     if (!hasHydratedRef.current) return;
@@ -233,12 +263,43 @@ export default function App({ initialPath }: AppProps = {}) {
     document.documentElement.dataset.motion = uxPrefs.motionIntensity;
   }, [uxPrefs]);
 
+  // Sync Profile Preferences (font scale + accent palette + identity)
+  useEffect(() => {
+    if (!hasHydratedRef.current) return;
+    saveProfilePreferences(profilePrefs);
+    document.documentElement.dataset.fontScale = profilePrefs.fontScale;
+    document.documentElement.dataset.accent = profilePrefs.accentPalette;
+  }, [profilePrefs]);
+
   const handleUpdateUxPrefs = useCallback(
     (patch: Partial<UserUxPreferences>) => {
       setUxPrefs((prev) => ({ ...prev, ...patch }));
+      triggerSavedNotice();
     },
-    []
+    [triggerSavedNotice]
   );
+
+  const handleUpdateProfilePrefs = useCallback(
+    (patch: Partial<UserProfilePreferences>) => {
+      setProfilePrefs((prev) => ({ ...prev, ...patch }));
+      triggerSavedNotice();
+    },
+    [triggerSavedNotice]
+  );
+
+  const handleResetAllLocalData = useCallback(() => {
+    resetAllLocalQSandboxData();
+    const freshDevice = loadDeviceBootcampRecord();
+    setDeviceRecord(freshDevice);
+    setCompletedChapters([]);
+    setLastActivity(null);
+    setExperienceLevel(null);
+    setPlacementChoice(null);
+    setWeeklyAutograderRuns(0);
+    setDailyActivityLog({});
+    setStreakState(loadAndRecordDailyStreak());
+    triggerSavedNotice('Progress cleared on this device');
+  }, [triggerSavedNotice]);
 
   const recordActivity = useCallback(
     (
@@ -467,11 +528,13 @@ export default function App({ initialPath }: AppProps = {}) {
     if (!activeTestModule) return;
     const updatedRuns = incrementWeeklyAutograderRuns();
     setWeeklyAutograderRuns(updatedRuns.usedCount);
+    setDailyActivityLog(recordDailyActivityEvent(1));
 
     const result = evaluateLabWithGentleGuidance(activeTestModule, grid, numQubits);
     setTestFeedback(result);
 
     if (result.passed) {
+      setDailyActivityLog(recordDailyActivityEvent(2));
       setJustPassedLabKey((k) => k + 1);
       playUiSound('success', uxPrefs.soundEnabled);
       triggerSavedNotice('Saved on this device ✓ · +50 XP · 2% closer to your certificate');
@@ -649,6 +712,7 @@ export default function App({ initialPath }: AppProps = {}) {
       return next;
     });
     if (isAdding) {
+      setDailyActivityLog(recordDailyActivityEvent(2));
       setLastCompletedClause('+50 XP · 2% closer to your certificate');
       triggerSavedNotice('Saved on this device ✓ · +50 XP · 2% closer to your certificate');
     } else {
@@ -685,7 +749,7 @@ export default function App({ initialPath }: AppProps = {}) {
 
   return (
     <div
-      className={`bg-[#F6FBF8] text-[#123A57] flex flex-col font-sans antialiased ${
+      className={`bg-[#F6FBF8] dark:bg-[#08131E] text-[#123A57] dark:text-[#EBF5F7] flex flex-col font-sans antialiased transition-colors duration-200 ${
         isStudioRoute ? 'min-h-screen lg:h-screen lg:overflow-hidden' : 'min-h-screen'
       }`}
     >
@@ -693,7 +757,7 @@ export default function App({ initialPath }: AppProps = {}) {
       <div className="sr-only focus-within:not-sr-only focus-within:fixed focus-within:top-2 focus-within:left-2 focus-within:z-50 focus-within:flex focus-within:gap-2">
         <a
           href="#main-workspace"
-          className="px-4 py-2.5 rounded-xl bg-[#123A57] text-white text-xs font-bold shadow-lg"
+          className="px-4 py-2.5 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] text-white text-xs font-bold shadow-lg"
         >
           Skip to main content
         </a>
@@ -716,6 +780,10 @@ export default function App({ initialPath }: AppProps = {}) {
           completedChaptersCount={completedChapters.length}
           totalLabsCount={BOOTCAMP_MODULES.length}
           experienceLevel={experienceLevel}
+          holderName={deviceRecord.holderName}
+          avatarStyle={profilePrefs.avatarStyle}
+          themeMode={themeMode}
+          onToggleTheme={handleToggleTheme}
           savedIndicatorVisible={savedIndicatorVisible}
           savedNoticeText={savedNoticeText}
           onNavigate={navigateTo}
@@ -796,6 +864,8 @@ export default function App({ initialPath }: AppProps = {}) {
           <StudioPageView
             breadcrumbs={activeRoute.breadcrumbs}
             onNavigate={navigateTo}
+            themeMode={themeMode}
+            onToggleTheme={handleToggleTheme}
             numQubits={numQubits}
             grid={grid}
             inspectQubit={inspectQubit}
@@ -886,6 +956,34 @@ export default function App({ initialPath }: AppProps = {}) {
           <AboutPageView
             breadcrumbs={activeRoute.breadcrumbs}
             onNavigate={navigateTo}
+          />
+        )}
+
+        {activeRoute.id === 'profile' && (
+          <ProfilePageView
+            breadcrumbs={activeRoute.breadcrumbs}
+            onNavigate={navigateTo}
+            deviceRecord={deviceRecord}
+            completedChapters={completedChapters}
+            experienceLevel={experienceLevel}
+            streakState={streakState}
+            weeklyAutograderRuns={weeklyAutograderRuns}
+            dailyActivityLog={dailyActivityLog}
+            themeMode={themeMode}
+            uxPrefs={uxPrefs}
+            profilePrefs={profilePrefs}
+            onToggleTheme={handleToggleTheme}
+            onUpdateHolderName={handleUpdateHolderName}
+            onUpdateProfilePrefs={handleUpdateProfilePrefs}
+            onUpdateUxPrefs={handleUpdateUxPrefs}
+            onChangeExperienceLevel={(lvl) => {
+              setExperienceLevel(lvl);
+              saveExperienceLevel(lvl);
+              triggerSavedNotice();
+            }}
+            onStartModuleTest={handleStartModuleTest}
+            onOpenCertificate={() => setIsCertificateOpen(true)}
+            onResetAllData={handleResetAllLocalData}
           />
         )}
 

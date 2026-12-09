@@ -37,7 +37,7 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="#CFE3E2"
+          className="stroke-[#CFE3E2] dark:stroke-[#233D54]"
           strokeOpacity="0.6"
           strokeWidth={strokeWidth}
         />
@@ -46,7 +46,7 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="#123A57"
+          className="stroke-[#123A57] dark:stroke-[#7FD1D8]"
           strokeWidth={strokeWidth}
           strokeLinecap="round"
           strokeDasharray={circumference}
@@ -58,10 +58,10 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
       </svg>
 
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <span className="font-mono text-lg font-bold tabular-nums text-[#123A57]">
+        <span className="font-mono text-lg font-bold tabular-nums text-[#123A57] dark:text-[#EBF5F7]">
           {pct}%
         </span>
-        <span className="text-[11px] font-mono text-[#457B9D] tabular-nums">
+        <span className="text-[11px] font-mono text-[#457B9D] dark:text-[#9CC3D5] tabular-nums">
           {completed}/{total}
         </span>
       </div>

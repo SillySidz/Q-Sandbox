@@ -12,12 +12,14 @@ import {
   Link2,
   Maximize2,
   Minimize2,
+  Moon,
   Pause,
   Play,
   SlidersHorizontal,
   Sparkles,
   StepBack,
   StepForward,
+  Sun,
   Volume2,
   VolumeX,
   X,
@@ -26,6 +28,7 @@ import {
 import {
   FREE_WEEKLY_AUTOGRADER_LIMIT,
   MotionIntensity,
+  ThemeMode,
   UserUxPreferences,
 } from '../lib/deviceCredential';
 import {
@@ -84,6 +87,8 @@ interface StudioPageViewProps {
   savedIndicatorVisible: boolean;
   isFocusMode: boolean;
   onToggleFocusMode: () => void;
+  themeMode?: ThemeMode;
+  onToggleTheme?: () => void;
   justPassedLabKey: number;
   weeklyAutograderRuns?: number;
   onChangeNumQubits: (count: number) => void;
@@ -235,6 +240,8 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
   savedIndicatorVisible,
   isFocusMode,
   onToggleFocusMode,
+  themeMode = 'light',
+  onToggleTheme,
   justPassedLabKey,
   weeklyAutograderRuns = 0,
   onChangeNumQubits,
@@ -964,25 +971,25 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
       {/* Top Studio Header Toolbar */}
       <div className="qsb-glass rounded-2xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0 relative z-20">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-[#A8DADC]/35 border border-[#457B9D]/40 flex items-center justify-center shrink-0">
-            <Cpu className="w-4 h-4 text-[#123A57]" />
+          <div className="w-9 h-9 rounded-xl bg-[#A8DADC]/35 dark:bg-[#193A52] border border-[#457B9D]/40 dark:border-[#2F6F95] flex items-center justify-center shrink-0">
+            <Cpu className="w-4 h-4 text-[#123A57] dark:text-[#7FD1D8]" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h1 className="font-display text-base sm:text-lg font-bold text-[#123A57] leading-tight">
+              <h1 className="font-display text-base sm:text-lg font-bold text-[#123A57] dark:text-[#EBF5F7] leading-tight">
                 Circuit Studio
               </h1>
-              <span className="hidden sm:inline-flex px-2 py-0.5 rounded-md bg-[#F6FBF8] border border-[#CFE3E2] text-[10px] font-mono font-bold text-[#457B9D]">
+              <span className="hidden sm:inline-flex px-2 py-0.5 rounded-md bg-[#F6FBF8] dark:bg-[#0B1826] border border-[#CFE3E2] dark:border-[#233D54] text-[10px] font-mono font-bold text-[#457B9D] dark:text-[#9CC3D5]">
                 2–4 Qubits
               </span>
               {savedIndicatorVisible && (
-                <span className="animate-success-pop hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#A8DADC]/30 border border-[#457B9D]/35 text-[11px] font-semibold text-[#123A57]">
-                  <Check className="w-3 h-3 text-[#457B9D]" />
+                <span className="animate-success-pop hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#A8DADC]/30 dark:bg-[#193A52]/75 border border-[#457B9D]/35 dark:border-[#7FD1D8]/45 text-[11px] font-semibold text-[#123A57] dark:text-[#EBF5F7]">
+                  <Check className="w-3 h-3 text-[#457B9D] dark:text-[#7FD1D8]" />
                   <span>Saved on this device ✓</span>
                 </span>
               )}
             </div>
-            <div className="hidden sm:flex items-center gap-2 text-xs text-[#457B9D] leading-snug">
+            <div className="hidden sm:flex items-center gap-2 text-xs text-[#457B9D] dark:text-[#9CC3D5] leading-snug">
               <nav aria-label="Breadcrumb" className="inline-flex items-center gap-1 shrink-0">
                 {breadcrumbs.map((crumb, idx) => {
                   const isLast = idx === breadcrumbs.length - 1;
@@ -990,7 +997,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
                     <React.Fragment key={crumb.path}>
                       {idx > 0 && <span aria-hidden="true">/</span>}
                       {isLast ? (
-                        <span aria-current="page" className="font-semibold text-[#123A57]">
+                        <span aria-current="page" className="font-semibold text-[#123A57] dark:text-[#EBF5F7]">
                           {crumb.label}
                         </span>
                       ) : (
@@ -1000,7 +1007,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
                             e.preventDefault();
                             onNavigate(crumb.path);
                           }}
-                          className="hover:text-[#123A57] hover:underline"
+                          className="hover:text-[#123A57] dark:hover:text-[#7FD1D8] hover:underline"
                         >
                           {crumb.label}
                         </a>
@@ -1025,27 +1032,27 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
           />
         </div>
 
-        {/* Presets + Register Size + Copy Link + Prefs + Focus Mode */}
+        {/* Presets + Register Size + Copy Link + Prefs + Theme + Focus Mode */}
         <div className="order-2 xl:order-3 flex flex-wrap items-center gap-1.5">
           <div className="hidden 2xl:flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => handleAnimatedPreset('superposition')}
-              className="qsb-btn-press min-h-[44px] px-2.5 rounded-xl bg-white hover:bg-[#A8DADC]/25 border border-[#CFE3E2] hover:border-[#457B9D] text-xs font-semibold text-[#123A57] cursor-pointer whitespace-nowrap"
+              className="qsb-btn-press min-h-[44px] px-2.5 rounded-xl bg-white dark:bg-[#0F2030] hover:bg-[#A8DADC]/25 dark:hover:bg-[#193A52] border border-[#CFE3E2] dark:border-[#233D54] hover:border-[#457B9D] dark:hover:border-[#7FD1D8] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer whitespace-nowrap"
             >
               Superposition
             </button>
             <button
               type="button"
               onClick={() => handleAnimatedPreset('bell')}
-              className="qsb-btn-press min-h-[44px] px-2.5 rounded-xl bg-white hover:bg-[#A8DADC]/25 border border-[#CFE3E2] hover:border-[#457B9D] text-xs font-semibold text-[#123A57] cursor-pointer whitespace-nowrap"
+              className="qsb-btn-press min-h-[44px] px-2.5 rounded-xl bg-white dark:bg-[#0F2030] hover:bg-[#A8DADC]/25 dark:hover:bg-[#193A52] border border-[#CFE3E2] dark:border-[#233D54] hover:border-[#457B9D] dark:hover:border-[#7FD1D8] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer whitespace-nowrap"
             >
               Bell State
             </button>
             <button
               type="button"
               onClick={() => handleAnimatedPreset('teleportation')}
-              className="qsb-btn-press min-h-[44px] px-2.5 rounded-xl bg-white hover:bg-[#A8DADC]/25 border border-[#CFE3E2] hover:border-[#457B9D] text-xs font-semibold text-[#123A57] cursor-pointer whitespace-nowrap"
+              className="qsb-btn-press min-h-[44px] px-2.5 rounded-xl bg-white dark:bg-[#0F2030] hover:bg-[#A8DADC]/25 dark:hover:bg-[#193A52] border border-[#CFE3E2] dark:border-[#233D54] hover:border-[#457B9D] dark:hover:border-[#7FD1D8] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer whitespace-nowrap"
             >
               Teleportation
             </button>
@@ -1055,20 +1062,20 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
             <button
               type="button"
               onClick={() => handleAnimatedPreset('superposition')}
-              className="qsb-btn-press min-h-[44px] px-2.5 rounded-xl bg-white hover:bg-[#A8DADC]/25 border border-[#CFE3E2] text-xs font-semibold text-[#123A57] cursor-pointer whitespace-nowrap"
+              className="qsb-btn-press min-h-[44px] px-2.5 rounded-xl bg-white dark:bg-[#0F2030] hover:bg-[#A8DADC]/25 dark:hover:bg-[#193A52] border border-[#CFE3E2] dark:border-[#233D54] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer whitespace-nowrap"
             >
               H Preset
             </button>
             <button
               type="button"
               onClick={() => handleAnimatedPreset('bell')}
-              className="qsb-btn-press min-h-[44px] px-2.5 rounded-xl bg-white hover:bg-[#A8DADC]/25 border border-[#CFE3E2] text-xs font-semibold text-[#123A57] cursor-pointer whitespace-nowrap"
+              className="qsb-btn-press min-h-[44px] px-2.5 rounded-xl bg-white dark:bg-[#0F2030] hover:bg-[#A8DADC]/25 dark:hover:bg-[#193A52] border border-[#CFE3E2] dark:border-[#233D54] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer whitespace-nowrap"
             >
               Bell
             </button>
           </div>
 
-          <div className="flex items-center p-0.5 rounded-xl bg-[#F6FBF8] border border-[#CFE3E2]">
+          <div className="flex items-center p-0.5 rounded-xl bg-[#F6FBF8] dark:bg-[#0B1826] border border-[#CFE3E2] dark:border-[#233D54]">
             {[2, 3, 4].map((qCount) => (
               <button
                 key={qCount}
@@ -1076,8 +1083,8 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
                 onClick={() => onChangeNumQubits(qCount)}
                 className={`min-h-[38px] px-2.5 rounded-lg text-xs font-mono font-bold transition-colors cursor-pointer ${
                   numQubits === qCount
-                    ? 'bg-[#123A57] text-white'
-                    : 'text-[#457B9D] hover:text-[#123A57]'
+                    ? 'bg-[#123A57] dark:bg-[#2F6F95] text-white'
+                    : 'text-[#457B9D] dark:text-[#9CC3D5] hover:text-[#123A57] dark:hover:text-[#EBF5F7]'
                 }`}
               >
                 {qCount}Q
@@ -1089,12 +1096,12 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
             type="button"
             onClick={handleCopyCircuitLink}
             title="Copy shareable circuit link"
-            className="qsb-btn-press min-h-[44px] px-2.5 rounded-xl bg-white hover:bg-[#F6FBF8] border border-[#CFE3E2] hover:border-[#457B9D] text-xs font-semibold text-[#123A57] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+            className="qsb-btn-press min-h-[44px] px-2.5 rounded-xl bg-white dark:bg-[#0F2030] hover:bg-[#F6FBF8] dark:hover:bg-[#193A52] border border-[#CFE3E2] dark:border-[#233D54] hover:border-[#457B9D] dark:hover:border-[#7FD1D8] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
           >
             {linkCopied ? (
-              <Check className="w-3.5 h-3.5 text-[#457B9D]" />
+              <Check className="w-3.5 h-3.5 text-[#457B9D] dark:text-[#7FD1D8]" />
             ) : (
-              <Link2 className="w-3.5 h-3.5 text-[#457B9D]" />
+              <Link2 className="w-3.5 h-3.5 text-[#457B9D] dark:text-[#7FD1D8]" />
             )}
             <span className="hidden sm:inline">
               {linkCopied ? 'Copied' : 'Copy link'}
@@ -1108,19 +1115,19 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
               aria-expanded={prefsOpen}
               aria-label="Sound and motion preferences"
               onClick={() => setPrefsOpen((v) => !v)}
-              className="qsb-btn-press min-h-[44px] min-w-[44px] px-2.5 rounded-xl bg-white hover:bg-[#F6FBF8] border border-[#CFE3E2] text-[#123A57] inline-flex items-center justify-center cursor-pointer"
+              className="qsb-btn-press min-h-[44px] min-w-[44px] px-2.5 rounded-xl bg-white dark:bg-[#0F2030] hover:bg-[#F6FBF8] dark:hover:bg-[#193A52] border border-[#CFE3E2] dark:border-[#233D54] text-[#123A57] dark:text-[#EBF5F7] inline-flex items-center justify-center cursor-pointer"
             >
-              <SlidersHorizontal className="w-3.5 h-3.5 text-[#457B9D]" />
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[#457B9D] dark:text-[#7FD1D8]" />
             </button>
 
             {prefsOpen && (
-              <div className="animate-panel-enter absolute right-0 top-full mt-2 w-64 rounded-2xl bg-white border border-[#CFE3E2] p-3.5 shadow-xl z-50 space-y-3 text-xs">
-                <div className="font-mono font-bold text-[#123A57] text-[11px]">
+              <div className="animate-panel-enter absolute right-0 top-full mt-2 w-64 rounded-2xl bg-white dark:bg-[#0F2030] border border-[#CFE3E2] dark:border-[#233D54] p-3.5 shadow-xl z-50 space-y-3 text-xs">
+                <div className="font-mono font-bold text-[#123A57] dark:text-[#EBF5F7] text-[11px]">
                   Studio Preferences
                 </div>
 
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[#457B9D] font-medium">Soft chimes</span>
+                  <span className="text-[#457B9D] dark:text-[#9CC3D5] font-medium">Soft chimes</span>
                   <button
                     type="button"
                     aria-pressed={uxPrefs.soundEnabled}
@@ -1129,8 +1136,8 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
                     }
                     className={`min-h-[36px] px-2.5 rounded-lg border font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
                       uxPrefs.soundEnabled
-                        ? 'bg-[#A8DADC]/40 border-[#457B9D] text-[#123A57]'
-                        : 'bg-[#F6FBF8] border-[#CFE3E2] text-[#457B9D]'
+                        ? 'bg-[#A8DADC]/40 dark:bg-[#193A52] border-[#457B9D] dark:border-[#7FD1D8] text-[#123A57] dark:text-[#EBF5F7]'
+                        : 'bg-[#F6FBF8] dark:bg-[#0B1826] border-[#CFE3E2] dark:border-[#233D54] text-[#457B9D] dark:text-[#9CC3D5]'
                     }`}
                   >
                     {uxPrefs.soundEnabled ? (
@@ -1148,8 +1155,8 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
                 </div>
 
                 <div className="space-y-1.5">
-                  <span className="text-[#457B9D] font-medium block">Motion intensity</span>
-                  <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#F6FBF8] border border-[#CFE3E2]">
+                  <span className="text-[#457B9D] dark:text-[#9CC3D5] font-medium block">Motion intensity</span>
+                  <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#F6FBF8] dark:bg-[#0B1826] border border-[#CFE3E2] dark:border-[#233D54]">
                     {(['full', 'gentle', 'off'] as MotionIntensity[]).map((mode) => (
                       <button
                         key={mode}
@@ -1157,8 +1164,8 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
                         onClick={() => onUpdateUxPrefs({ motionIntensity: mode })}
                         className={`min-h-[34px] rounded-lg capitalize font-semibold cursor-pointer ${
                           uxPrefs.motionIntensity === mode
-                            ? 'bg-[#123A57] text-white'
-                            : 'text-[#457B9D] hover:text-[#123A57]'
+                            ? 'bg-[#123A57] dark:bg-[#2F6F95] text-white'
+                            : 'text-[#457B9D] dark:text-[#9CC3D5] hover:text-[#123A57] dark:hover:text-[#EBF5F7]'
                         }`}
                       >
                         {mode}
@@ -1170,6 +1177,23 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
             )}
           </div>
 
+          {onToggleTheme && (
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              aria-label={themeMode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              aria-pressed={themeMode === 'dark'}
+              title={themeMode === 'dark' ? 'Light mode' : 'Dark mode'}
+              className="qsb-btn-press min-h-[44px] min-w-[44px] px-2.5 rounded-xl bg-white dark:bg-[#0F2030] hover:bg-[#F6FBF8] dark:hover:bg-[#193A52] border border-[#CFE3E2] dark:border-[#233D54] hover:border-[#457B9D] dark:hover:border-[#7FD1D8] text-[#123A57] dark:text-[#FFE7A8] inline-flex items-center justify-center cursor-pointer"
+            >
+              {themeMode === 'dark' ? (
+                <Sun className="w-4 h-4" />
+              ) : (
+                <Moon className="w-4 h-4 text-[#457B9D]" />
+              )}
+            </button>
+          )}
+
           <button
             type="button"
             aria-pressed={isFocusMode}
@@ -1177,8 +1201,8 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
             title={isFocusMode ? 'Exit Focus mode' : 'Focus mode — hide header and expand Studio'}
             className={`qsb-btn-press min-h-[44px] px-2.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
               isFocusMode
-                ? 'bg-[#123A57] border-[#123A57] text-white'
-                : 'bg-white hover:bg-[#F6FBF8] border-[#CFE3E2] text-[#123A57]'
+                ? 'bg-[#123A57] dark:bg-[#2F6F95] border-[#123A57] dark:border-[#7FD1D8] text-white'
+                : 'bg-white dark:bg-[#0F2030] hover:bg-[#F6FBF8] dark:hover:bg-[#193A52] border-[#CFE3E2] dark:border-[#233D54] text-[#123A57] dark:text-[#EBF5F7]'
             }`}
           >
             {isFocusMode ? (
@@ -1188,7 +1212,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
               </>
             ) : (
               <>
-                <Maximize2 className="w-3.5 h-3.5 text-[#457B9D]" />
+                <Maximize2 className="w-3.5 h-3.5 text-[#457B9D] dark:text-[#7FD1D8]" />
                 <span className="hidden md:inline">Focus</span>
               </>
             )}
@@ -1198,16 +1222,16 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
 
       {/* Compact Assessment Strip (when launching a Bootcamp Module Lab) */}
       {activeTestModule && (
-        <div className="qsb-glass rounded-2xl px-4 py-2 border-[#C7A66A]/65 shrink-0 relative z-10">
+        <div className="qsb-glass rounded-2xl px-4 py-2 border-[#C7A66A]/65 dark:border-[#DFBF84]/60 shrink-0 relative z-10">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
-              <Sparkles className="w-4 h-4 text-[#C7A66A] shrink-0" />
-              <span className="text-xs font-bold text-[#123A57] truncate">
+              <Sparkles className="w-4 h-4 text-[#C7A66A] dark:text-[#DFBF84] shrink-0" />
+              <span className="text-xs font-bold text-[#123A57] dark:text-[#EBF5F7] truncate">
                 {activeTestModule.title}
               </span>
               {isCurrentTestPassed && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#A8DADC]/35 border border-[#457B9D]/45 text-[11px] font-bold text-[#123A57]">
-                  <CheckCircle2 className="w-3 h-3 text-[#457B9D]" />
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#A8DADC]/35 dark:bg-[#193A52] border border-[#457B9D]/45 dark:border-[#7FD1D8]/50 text-[11px] font-bold text-[#123A57] dark:text-[#EBF5F7]">
+                  <CheckCircle2 className="w-3 h-3 text-[#457B9D] dark:text-[#7FD1D8]" />
                   Passed
                 </span>
               )}
@@ -1217,16 +1241,16 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
               <button
                 type="button"
                 onClick={() => setShowTaskDrawer((v) => !v)}
-                className="min-h-[38px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[#CFE3E2] text-xs font-semibold text-[#123A57] cursor-pointer"
+                className="min-h-[38px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-[#0F2030] border border-[#CFE3E2] dark:border-[#233D54] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
               >
-                <HelpCircle className="w-3.5 h-3.5 text-[#457B9D]" />
+                <HelpCircle className="w-3.5 h-3.5 text-[#457B9D] dark:text-[#7FD1D8]" />
                 <span>{showTaskDrawer ? 'Hide Task' : 'Show Task'}</span>
               </button>
 
               <button
                 type="button"
                 onClick={onVerifyTest}
-                className="qsb-btn-press min-h-[38px] inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[#123A57] hover:bg-[#457B9D] text-white text-xs font-bold cursor-pointer"
+                className="qsb-btn-press min-h-[38px] inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[#123A57] dark:bg-[#2F6F95] hover:bg-[#457B9D] dark:hover:bg-[#3B82AC] text-white text-xs font-bold cursor-pointer"
               >
                 <CheckCircle2 className="w-3.5 h-3.5 text-[#A8DADC]" />
                 <span>Verify Solution</span>
@@ -1239,16 +1263,16 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
                   setShowSolutionPanel((v) => !v);
                   setShowTaskDrawer(true);
                 }}
-                className="min-h-[38px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[#CFE3E2] text-xs font-semibold text-[#123A57] cursor-pointer"
+                className="min-h-[38px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-[#0F2030] border border-[#CFE3E2] dark:border-[#233D54] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
               >
-                <Eye className="w-3.5 h-3.5 text-[#457B9D]" />
+                <Eye className="w-3.5 h-3.5 text-[#457B9D] dark:text-[#7FD1D8]" />
                 <span>Guide</span>
               </button>
 
               <button
                 type="button"
                 onClick={onExitTest}
-                className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-lg text-[#457B9D] hover:text-[#123A57] cursor-pointer"
+                className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-lg text-[#457B9D] dark:text-[#9CC3D5] hover:text-[#123A57] dark:hover:text-[#EBF5F7] cursor-pointer"
                 aria-label="Exit Lab Assessment"
                 title="Exit Lab"
               >
@@ -1258,10 +1282,10 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
           </div>
 
           {showTaskDrawer && (
-            <div className="mt-2 pt-2 border-t border-[#CFE3E2]/80 space-y-2 text-xs animate-panel-enter">
+            <div className="mt-2 pt-2 border-t border-[#CFE3E2]/80 dark:border-[#233D54] space-y-2 text-xs animate-panel-enter">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-[#457B9D] leading-snug">{activeTestModule.testPrompt}</p>
-                <span className="font-mono text-[11px] text-[#457B9D] tabular-nums shrink-0">
+                <p className="text-[#457B9D] dark:text-[#9CC3D5] leading-snug">{activeTestModule.testPrompt}</p>
+                <span className="font-mono text-[11px] text-[#457B9D] dark:text-[#9CC3D5] tabular-nums shrink-0">
                   {weeklyAutograderRuns <= FREE_WEEKLY_AUTOGRADER_LIMIT
                     ? `${weeklyAutograderRuns} of ${FREE_WEEKLY_AUTOGRADER_LIMIT} free runs used this week`
                     : `${weeklyAutograderRuns} runs this week`} · Pro = unlimited
@@ -1272,15 +1296,15 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
                 <div
                   className={`rounded-xl px-3 py-2 border flex flex-wrap items-center justify-between gap-2 ${
                     testFeedback.passed
-                      ? 'bg-[#A8DADC]/25 border-[#457B9D]/45 text-[#123A57]'
-                      : 'bg-[#FFE7A8]/35 border-[#C7A66A] text-[#123A57]'
+                      ? 'bg-[#A8DADC]/25 dark:bg-[#193A52]/70 border-[#457B9D]/45 dark:border-[#7FD1D8]/50 text-[#123A57] dark:text-[#EBF5F7]'
+                      : 'bg-[#FFE7A8]/35 dark:bg-[#3A2E14]/65 border-[#C7A66A] dark:border-[#DFBF84]/65 text-[#123A57] dark:text-[#FFE7A8]'
                   }`}
                 >
                   <div className="flex items-center gap-2">
                     {testFeedback.passed ? (
-                      <CheckCircle2 className="w-4 h-4 text-[#457B9D] shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-[#457B9D] dark:text-[#7FD1D8] shrink-0" />
                     ) : (
-                      <Sparkles className="w-4 h-4 text-[#C7A66A] shrink-0" />
+                      <Sparkles className="w-4 h-4 text-[#C7A66A] dark:text-[#DFBF84] shrink-0" />
                     )}
                     <span>{testFeedback.feedback}</span>
                   </div>
@@ -1288,9 +1312,9 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
                     <button
                       type="button"
                       onClick={onOpenCertificate}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#123A57] text-white font-semibold cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#123A57] dark:bg-[#2F6F95] text-white font-semibold cursor-pointer"
                     >
-                      <Award className="w-3.5 h-3.5 text-[#C7A66A]" />
+                      <Award className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#FFE7A8]" />
                       <span>Credential</span>
                     </button>
                   )}
@@ -1298,20 +1322,20 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
               )}
 
               {showSolutionPanel && (
-                <div className="rounded-xl bg-[#F6FBF8] border border-[#CFE3E2] p-2.5 space-y-1.5">
+                <div className="rounded-xl bg-[#F6FBF8] dark:bg-[#0B1826] border border-[#CFE3E2] dark:border-[#233D54] p-2.5 space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono font-bold text-[#123A57]">
+                    <span className="font-mono font-bold text-[#123A57] dark:text-[#EBF5F7]">
                       Solution Steps
                     </span>
                     <button
                       type="button"
                       onClick={onApplyTestSolution}
-                      className="px-2.5 py-1 rounded-lg bg-[#123A57] hover:bg-[#457B9D] text-white font-bold cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-[#123A57] dark:bg-[#2F6F95] hover:bg-[#457B9D] dark:hover:bg-[#3B82AC] text-white font-bold cursor-pointer"
                     >
                       Auto-Fill Circuit
                     </button>
                   </div>
-                  <ul className="space-y-0.5 text-[#457B9D]">
+                  <ul className="space-y-0.5 text-[#457B9D] dark:text-[#9CC3D5]">
                     {activeTestModule.answerSteps.map((line, i) => (
                       <li key={i}>{line}</li>
                     ))}
@@ -1330,10 +1354,10 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
         {/* LEFT RAIL: Gate Library (252px — full names, never truncated) */}
         <aside className="qsb-glass rounded-2xl p-3 flex flex-col min-h-0">
           <div className="flex items-center justify-between px-1 pb-2 shrink-0">
-            <h2 className="font-display text-sm font-bold text-[#123A57]">
+            <h2 className="font-display text-sm font-bold text-[#123A57] dark:text-[#EBF5F7]">
               Quantum Gates
             </h2>
-            <span className="text-[11px] font-mono text-[#457B9D]">Keys 1–8</span>
+            <span className="text-[11px] font-mono text-[#457B9D] dark:text-[#9CC3D5]">Keys 1–8</span>
           </div>
 
           <div className="flex-1 min-h-0 overflow-y-auto pr-1 space-y-1.5">
@@ -1352,15 +1376,15 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
           </div>
 
           {/* Plain-English Active Gate Inspector Footer */}
-          <div className="mt-2 pt-2 border-t border-[#CFE3E2] shrink-0 space-y-2">
-            <p className="text-xs text-[#457B9D] leading-snug px-0.5">
-              <strong className="text-[#123A57]">{activeGateDef.name}:</strong>{' '}
+          <div className="mt-2 pt-2 border-t border-[#CFE3E2] dark:border-[#233D54] shrink-0 space-y-2">
+            <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5] leading-snug px-0.5">
+              <strong className="text-[#123A57] dark:text-[#EBF5F7]">{activeGateDef.name}:</strong>{' '}
               {activeGateDef.plainEnglishTip}
             </p>
             <button
               type="button"
               onClick={() => handleQuickAppend(selectedGate)}
-              className="qsb-btn-press w-full min-h-[44px] px-3 py-1.5 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-xs font-bold text-white cursor-pointer"
+              className="qsb-btn-press w-full min-h-[44px] px-3 py-1.5 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] hover:bg-[#457B9D] dark:hover:bg-[#3B82AC] text-xs font-bold text-white cursor-pointer"
             >
               + Add {selectedGate} to q[{inspectQubit}]
             </button>
@@ -1372,7 +1396,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
           <div className="flex items-center justify-between gap-2 pb-2 shrink-0">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h2 className="font-display text-sm font-bold text-[#123A57]">
+                <h2 className="font-display text-sm font-bold text-[#123A57] dark:text-[#EBF5F7]">
                   Circuit Wires
                 </h2>
                 <GlossaryTooltip
@@ -1383,7 +1407,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
                   className="text-[11px]"
                 />
               </div>
-              <p className="text-xs text-[#457B9D] leading-snug truncate">
+              <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5] leading-snug truncate">
                 {statusSummary}
               </p>
             </div>
@@ -1394,12 +1418,12 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
                   type="button"
                   onClick={handleUndo}
                   title="Undo last edit (Ctrl/Cmd+Z)"
-                  className="min-h-[36px] px-2.5 rounded-lg bg-white border border-[#CFE3E2] hover:border-[#457B9D] text-xs font-semibold text-[#123A57] cursor-pointer"
+                  className="min-h-[36px] px-2.5 rounded-lg bg-white dark:bg-[#0F2030] border border-[#CFE3E2] dark:border-[#233D54] hover:border-[#457B9D] dark:hover:border-[#7FD1D8] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
                 >
                   Undo
                 </button>
               )}
-              <span className="px-2.5 py-1.5 rounded-lg bg-[#F6FBF8] border border-[#CFE3E2] text-xs font-mono font-semibold text-[#123A57] tabular-nums shrink-0">
+              <span className="px-2.5 py-1.5 rounded-lg bg-[#F6FBF8] dark:bg-[#0B1826] border border-[#CFE3E2] dark:border-[#233D54] text-xs font-mono font-semibold text-[#123A57] dark:text-[#EBF5F7] tabular-nums shrink-0">
                 {stepCursor === null
                   ? 'Final State'
                   : stepCursor < 0
@@ -1432,7 +1456,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
             onCycleCnotTarget={handleCycleCnotTarget}
           />
 
-          <div className="flex items-center justify-between gap-2 pt-2 text-[11px] font-mono text-[#457B9D] shrink-0">
+          <div className="flex items-center justify-between gap-2 pt-2 text-[11px] font-mono text-[#457B9D] dark:text-[#9CC3D5] shrink-0">
             <span className="inline-flex items-center gap-1.5 min-w-0 truncate">
               <span>Tip: Click ● or ⊕ on</span>
               <GlossaryTooltip
@@ -1449,12 +1473,12 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
                   type="button"
                   onClick={handleCopyMilestoneBadge}
                   title={openQasmSnippet}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FFE7A8]/45 border border-[#C7A66A]/65 text-[11px] font-sans font-semibold text-[#123A57] hover:bg-[#FFE7A8]/70 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FFE7A8]/45 dark:bg-[#3A2E14]/70 border border-[#C7A66A]/65 dark:border-[#DFBF84]/60 text-[11px] font-sans font-semibold text-[#123A57] dark:text-[#FFE7A8] hover:bg-[#FFE7A8]/70 dark:hover:bg-[#4D3D1A] cursor-pointer"
                 >
                   {milestoneCopied ? (
-                    <Check className="w-3 h-3 text-[#457B9D]" />
+                    <Check className="w-3 h-3 text-[#457B9D] dark:text-[#7FD1D8]" />
                   ) : (
-                    <Copy className="w-3 h-3 text-[#C7A66A]" />
+                    <Copy className="w-3 h-3 text-[#C7A66A] dark:text-[#DFBF84]" />
                   )}
                   <span>
                     {milestoneCopied
@@ -1469,7 +1493,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
                   e.preventDefault();
                   onNavigate('/labs');
                 }}
-                className="font-sans font-bold text-[#123A57] hover:text-[#457B9D] cursor-pointer"
+                className="font-sans font-bold text-[#123A57] dark:text-[#EBF5F7] hover:text-[#457B9D] dark:hover:text-[#7FD1D8] cursor-pointer"
               >
                 Browse 10 Labs →
               </a>
@@ -1485,7 +1509,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
             {inspectorTab === 'bloch' && (
               <Suspense
                 fallback={
-                  <div className="h-[290px] rounded-xl border border-[#CFE3E2] bg-[#F6FBF8] flex items-center justify-center text-xs font-mono text-[#457B9D]">
+                  <div className="h-[290px] rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-[#F6FBF8] dark:bg-[#0B1826] flex items-center justify-center text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">
                     Loading 3D Bloch sphere…
                   </div>
                 }
@@ -1518,7 +1542,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
             {inspectorTab === 'coin' && (
               <Suspense
                 fallback={
-                  <div className="h-[290px] rounded-xl border border-[#CFE3E2] bg-[#F6FBF8] flex items-center justify-center text-xs font-mono text-[#457B9D]">
+                  <div className="h-[290px] rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-[#F6FBF8] dark:bg-[#0B1826] flex items-center justify-center text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">
                     Loading Coin Flip Lab…
                   </div>
                 }
@@ -1528,17 +1552,17 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
             )}
 
             {/* Plain-Language "What changed?" Expander + Unified Show Math Toggle */}
-            <div className="rounded-xl border border-[#CFE3E2] bg-white/90 overflow-hidden">
-              <div className="flex items-center justify-between gap-2 px-3 py-1.5 border-b border-[#CFE3E2]/60 bg-[#F6FBF8]/70">
+            <div className="rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white/90 dark:bg-[#0F2030]/90 overflow-hidden">
+              <div className="flex items-center justify-between gap-2 px-3 py-1.5 border-b border-[#CFE3E2]/60 dark:border-[#233D54] bg-[#F6FBF8]/70 dark:bg-[#0B1826]/70">
                 <button
                   type="button"
                   aria-expanded={whatChangedOpen}
                   onClick={() => setWhatChangedOpen((v) => !v)}
-                  className="inline-flex items-center gap-1.5 min-h-[34px] text-xs font-semibold text-[#123A57] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 min-h-[34px] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
                 >
                   <span>What changed?</span>
                   <ChevronDown
-                    className={`w-3.5 h-3.5 text-[#457B9D] transition-transform ${
+                    className={`w-3.5 h-3.5 text-[#457B9D] dark:text-[#7FD1D8] transition-transform ${
                       whatChangedOpen ? 'rotate-180' : ''
                     }`}
                   />
@@ -1550,8 +1574,8 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
                   onClick={() => onUpdateUxPrefs({ showMath: !uxPrefs.showMath })}
                   className={`min-h-[30px] px-2.5 rounded-lg border text-[11px] font-mono font-semibold cursor-pointer transition-colors ${
                     uxPrefs.showMath
-                      ? 'bg-[#123A57] border-[#123A57] text-white'
-                      : 'bg-white border-[#CFE3E2] text-[#457B9D] hover:text-[#123A57]'
+                      ? 'bg-[#123A57] dark:bg-[#2F6F95] border-[#123A57] dark:border-[#7FD1D8] text-white'
+                      : 'bg-white dark:bg-[#0F2030] border-[#CFE3E2] dark:border-[#233D54] text-[#457B9D] dark:text-[#9CC3D5] hover:text-[#123A57] dark:hover:text-[#EBF5F7]'
                   }`}
                 >
                   {uxPrefs.showMath ? 'Hide math' : 'Show math'}
@@ -1559,7 +1583,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
               </div>
 
               {whatChangedOpen && (
-                <p className="px-3 py-2.5 text-xs text-[#457B9D] leading-relaxed animate-panel-enter">
+                <p className="px-3 py-2.5 text-xs text-[#457B9D] dark:text-[#9CC3D5] leading-relaxed animate-panel-enter">
                   {whatChangedSummary}
                 </p>
               )}
@@ -1598,13 +1622,13 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
         {mobileTab === 'gates' && (
           <section className="qsb-glass rounded-2xl p-4 space-y-3 animate-panel-enter">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="font-display text-sm font-bold text-[#123A57]">
+              <h2 className="font-display text-sm font-bold text-[#123A57] dark:text-[#EBF5F7]">
                 Quantum Gates
               </h2>
               <button
                 type="button"
                 onClick={() => handleQuickAppend(selectedGate)}
-                className="min-h-[44px] px-3 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-xs font-bold text-white cursor-pointer"
+                className="min-h-[44px] px-3 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] hover:bg-[#457B9D] dark:hover:bg-[#3B82AC] text-xs font-bold text-white cursor-pointer"
               >
                 + Add {selectedGate} to q[{inspectQubit}]
               </button>
@@ -1634,13 +1658,13 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
         {mobileTab === 'circuit' && (
           <section className="qsb-glass rounded-2xl p-4 space-y-3 animate-panel-enter">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-medium text-[#123A57]">{statusSummary}</p>
+              <p className="text-xs font-medium text-[#123A57] dark:text-[#EBF5F7]">{statusSummary}</p>
               <div className="flex items-center gap-1.5 shrink-0">
                 {undoStack.length > 0 && (
                   <button
                     type="button"
                     onClick={handleUndo}
-                    className="min-h-[44px] px-3 rounded-xl border border-[#CFE3E2] bg-white text-xs font-semibold text-[#123A57] cursor-pointer"
+                    className="min-h-[44px] px-3 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0F2030] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
                   >
                     Undo
                   </button>
@@ -1648,7 +1672,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
                 <button
                   type="button"
                   onClick={handleClearCircuit}
-                  className="min-h-[44px] px-3 rounded-xl border border-[#CFE3E2] bg-white text-xs font-semibold text-[#457B9D] cursor-pointer shrink-0"
+                  className="min-h-[44px] px-3 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0F2030] text-xs font-semibold text-[#457B9D] dark:text-[#9CC3D5] cursor-pointer shrink-0"
                 >
                   Reset
                 </button>
@@ -1684,7 +1708,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
                   type="button"
                   onClick={handleStepPrev}
                   aria-label="Step back"
-                  className="min-h-[44px] min-w-[44px] rounded-xl border border-[#CFE3E2] bg-white flex items-center justify-center text-[#123A57] cursor-pointer"
+                  className="min-h-[44px] min-w-[44px] rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0F2030] flex items-center justify-center text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
                 >
                   <StepBack className="w-4 h-4" />
                 </button>
@@ -1695,7 +1719,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
                     setIsPlaying((p) => !p);
                   }}
                   aria-label="Play or pause"
-                  className="min-h-[44px] px-4 rounded-xl bg-[#123A57] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                  className="min-h-[44px] px-4 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
                   <span>{isPlaying ? 'Pause' : 'Play'}</span>
@@ -1704,7 +1728,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
                   type="button"
                   onClick={handleStepNext}
                   aria-label="Step forward"
-                  className="min-h-[44px] min-w-[44px] rounded-xl border border-[#CFE3E2] bg-white flex items-center justify-center text-[#123A57] cursor-pointer"
+                  className="min-h-[44px] min-w-[44px] rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0F2030] flex items-center justify-center text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
                 >
                   <StepForward className="w-4 h-4" />
                 </button>
@@ -1717,9 +1741,9 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
                   setMobileTab('results');
                   setInspectorTab('probabilities');
                 }}
-                className="min-h-[44px] px-3.5 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[44px] px-3.5 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] hover:bg-[#457B9D] dark:hover:bg-[#3B82AC] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
               >
-                <Zap className="w-3.5 h-3.5 text-[#C7A66A]" />
+                <Zap className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#FFE7A8]" />
                 <span>Run 1,000</span>
               </button>
             </div>
@@ -1732,7 +1756,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
             {inspectorTab === 'bloch' && (
               <Suspense
                 fallback={
-                  <div className="h-[260px] rounded-xl border border-[#CFE3E2] bg-[#F6FBF8] flex items-center justify-center text-xs font-mono text-[#457B9D]">
+                  <div className="h-[260px] rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-[#F6FBF8] dark:bg-[#0B1826] flex items-center justify-center text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">
                     Loading 3D Bloch sphere…
                   </div>
                 }
@@ -1763,7 +1787,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
             {inspectorTab === 'coin' && (
               <Suspense
                 fallback={
-                  <div className="h-[260px] rounded-xl border border-[#CFE3E2] bg-[#F6FBF8] flex items-center justify-center text-xs font-mono text-[#457B9D]">
+                  <div className="h-[260px] rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-[#F6FBF8] dark:bg-[#0B1826] flex items-center justify-center text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">
                     Loading Coin Flip Lab…
                   </div>
                 }
@@ -1772,17 +1796,17 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
               </Suspense>
             )}
 
-            <div className="rounded-xl border border-[#CFE3E2] bg-white/90 overflow-hidden">
-              <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-[#CFE3E2]/60 bg-[#F6FBF8]/70">
+            <div className="rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white/90 dark:bg-[#0F2030]/90 overflow-hidden">
+              <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-[#CFE3E2]/60 dark:border-[#233D54] bg-[#F6FBF8]/70 dark:bg-[#0B1826]/70">
                 <button
                   type="button"
                   aria-expanded={whatChangedOpen}
                   onClick={() => setWhatChangedOpen((v) => !v)}
-                  className="inline-flex items-center gap-1.5 min-h-[38px] text-xs font-semibold text-[#123A57] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 min-h-[38px] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
                 >
                   <span>What changed?</span>
                   <ChevronDown
-                    className={`w-3.5 h-3.5 text-[#457B9D] transition-transform ${
+                    className={`w-3.5 h-3.5 text-[#457B9D] dark:text-[#7FD1D8] transition-transform ${
                       whatChangedOpen ? 'rotate-180' : ''
                     }`}
                   />
@@ -1794,15 +1818,15 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
                   onClick={() => onUpdateUxPrefs({ showMath: !uxPrefs.showMath })}
                   className={`min-h-[38px] px-3 rounded-lg border text-xs font-mono font-semibold cursor-pointer ${
                     uxPrefs.showMath
-                      ? 'bg-[#123A57] border-[#123A57] text-white'
-                      : 'bg-white border-[#CFE3E2] text-[#457B9D]'
+                      ? 'bg-[#123A57] dark:bg-[#2F6F95] border-[#123A57] dark:border-[#7FD1D8] text-white'
+                      : 'bg-white dark:bg-[#0F2030] border-[#CFE3E2] dark:border-[#233D54] text-[#457B9D] dark:text-[#9CC3D5]'
                   }`}
                 >
                   {uxPrefs.showMath ? 'Hide math' : 'Show math'}
                 </button>
               </div>
               {whatChangedOpen && (
-                <p className="px-3 py-2.5 text-xs text-[#457B9D] leading-relaxed">
+                <p className="px-3 py-2.5 text-xs text-[#457B9D] dark:text-[#9CC3D5] leading-relaxed">
                   {whatChangedSummary}
                 </p>
               )}
@@ -1813,7 +1837,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
         {/* Mobile Bottom Sheet Tab Bar: Gates | Circuit | Results */}
         <nav
           aria-label="Mobile Studio Panels"
-          className="fixed bottom-0 inset-x-0 z-30 border-t border-[#CFE3E2] bg-[#F6FBF8]/95 backdrop-blur-lg px-3 py-2 grid grid-cols-3 gap-2"
+          className="fixed bottom-0 inset-x-0 z-30 border-t border-[#CFE3E2] dark:border-[#233D54] bg-[#F6FBF8]/95 dark:bg-[#08131E]/95 backdrop-blur-lg px-3 py-2 grid grid-cols-3 gap-2"
         >
           {(
             [
@@ -1831,8 +1855,8 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
                 onClick={() => setMobileTab(tab.id)}
                 className={`min-h-[44px] rounded-xl flex items-center justify-center gap-1.5 text-xs font-bold transition-colors cursor-pointer ${
                   active
-                    ? 'bg-[#123A57] text-white'
-                    : 'bg-white border border-[#CFE3E2] text-[#457B9D]'
+                    ? 'bg-[#123A57] dark:bg-[#2F6F95] text-white'
+                    : 'bg-white dark:bg-[#0F2030] border border-[#CFE3E2] dark:border-[#233D54] text-[#457B9D] dark:text-[#9CC3D5]'
                 }`}
               >
                 <Icon className="w-4 h-4" />

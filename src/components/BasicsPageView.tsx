@@ -238,14 +238,14 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           <div className="qsb-glass rounded-[22px] p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-mono text-[#457B9D]">01 · Everyday Analogy</span>
-              <Compass className="w-4 h-4 text-[#C7A66A]" />
+              <span className="text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">01 · Everyday Analogy</span>
+              <Compass className="w-4 h-4 text-[#C7A66A] dark:text-[#DFBF84]" />
             </div>
             <LessonThumbnailSvg sketchKey="first_contact" className="w-full h-24 rounded-xl" />
-            <h2 className="font-display text-base font-bold text-[#123A57]">
+            <h2 className="font-display text-base font-bold text-[#123A57] dark:text-[#EBF5F7]">
               Switches vs. Spinning Coins
             </h2>
-            <p className="text-xs text-[#457B9D]">
+            <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5]">
               Regular bits stay stuck at 0 or 1; a qubit spins smoothly between both until measured.{' '}
               <GlossaryTooltip term="Superposition" label="Superposition?" />
             </p>
@@ -253,14 +253,14 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
 
           <div className="qsb-glass rounded-[22px] p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-mono text-[#457B9D]">02 · Why It Matters</span>
-              <Waves className="w-4 h-4 text-[#457B9D]" />
+              <span className="text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">02 · Why It Matters</span>
+              <Waves className="w-4 h-4 text-[#457B9D] dark:text-[#7FD1D8]" />
             </div>
             <LessonThumbnailSvg sketchKey="interference" className="w-full h-24 rounded-xl" />
-            <h2 className="font-display text-base font-bold text-[#123A57]">
+            <h2 className="font-display text-base font-bold text-[#123A57] dark:text-[#EBF5F7]">
               Waves Cancel Wrong Answers
             </h2>
-            <p className="text-xs text-[#457B9D]">
+            <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5]">
               Quantum ripples cancel wrong paths while boosting the solution you want.{' '}
               <GlossaryTooltip term="Phase" label="Phase?" />
             </p>
@@ -268,14 +268,14 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
 
           <div className="qsb-glass rounded-[22px] p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-mono text-[#457B9D]">03 · Zero Math Needed</span>
-              <Link2 className="w-4 h-4 text-[#C7A66A]" />
+              <span className="text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">03 · Zero Math Needed</span>
+              <Link2 className="w-4 h-4 text-[#C7A66A] dark:text-[#DFBF84]" />
             </div>
             <LessonThumbnailSvg sketchKey="circuits" className="w-full h-24 rounded-xl" />
-            <h2 className="font-display text-base font-bold text-[#123A57]">
+            <h2 className="font-display text-base font-bold text-[#123A57] dark:text-[#EBF5F7]">
               Twin Linked Coins
             </h2>
-            <p className="text-xs text-[#457B9D]">
+            <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5]">
               Two linked qubits stay unpredictable alone yet always agree when opened together.{' '}
               <GlossaryTooltip term="Entanglement" label="Entanglement?" />
             </p>
@@ -285,26 +285,26 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
         {/* Interactive Lab 1: Switch vs Spinning Coin */}
         <article className="qsb-glass rounded-[24px] p-6 sm:p-8 space-y-6">
           <div className="space-y-1">
-            <span className="text-xs font-mono text-[#457B9D]">Visual Toy 1</span>
-            <h2 className="font-display text-xl sm:text-2xl font-bold text-[#123A57]">
+            <span className="text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">Visual Toy 1</span>
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-[#123A57] dark:text-[#EBF5F7]">
               Classical Switch vs. Spinning Qubit Coin
             </h2>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Classical Light Switch */}
-            <div className="rounded-2xl border border-[#CFE3E2] bg-[#F6FBF8] p-5 flex flex-col justify-between gap-4">
+            <div className="rounded-2xl border border-[#CFE3E2] dark:border-[#233D54] bg-[#F6FBF8] dark:bg-[#0B1826] p-5 flex flex-col justify-between gap-4">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-[#123A57]">Normal Computer Bit</span>
-                <span className="font-mono text-[#457B9D]">Strictly 0 or 1</span>
+                <span className="font-semibold text-[#123A57] dark:text-[#EBF5F7]">Normal Computer Bit</span>
+                <span className="font-mono text-[#457B9D] dark:text-[#9CC3D5]">Strictly 0 or 1</span>
               </div>
 
-              <div className="py-5 rounded-xl bg-white border border-[#CFE3E2] flex flex-col items-center gap-3">
+              <div className="py-5 rounded-xl bg-white dark:bg-[#0F2030] border border-[#CFE3E2] dark:border-[#233D54] flex flex-col items-center gap-3">
                 <div
                   className={`w-16 h-16 rounded-2xl flex items-center justify-center font-mono text-2xl font-bold border transition-colors ${
                     classicalBit === 1
-                      ? 'bg-[#123A57] text-white border-[#123A57]'
-                      : 'bg-[#F6FBF8] text-[#123A57] border-[#CFE3E2]'
+                      ? 'bg-[#123A57] dark:bg-[#2F6F95] text-white border-[#123A57] dark:border-[#7FD1D8]'
+                      : 'bg-[#F6FBF8] dark:bg-[#142B3E] text-[#123A57] dark:text-[#EBF5F7] border-[#CFE3E2] dark:border-[#233D54]'
                   }`}
                 >
                   {classicalBit}
@@ -312,7 +312,7 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setClassicalBit((b) => (b === 0 ? 1 : 0))}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-white text-xs font-semibold transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] hover:bg-[#457B9D] dark:hover:bg-[#3B82AC] text-white text-xs font-semibold transition-colors cursor-pointer"
                 >
                   {classicalBit === 1 ? (
                     <ToggleRight className="w-4 h-4" />
@@ -325,24 +325,24 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
             </div>
 
             {/* Spinning Coin Qubit */}
-            <div className="rounded-2xl border border-[#CFE3E2] bg-[#F6FBF8] p-5 space-y-4">
+            <div className="rounded-2xl border border-[#CFE3E2] dark:border-[#233D54] bg-[#F6FBF8] dark:bg-[#0B1826] p-5 space-y-4">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-[#123A57]">Quantum Bit (Spinning Coin)</span>
-                <span className="font-mono text-[#457B9D]">
+                <span className="font-semibold text-[#123A57] dark:text-[#EBF5F7]">Quantum Bit (Spinning Coin)</span>
+                <span className="font-mono text-[#457B9D] dark:text-[#9CC3D5]">
                   {coinState === 'spinning' ? 'Superposition' : `Measured |${lastCoinOutcome}⟩`}
                 </span>
               </div>
 
-              <div className="p-4 rounded-xl bg-white border border-[#CFE3E2] space-y-4">
+              <div className="p-4 rounded-xl bg-white dark:bg-[#0F2030] border border-[#CFE3E2] dark:border-[#233D54] space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="flex items-center gap-3.5">
                     <div
                       className={`w-16 h-16 rounded-full border-2 flex flex-col items-center justify-center font-mono transition-colors ${
                         coinState === 'spinning'
-                          ? 'border-[#C7A66A] bg-[#A8DADC]/35 text-[#123A57]'
+                          ? 'border-[#C7A66A] dark:border-[#DFBF84] bg-[#A8DADC]/35 dark:bg-[#193A52] text-[#123A57] dark:text-[#EBF5F7]'
                           : lastCoinOutcome === 1
-                          ? 'border-[#123A57] bg-[#123A57] text-white'
-                          : 'border-[#457B9D] bg-[#F6FBF8] text-[#123A57]'
+                          ? 'border-[#123A57] dark:border-[#7FD1D8] bg-[#123A57] dark:bg-[#2F6F95] text-white'
+                          : 'border-[#457B9D] dark:border-[#7FD1D8] bg-[#F6FBF8] dark:bg-[#142B3E] text-[#123A57] dark:text-[#EBF5F7]'
                       }`}
                     >
                       <span className="text-base font-bold tabular-nums">
@@ -350,8 +350,8 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
                       </span>
                     </div>
 
-                    <div className="text-xs font-mono tabular-nums space-y-0.5 text-[#457B9D]">
-                      <div className="text-[#123A57] font-semibold">
+                    <div className="text-xs font-mono tabular-nums space-y-0.5 text-[#457B9D] dark:text-[#9CC3D5]">
+                      <div className="text-[#123A57] dark:text-[#EBF5F7] font-semibold">
                         0: {100 - probOnePct}% · 1: {probOnePct}%
                       </div>
                       <div>
@@ -364,7 +364,7 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setCoinState('spinning')}
-                      className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-[#CFE3E2] hover:border-[#C7A66A] text-xs font-semibold text-[#123A57] cursor-pointer"
+                      className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] hover:border-[#C7A66A] dark:hover:border-[#DFBF84] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       <span>Spin</span>
@@ -372,23 +372,23 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
                     <button
                       type="button"
                       onClick={handleMeasureCoin}
-                      className="qsb-btn-press inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-white text-xs font-bold cursor-pointer"
+                      className="qsb-btn-press inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] hover:bg-[#457B9D] dark:hover:bg-[#3B82AC] text-white text-xs font-bold cursor-pointer"
                     >
-                      <Zap className="w-3.5 h-3.5 text-[#C7A66A]" />
+                      <Zap className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#FFE7A8]" />
                       <span>Catch</span>
                     </button>
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-[#CFE3E2]/70 space-y-1.5">
+                <div className="pt-3 border-t border-[#CFE3E2]/70 dark:border-[#233D54] space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <label htmlFor="basics-coin-slider" className="text-[#123A57] font-medium">
+                    <label htmlFor="basics-coin-slider" className="text-[#123A57] dark:text-[#EBF5F7] font-medium">
                       Tune 1 Chance: <span className="font-mono tabular-nums">{probOnePct}%</span>
                     </label>
                     <button
                       type="button"
                       onClick={handleSample20Coins}
-                      className="text-xs font-semibold text-[#123A57] hover:text-[#457B9D] cursor-pointer"
+                      className="text-xs font-semibold text-[#123A57] dark:text-[#7FD1D8] hover:text-[#457B9D] cursor-pointer"
                     >
                       Sample 20 Spins
                     </button>
@@ -404,7 +404,7 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
                       setProbOnePct(Number(e.target.value));
                       setCoinState('spinning');
                     }}
-                    className="w-full accent-[#123A57] cursor-pointer"
+                    className="w-full accent-[#123A57] dark:accent-[#7FD1D8] cursor-pointer"
                   />
                 </div>
               </div>
@@ -416,20 +416,20 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <article className="qsb-glass rounded-[24px] p-6 space-y-4">
             <div className="space-y-1">
-              <span className="text-xs font-mono text-[#457B9D]">Visual Toy 2</span>
-              <h2 className="font-display text-xl font-bold text-[#123A57]">
+              <span className="text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">Visual Toy 2</span>
+              <h2 className="font-display text-xl font-bold text-[#123A57] dark:text-[#EBF5F7]">
                 Simple Wave Cancellation
               </h2>
             </div>
 
-            <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#F6FBF8] border border-[#CFE3E2]">
+            <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#F6FBF8] dark:bg-[#0B1826] border border-[#CFE3E2] dark:border-[#233D54]">
               <button
                 type="button"
                 onClick={() => setWaveMode('constructive')}
                 className={`py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
                   waveMode === 'constructive'
-                    ? 'bg-white text-[#123A57] shadow-2xs border border-[#CFE3E2]'
-                    : 'text-[#457B9D]'
+                    ? 'bg-white dark:bg-[#152D42] text-[#123A57] dark:text-[#EBF5F7] shadow-2xs border border-[#CFE3E2] dark:border-[#2A4964]'
+                    : 'text-[#457B9D] dark:text-[#9CC3D5]'
                 }`}
               >
                 Aligned (Amplify)
@@ -439,41 +439,49 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
                 onClick={() => setWaveMode('destructive')}
                 className={`py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
                   waveMode === 'destructive'
-                    ? 'bg-white text-[#123A57] shadow-2xs border border-[#CFE3E2]'
-                    : 'text-[#457B9D]'
+                    ? 'bg-white dark:bg-[#152D42] text-[#123A57] dark:text-[#EBF5F7] shadow-2xs border border-[#CFE3E2] dark:border-[#2A4964]'
+                    : 'text-[#457B9D] dark:text-[#9CC3D5]'
                 }`}
               >
                 Opposite (Cancel)
               </button>
             </div>
 
-            <div className="rounded-2xl bg-[#F6FBF8] border border-[#CFE3E2] p-4 space-y-2">
-              <div className="flex items-center justify-between text-[11px] font-mono text-[#457B9D]">
+            <div className="rounded-2xl bg-[#F6FBF8] dark:bg-[#0B1826] border border-[#CFE3E2] dark:border-[#233D54] p-4 space-y-2">
+              <div className="flex items-center justify-between text-[11px] font-mono text-[#457B9D] dark:text-[#9CC3D5]">
                 <span className="inline-flex items-center gap-1">
                   <Waves className="w-3.5 h-3.5" />
                   <span>Combined Ripple</span>
                 </span>
-                <span className="text-[#123A57] font-semibold">
+                <span className="text-[#123A57] dark:text-[#EBF5F7] font-semibold">
                   {waveMode === 'constructive' ? '2× Peak (100%)' : 'Flat Zero (0%)'}
                 </span>
               </div>
               <svg viewBox="0 0 340 60" className="w-full h-14 overflow-visible">
-                <line x1="0" y1="30" x2="340" y2="30" stroke="#CFE3E2" strokeDasharray="3 3" />
-                <path d={waveSvgPaths.a} fill="none" stroke="#457B9D" strokeWidth="2" />
+                <line x1="0" y1="30" x2="340" y2="30" className="stroke-[#CFE3E2] dark:stroke-[#233D54]" strokeDasharray="3 3" />
+                <path d={waveSvgPaths.a} fill="none" className="stroke-[#457B9D] dark:stroke-[#9CC3D5]" strokeWidth="2" />
                 <path
                   d={waveSvgPaths.b}
                   fill="none"
-                  stroke={waveMode === 'constructive' ? '#123A57' : '#E63946'}
+                  className={
+                    waveMode === 'constructive'
+                      ? 'stroke-[#123A57] dark:stroke-[#7FD1D8]'
+                      : 'stroke-[#E63946] dark:stroke-[#F26D78]'
+                  }
                   strokeWidth="2"
                   strokeDasharray={waveMode === 'constructive' ? undefined : '4 3'}
                 />
               </svg>
-              <svg viewBox="0 0 340 72" className="w-full h-16 overflow-visible pt-1 border-t border-[#CFE3E2]">
-                <line x1="0" y1="36" x2="340" y2="36" stroke="#CFE3E2" strokeDasharray="3 3" />
+              <svg viewBox="0 0 340 72" className="w-full h-16 overflow-visible pt-1 border-t border-[#CFE3E2] dark:border-[#233D54]">
+                <line x1="0" y1="36" x2="340" y2="36" className="stroke-[#CFE3E2] dark:stroke-[#233D54]" strokeDasharray="3 3" />
                 <path
                   d={waveSvgPaths.sum}
                   fill="none"
-                  stroke={waveMode === 'constructive' ? '#123A57' : '#E63946'}
+                  className={
+                    waveMode === 'constructive'
+                      ? 'stroke-[#123A57] dark:stroke-[#7FD1D8]'
+                      : 'stroke-[#E63946] dark:stroke-[#F26D78]'
+                  }
                   strokeWidth="3"
                 />
               </svg>
@@ -482,13 +490,13 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
 
           <article className="qsb-glass rounded-[24px] p-6 space-y-4">
             <div className="space-y-1">
-              <span className="text-xs font-mono text-[#457B9D]">Visual Toy 3</span>
-              <h2 className="font-display text-xl font-bold text-[#123A57]">
+              <span className="text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">Visual Toy 3</span>
+              <h2 className="font-display text-xl font-bold text-[#123A57] dark:text-[#EBF5F7]">
                 Pair of Linked Coins
               </h2>
             </div>
 
-            <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#F6FBF8] border border-[#CFE3E2]">
+            <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#F6FBF8] dark:bg-[#0B1826] border border-[#CFE3E2] dark:border-[#233D54]">
               <button
                 type="button"
                 onClick={() => {
@@ -498,8 +506,8 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
                 }}
                 className={`py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
                   entangleMode === 'entangled'
-                    ? 'bg-white text-[#123A57] shadow-2xs border border-[#CFE3E2]'
-                    : 'text-[#457B9D]'
+                    ? 'bg-white dark:bg-[#152D42] text-[#123A57] dark:text-[#EBF5F7] shadow-2xs border border-[#CFE3E2] dark:border-[#2A4964]'
+                    : 'text-[#457B9D] dark:text-[#9CC3D5]'
                 }`}
               >
                 Linked Pair
@@ -513,35 +521,35 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
                 }}
                 className={`py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
                   entangleMode === 'independent'
-                    ? 'bg-white text-[#123A57] shadow-2xs border border-[#CFE3E2]'
-                    : 'text-[#457B9D]'
+                    ? 'bg-white dark:bg-[#152D42] text-[#123A57] dark:text-[#EBF5F7] shadow-2xs border border-[#CFE3E2] dark:border-[#2A4964]'
+                    : 'text-[#457B9D] dark:text-[#9CC3D5]'
                 }`}
               >
                 Separate Coins
               </button>
             </div>
 
-            <div className="rounded-2xl bg-[#F6FBF8] border border-[#CFE3E2] p-4 space-y-4">
+            <div className="rounded-2xl bg-[#F6FBF8] dark:bg-[#0B1826] border border-[#CFE3E2] dark:border-[#233D54] p-4 space-y-4">
               <div className="grid grid-cols-3 items-center gap-2 text-center">
-                <div className="p-3 rounded-xl bg-white border border-[#CFE3E2]">
-                  <div className="text-[11px] font-mono text-[#457B9D]">Coin A</div>
-                  <div className="text-2xl font-mono font-bold text-[#123A57] tabular-nums">
+                <div className="p-3 rounded-xl bg-white dark:bg-[#0F2030] border border-[#CFE3E2] dark:border-[#233D54]">
+                  <div className="text-[11px] font-mono text-[#457B9D] dark:text-[#9CC3D5]">Coin A</div>
+                  <div className="text-2xl font-mono font-bold text-[#123A57] dark:text-[#EBF5F7] tabular-nums">
                     {pairResult ? pairResult.a : '?'}
                   </div>
                 </div>
                 <div className="flex flex-col items-center gap-1">
                   <Link2
                     className={`w-5 h-5 ${
-                      entangleMode === 'entangled' ? 'text-[#C7A66A]' : 'text-[#CFE3E2]'
+                      entangleMode === 'entangled' ? 'text-[#C7A66A] dark:text-[#DFBF84]' : 'text-[#CFE3E2] dark:text-[#2A4964]'
                     }`}
                   />
-                  <span className="text-[10px] font-mono text-[#457B9D]">
+                  <span className="text-[10px] font-mono text-[#457B9D] dark:text-[#9CC3D5]">
                     {entangleMode === 'entangled' ? 'Linked' : 'Independent'}
                   </span>
                 </div>
-                <div className="p-3 rounded-xl bg-white border border-[#CFE3E2]">
-                  <div className="text-[11px] font-mono text-[#457B9D]">Coin B</div>
-                  <div className="text-2xl font-mono font-bold text-[#123A57] tabular-nums">
+                <div className="p-3 rounded-xl bg-white dark:bg-[#0F2030] border border-[#CFE3E2] dark:border-[#233D54]">
+                  <div className="text-[11px] font-mono text-[#457B9D] dark:text-[#9CC3D5]">Coin B</div>
+                  <div className="text-2xl font-mono font-bold text-[#123A57] dark:text-[#EBF5F7] tabular-nums">
                     {pairResult ? pairResult.b : '?'}
                   </div>
                 </div>
@@ -551,12 +559,12 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
                 <button
                   type="button"
                   onClick={handleOpenPair}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-white text-xs font-semibold cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] hover:bg-[#457B9D] dark:hover:bg-[#3B82AC] text-white text-xs font-semibold cursor-pointer"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-[#C7A66A]" />
+                  <Sparkles className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#FFE7A8]" />
                   <span>Open Pair</span>
                 </button>
-                <span className="text-xs font-mono tabular-nums text-[#457B9D]">
+                <span className="text-xs font-mono tabular-nums text-[#457B9D] dark:text-[#9CC3D5]">
                   {pairStats.total > 0
                     ? `Matched ${pairStats.matched}/${pairStats.total}`
                     : 'Click to sample'}
@@ -570,12 +578,12 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
         <article className="qsb-glass rounded-[24px] p-6 sm:p-8 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <span className="text-xs font-mono text-[#457B9D]">Visual Toy 4</span>
-              <h2 className="font-display text-xl font-bold text-[#123A57]">
+              <span className="text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">Visual Toy 4</span>
+              <h2 className="font-display text-xl font-bold text-[#123A57] dark:text-[#EBF5F7]">
                 Your First Single-Wire Circuit
               </h2>
             </div>
-            <span className="text-xs font-mono text-[#457B9D] tabular-nums">
+            <span className="text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5] tabular-nums">
               0 = {miniOutcomeProbs.p0}% · 1 = {miniOutcomeProbs.p1}%
               {miniSample !== null ? ` · Measured |${miniSample}⟩` : ''}
             </span>
@@ -590,7 +598,7 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
                   setMiniGates((p) => [...p, 'H']);
                   setMiniSample(null);
                 }}
-                className="px-3.5 py-2 rounded-xl border border-[#CFE3E2] bg-white hover:border-[#457B9D] disabled:opacity-45 text-xs font-semibold text-[#123A57] cursor-pointer"
+                className="px-3.5 py-2 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0F2030] hover:border-[#457B9D] dark:hover:border-[#7FD1D8] disabled:opacity-45 text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
               >
                 + Spin (H)
               </button>
@@ -601,7 +609,7 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
                   setMiniGates((p) => [...p, 'X']);
                   setMiniSample(null);
                 }}
-                className="px-3.5 py-2 rounded-xl border border-[#CFE3E2] bg-white hover:border-[#457B9D] disabled:opacity-45 text-xs font-semibold text-[#123A57] cursor-pointer"
+                className="px-3.5 py-2 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0F2030] hover:border-[#457B9D] dark:hover:border-[#7FD1D8] disabled:opacity-45 text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
               >
                 + Flip (X)
               </button>
@@ -611,7 +619,7 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
                   setMiniGates([]);
                   setMiniSample(null);
                 }}
-                className="px-3 py-2 rounded-xl text-xs font-semibold text-[#457B9D] hover:text-[#E63946] cursor-pointer"
+                className="px-3 py-2 rounded-xl text-xs font-semibold text-[#457B9D] dark:text-[#9CC3D5] hover:text-[#E63946] dark:hover:text-[#F26D78] cursor-pointer"
               >
                 Clear
               </button>
@@ -622,19 +630,19 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
               onClick={() =>
                 setMiniSample(Math.random() * 100 < miniOutcomeProbs.p1 ? 1 : 0)
               }
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-white text-xs font-semibold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] hover:bg-[#457B9D] dark:hover:bg-[#3B82AC] text-white text-xs font-semibold cursor-pointer"
             >
-              <Zap className="w-3.5 h-3.5 text-[#C7A66A]" />
+              <Zap className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#FFE7A8]" />
               <span>Measure Wire</span>
             </button>
           </div>
 
-          <div className="rounded-2xl bg-[#F6FBF8] border border-[#CFE3E2] p-4 flex items-center gap-3 overflow-x-auto">
-            <span className="font-mono text-xs px-2.5 py-1.5 rounded-lg bg-white border border-[#CFE3E2] text-[#123A57] shrink-0">
+          <div className="rounded-2xl bg-[#F6FBF8] dark:bg-[#0B1826] border border-[#CFE3E2] dark:border-[#233D54] p-4 flex items-center gap-3 overflow-x-auto">
+            <span className="font-mono text-xs px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#0F2030] border border-[#CFE3E2] dark:border-[#233D54] text-[#123A57] dark:text-[#EBF5F7] shrink-0">
               |0⟩
             </span>
             <div className="relative flex-1 min-w-[210px] flex items-center gap-3">
-              <div className="absolute inset-x-0 top-1/2 h-px bg-[#CFE3E2]" />
+              <div className="absolute inset-x-0 top-1/2 h-px bg-[#CFE3E2] dark:bg-[#233D54]" />
               {[0, 1, 2].map((idx) => {
                 const g = miniGates[idx];
                 return (
@@ -642,10 +650,10 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
                     key={idx}
                     className={`relative z-10 w-14 h-12 rounded-xl border flex items-center justify-center font-mono text-sm font-bold shrink-0 ${
                       g === 'H'
-                        ? 'bg-[#A8DADC]/50 border-[#457B9D]/40 text-[#123A57]'
+                        ? 'bg-[#A8DADC]/50 dark:bg-[#193A52] border-[#457B9D]/40 dark:border-[#7FD1D8] text-[#123A57] dark:text-[#EBF5F7]'
                         : g === 'X'
-                        ? 'bg-[#123A57] border-[#123A57] text-white'
-                        : 'bg-white border-[#CFE3E2] text-[#CFE3E2]'
+                        ? 'bg-[#123A57] dark:bg-[#2F6F95] border-[#123A57] dark:border-[#7FD1D8] text-white'
+                        : 'bg-white dark:bg-[#0F2030] border-[#CFE3E2] dark:border-[#233D54] text-[#CFE3E2] dark:text-[#396280]'
                     }`}
                   >
                     {g || `t${idx + 1}`}
@@ -659,10 +667,10 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
         {/* Quick 3-Question Check + Enter Level 1 */}
         <article className="qsb-glass rounded-[24px] p-6 sm:p-8 space-y-6">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-xl font-bold text-[#123A57]">
+            <h2 className="font-display text-xl font-bold text-[#123A57] dark:text-[#EBF5F7]">
               Quick 3-Question Check
             </h2>
-            <span className="text-xs font-mono font-semibold text-[#457B9D] tabular-nums">
+            <span className="text-xs font-mono font-semibold text-[#457B9D] dark:text-[#9CC3D5] tabular-nums">
               {quizCorrectCount}/{BEGINNER_QUIZ.length} Correct
             </span>
           </div>
@@ -674,10 +682,10 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
               return (
                 <div
                   key={q.id}
-                  className="rounded-2xl bg-[#F6FBF8] border border-[#CFE3E2] p-4 flex flex-col justify-between gap-3"
+                  className="rounded-2xl bg-[#F6FBF8] dark:bg-[#0B1826] border border-[#CFE3E2] dark:border-[#233D54] p-4 flex flex-col justify-between gap-3"
                 >
                   <div className="space-y-2.5">
-                    <h3 className="text-xs font-bold text-[#123A57] leading-snug">
+                    <h3 className="text-xs font-bold text-[#123A57] dark:text-[#EBF5F7] leading-snug">
                       {q.prompt}
                     </h3>
                     <div className="space-y-1.5">
@@ -691,9 +699,9 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
                           className={`w-full text-left p-2.5 rounded-xl border text-xs transition-colors cursor-pointer ${
                             selectedIdx === idx
                               ? opt.isCorrect
-                                ? 'bg-[#A8DADC]/35 border-[#457B9D] text-[#123A57] font-semibold'
-                                : 'bg-[#FFF5F5] border-[#E63946]/45 text-[#123A57]'
-                              : 'bg-white border-[#CFE3E2] hover:border-[#457B9D] text-[#457B9D]'
+                                ? 'bg-[#A8DADC]/35 dark:bg-[#193A52] border-[#457B9D] dark:border-[#7FD1D8] text-[#123A57] dark:text-[#EBF5F7] font-semibold'
+                                : 'bg-[#FFF5F5] dark:bg-[#3A1B20] border-[#E63946]/45 text-[#123A57] dark:text-[#FFE3E6]'
+                              : 'bg-white dark:bg-[#0F2030] border-[#CFE3E2] dark:border-[#233D54] hover:border-[#457B9D] dark:hover:border-[#7FD1D8] text-[#457B9D] dark:text-[#9CC3D5]'
                           }`}
                         >
                           {opt.label}
@@ -703,11 +711,11 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
                   </div>
 
                   {chosen && (
-                    <div className="flex items-start gap-1.5 text-xs text-[#123A57] pt-2 border-t border-[#CFE3E2]">
+                    <div className="flex items-start gap-1.5 text-xs text-[#123A57] dark:text-[#EBF5F7] pt-2 border-t border-[#CFE3E2] dark:border-[#233D54]">
                       {chosen.isCorrect ? (
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#457B9D] shrink-0 mt-0.5" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#457B9D] dark:text-[#7FD1D8] shrink-0 mt-0.5" />
                       ) : (
-                        <HelpCircle className="w-3.5 h-3.5 text-[#E63946] shrink-0 mt-0.5" />
+                        <HelpCircle className="w-3.5 h-3.5 text-[#E63946] dark:text-[#F26D78] shrink-0 mt-0.5" />
                       )}
                       <span>{chosen.feedback}</span>
                     </div>
@@ -717,12 +725,12 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
             })}
           </div>
 
-          <div className="rounded-2xl bg-[#123A57] text-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="rounded-2xl bg-[#123A57] dark:bg-[#132C42] border border-transparent dark:border-[#2A4964] text-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
               <h3 className="font-display text-lg font-bold">
                 Ready for Level 1 and Guided Lessons?
               </h3>
-              <p className="text-xs text-[#A8DADC]">
+              <p className="text-xs text-[#A8DADC] dark:text-[#9CC3D5]">
                 Continue to the connected Level 0–8 learning map or jump directly into Circuit Studio.
               </p>
             </div>

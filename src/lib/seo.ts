@@ -68,7 +68,7 @@ export function buildRouteJsonLd(route: RouteConfig): Record<string, unknown> {
     },
     founder: {
       '@type': 'Person',
-      name: 'B.P.K. Siddharth',
+      name: 'B P K Siddharth',
       url: `${SITE_ORIGIN}/about`,
       sameAs: SOCIAL_SAME_AS,
     },

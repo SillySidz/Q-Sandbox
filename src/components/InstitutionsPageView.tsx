@@ -141,7 +141,7 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
     const content = [
       'QSANDBOX — SAMPLE CERTIFICATE & INSTITUTION SYLLABUS',
       'Website: https://qsandbox.in',
-      `Contact: B.P.K. Siddharth (Founder, QSandbox) · ${PRIMARY_CREATOR_EMAIL}`,
+      `Contact: B P K Siddharth (Founder, QSandbox) · ${PRIMARY_CREATOR_EMAIL}`,
       '',
       '------------------------------------------------------------',
       'SAMPLE DEVICE QUANTUM CREDENTIAL PREVIEW',
@@ -271,10 +271,10 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
     >
       <div className="space-y-10">
         {/* Trust Strip + Instant 45-Minute Agenda Preview */}
-        <div className="qsb-glass rounded-2xl px-5 py-3.5 space-y-3 text-xs font-mono text-[#123A57]">
+        <div className="qsb-glass rounded-2xl px-5 py-3.5 space-y-3 text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <span className="inline-flex items-center gap-2 font-semibold">
-              <ShieldCheck className="w-4 h-4 text-[#C7A66A]" />
+              <ShieldCheck className="w-4 h-4 text-[#C7A66A] dark:text-[#DFBF84]" />
               <span>Browser-based · No install · No spam or student data collected</span>
             </span>
             <div className="flex flex-wrap items-center gap-2.5">
@@ -282,15 +282,15 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
                 type="button"
                 aria-expanded={quickAgendaOpen}
                 onClick={() => setQuickAgendaOpen((v) => !v)}
-                className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#CFE3E2] hover:border-[#457B9D] font-sans font-semibold text-[#123A57] cursor-pointer"
+                className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-[#0B1826] border border-[#CFE3E2] dark:border-[#233D54] hover:border-[#457B9D] font-sans font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
               >
-                <Clock className="w-3.5 h-3.5 text-[#C7A66A]" />
+                <Clock className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#DFBF84]" />
                 <span>{quickAgendaOpen ? 'Hide 45-min preview' : 'Preview 45-min agenda'}</span>
               </button>
               <button
                 type="button"
                 onClick={onLaunchClassroomDemo}
-                className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 rounded-xl font-sans font-semibold text-[#457B9D] hover:text-[#123A57] cursor-pointer"
+                className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 rounded-xl font-sans font-semibold text-[#457B9D] dark:text-[#7FD1D8] hover:text-[#123A57] dark:hover:text-[#EBF5F7] cursor-pointer"
               >
                 <span>Open live classroom demo in Studio</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -299,16 +299,16 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
           </div>
 
           {quickAgendaOpen && (
-            <div className="animate-panel-enter pt-3 border-t border-[#CFE3E2]/70 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 font-sans">
+            <div className="animate-panel-enter pt-3 border-t border-[#CFE3E2]/70 dark:border-[#233D54] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 font-sans">
               {WORKSHOP_AGENDA.map((step) => (
                 <div
                   key={step.time}
-                  className="rounded-xl bg-[#F6FBF8] border border-[#CFE3E2] p-3 space-y-1"
+                  className="rounded-xl bg-[#F6FBF8] dark:bg-[#13283B] border border-[#CFE3E2] dark:border-[#233D54] p-3 space-y-1"
                 >
-                  <div className="font-mono text-[11px] font-bold text-[#457B9D]">
+                  <div className="font-mono text-[11px] font-bold text-[#457B9D] dark:text-[#7FD1D8]">
                     {step.time}
                   </div>
-                  <div className="text-xs font-bold text-[#123A57]">{step.title}</div>
+                  <div className="text-xs font-bold text-[#123A57] dark:text-[#EBF5F7]">{step.title}</div>
                 </div>
               ))}
             </div>
@@ -319,41 +319,41 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="qsb-glass rounded-[22px] p-5 space-y-2">
-              <Laptop className="w-5 h-5 text-[#457B9D]" />
-              <h2 className="font-display text-base font-bold text-[#123A57]">
+              <Laptop className="w-5 h-5 text-[#457B9D] dark:text-[#7FD1D8]" />
+              <h2 className="font-display text-base font-bold text-[#123A57] dark:text-[#EBF5F7]">
                 Zero Software Setup
               </h2>
-              <p className="text-xs text-[#457B9D] leading-relaxed">
+              <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5] leading-relaxed">
                 Runs instantly on school Chromebooks, ATL PCs, or college lab browsers.
               </p>
             </div>
 
             <div className="qsb-glass rounded-[22px] p-5 space-y-2">
-              <GraduationCap className="w-5 h-5 text-[#C7A66A]" />
-              <h2 className="font-display text-base font-bold text-[#123A57]">
+              <GraduationCap className="w-5 h-5 text-[#C7A66A] dark:text-[#DFBF84]" />
+              <h2 className="font-display text-base font-bold text-[#123A57] dark:text-[#EBF5F7]">
                 Beginner-First Design
               </h2>
-              <p className="text-xs text-[#457B9D] leading-relaxed">
+              <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5] leading-relaxed">
                 Starts at Level 0 plain-English visuals before introducing circuits or math.
               </p>
             </div>
 
             <div className="qsb-glass rounded-[22px] p-5 space-y-2">
-              <Award className="w-5 h-5 text-[#C7A66A]" />
-              <h2 className="font-display text-base font-bold text-[#123A57]">
+              <Award className="w-5 h-5 text-[#C7A66A] dark:text-[#DFBF84]" />
+              <h2 className="font-display text-base font-bold text-[#123A57] dark:text-[#EBF5F7]">
                 Certificate Ready
               </h2>
-              <p className="text-xs text-[#457B9D] leading-relaxed">
+              <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5] leading-relaxed">
                 Students verify labs independently and unlock printable Device Credentials.
               </p>
             </div>
 
             <div className="qsb-glass rounded-[22px] p-5 space-y-2">
-              <Building2 className="w-5 h-5 text-[#457B9D]" />
-              <h2 className="font-display text-base font-bold text-[#123A57]">
+              <Building2 className="w-5 h-5 text-[#457B9D] dark:text-[#7FD1D8]" />
+              <h2 className="font-display text-base font-bold text-[#123A57] dark:text-[#EBF5F7]">
                 Schools &amp; Colleges
               </h2>
-              <p className="text-xs text-[#457B9D] leading-relaxed">
+              <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5] leading-relaxed">
                 Adaptable for CBSE Class 9–12 assemblies, college clubs, and bootcamps.
               </p>
             </div>
@@ -362,13 +362,13 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
           <div className="lg:col-span-6 qsb-glass rounded-[24px] p-5 space-y-3">
             <ClassroomLabSvg className="w-full rounded-xl" />
             <div className="flex items-center justify-between text-xs px-1">
-              <span className="font-semibold text-[#123A57]">
+              <span className="font-semibold text-[#123A57] dark:text-[#EBF5F7]">
                 Live Classroom Projector Preview
               </span>
               <button
                 type="button"
                 onClick={handleDownloadBrochure}
-                className="inline-flex items-center gap-1.5 font-semibold text-[#457B9D] hover:text-[#123A57] cursor-pointer"
+                className="inline-flex items-center gap-1.5 font-semibold text-[#457B9D] dark:text-[#7FD1D8] hover:text-[#123A57] dark:hover:text-[#EBF5F7] cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Download sample certificate + syllabus</span>
@@ -383,12 +383,12 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
           <section className="lg:col-span-5 qsb-glass rounded-[24px] p-6 space-y-5">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <p className="text-xs font-mono text-[#457B9D]">One Single Period</p>
-                <h2 className="font-display text-xl font-bold text-[#123A57]">
+                <p className="text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">One Single Period</p>
+                <h2 className="font-display text-xl font-bold text-[#123A57] dark:text-[#EBF5F7]">
                   45-Minute Workshop Agenda
                 </h2>
               </div>
-              <span className="inline-flex items-center gap-1 text-xs font-mono text-[#457B9D]">
+              <span className="inline-flex items-center gap-1 text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">
                 <Clock className="w-3.5 h-3.5" />
                 <span>45 min</span>
               </span>
@@ -400,31 +400,31 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
                 return (
                   <div
                     key={step.time}
-                    className="rounded-2xl border border-[#CFE3E2] bg-[#F6FBF8]/90 overflow-hidden"
+                    className="rounded-2xl border border-[#CFE3E2] dark:border-[#233D54] bg-[#F6FBF8]/90 dark:bg-[#13283B]/80 overflow-hidden"
                   >
                     <button
                       type="button"
                       aria-expanded={isOpen}
                       onClick={() => setOpenStepIdx(isOpen ? -1 : idx)}
-                      className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-white/75 transition-colors"
+                      className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-white/75 dark:hover:bg-[#193A52]/70 transition-colors"
                     >
                       <div className="min-w-0">
-                        <div className="font-mono text-[11px] font-semibold text-[#457B9D]">
+                        <div className="font-mono text-[11px] font-semibold text-[#457B9D] dark:text-[#7FD1D8]">
                           {step.time}
                         </div>
-                        <div className="font-display text-sm font-bold text-[#123A57] truncate">
+                        <div className="font-display text-sm font-bold text-[#123A57] dark:text-[#EBF5F7] truncate">
                           {step.title}
                         </div>
                       </div>
                       {isOpen ? (
-                        <ChevronUp className="w-4 h-4 text-[#457B9D] shrink-0" />
+                        <ChevronUp className="w-4 h-4 text-[#457B9D] dark:text-[#7FD1D8] shrink-0" />
                       ) : (
-                        <ChevronDown className="w-4 h-4 text-[#457B9D] shrink-0" />
+                        <ChevronDown className="w-4 h-4 text-[#457B9D] dark:text-[#7FD1D8] shrink-0" />
                       )}
                     </button>
 
                     {isOpen && (
-                      <div className="px-4 pb-3.5 pt-2 text-xs text-[#457B9D] leading-relaxed border-t border-[#CFE3E2]/60 bg-white/85 animate-panel-enter">
+                      <div className="px-4 pb-3.5 pt-2 text-xs text-[#457B9D] dark:text-[#9CC3D5] leading-relaxed border-t border-[#CFE3E2]/60 dark:border-[#233D54] bg-white/85 dark:bg-[#0B1826]/90 animate-panel-enter">
                         {step.desc}
                       </div>
                     )}
@@ -442,33 +442,33 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
           >
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs font-mono text-[#457B9D]">Direct Founder Coordination</p>
-                <span className="text-[11px] font-medium text-[#123A57] bg-[#F6FBF8] border border-[#CFE3E2] px-2.5 py-0.5 rounded-lg">
+                <p className="text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">Direct Founder Coordination</p>
+                <span className="text-[11px] font-medium text-[#123A57] dark:text-[#EBF5F7] bg-[#F6FBF8] dark:bg-[#13283B] border border-[#CFE3E2] dark:border-[#233D54] px-2.5 py-0.5 rounded-lg">
                   We typically reply within 2 working days
                 </span>
               </div>
               <h2
                 id="institution-form-heading"
-                className="font-display text-xl sm:text-2xl font-bold text-[#123A57]"
+                className="font-display text-xl sm:text-2xl font-bold text-[#123A57] dark:text-[#EBF5F7]"
               >
                 Request a Workshop Demo
               </h2>
-              <p className="text-xs text-[#457B9D]">
-                Send your school, college, or training centre details directly to B.P.K. Siddharth.
+              <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5]">
+                Send your school, college, or training centre details directly to B P K Siddharth.
               </p>
             </div>
 
             {submittedRecord ? (
-              <div className="rounded-2xl bg-[#F6FBF8] border border-[#C7A66A]/60 p-6 space-y-4 animate-success-pop">
+              <div className="rounded-2xl bg-[#F6FBF8] dark:bg-[#13283B] border border-[#C7A66A]/60 p-6 space-y-4 animate-success-pop">
                 <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-full bg-[#123A57] text-white flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-full bg-[#123A57] dark:bg-[#2F6F95] text-white flex items-center justify-center shrink-0">
                     <CheckCircle2 className="w-5 h-5 text-[#A8DADC]" />
                   </div>
                   <div className="space-y-1">
-                    <h3 className="font-display text-base font-bold text-[#123A57]">
+                    <h3 className="font-display text-base font-bold text-[#123A57] dark:text-[#EBF5F7]">
                       Workshop enquiry prepared for {submittedRecord.institutionName}
                     </h3>
-                    <p className="text-xs text-[#457B9D] leading-relaxed">
+                    <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5] leading-relaxed">
                       Saved locally for {submittedRecord.contactPerson} ({submittedRecord.studentCount}{' '}
                       students). Send via email below or copy the ready-to-paste request email. We typically reply within 2 working days.
                     </p>
@@ -478,7 +478,7 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <a
                     href={mailtoHref}
-                    className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-white text-xs font-semibold transition-colors"
+                    className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] hover:bg-[#457B9D] dark:hover:bg-[#3B82AC] text-white text-xs font-semibold transition-colors"
                   >
                     <Mail className="w-4 h-4" />
                     <span>Send via Email ({PRIMARY_CREATOR_EMAIL})</span>
@@ -488,16 +488,16 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
                   <button
                     type="button"
                     onClick={handleCopyRequestEmail}
-                    className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#CFE3E2] hover:border-[#457B9D] bg-white text-xs font-semibold text-[#123A57] cursor-pointer"
+                    className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] hover:border-[#457B9D] bg-white dark:bg-[#0B1826] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
                   >
-                    {briefCopied ? <Check className="w-3.5 h-3.5 text-[#457B9D]" /> : <Copy className="w-3.5 h-3.5 text-[#C7A66A]" />}
+                    {briefCopied ? <Check className="w-3.5 h-3.5 text-[#457B9D] dark:text-[#7FD1D8]" /> : <Copy className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#DFBF84]" />}
                     <span>{briefCopied ? 'Copied request email ✓' : 'Copy request email'}</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setSubmittedRecord(null)}
-                    className="min-h-[44px] px-4 py-2.5 rounded-xl border border-[#CFE3E2] bg-white text-xs font-semibold text-[#457B9D] hover:text-[#123A57] cursor-pointer"
+                    className="min-h-[44px] px-4 py-2.5 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] text-xs font-semibold text-[#457B9D] dark:text-[#9CC3D5] hover:text-[#123A57] dark:hover:text-[#EBF5F7] cursor-pointer"
                   >
                     Edit or submit another
                   </button>
@@ -507,7 +507,7 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <label htmlFor="inst-name" className="block text-xs font-mono text-[#123A57]">
+                    <label htmlFor="inst-name" className="block text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]">
                       Institution Name *
                     </label>
                     <input
@@ -517,19 +517,19 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
                       value={institutionName}
                       onChange={(e) => setInstitutionName(e.target.value)}
                       placeholder="e.g. Delhi Public School / IIT Club"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] bg-white text-sm text-[#123A57] focus:outline-none focus:border-[#457B9D] focus:ring-2 focus:ring-[#A8DADC]/40"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] text-sm text-[#123A57] dark:text-[#EBF5F7] placeholder:text-[#457B9D]/60 dark:placeholder:text-[#9CC3D5]/55 focus:outline-none focus:border-[#457B9D] dark:focus:border-[#7FD1D8] focus:ring-2 focus:ring-[#A8DADC]/40"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label htmlFor="inst-type" className="block text-xs font-mono text-[#123A57]">
+                    <label htmlFor="inst-type" className="block text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]">
                       Institution Type
                     </label>
                     <select
                       id="inst-type"
                       value={institutionType}
                       onChange={(e) => setInstitutionType(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] bg-white text-sm text-[#123A57] focus:outline-none focus:border-[#457B9D]"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] text-sm text-[#123A57] dark:text-[#EBF5F7] focus:outline-none focus:border-[#457B9D] dark:focus:border-[#7FD1D8]"
                     >
                       <option value="CBSE School (Class 9–12)">CBSE School (Class 9–12)</option>
                       <option value="College / University">College / University</option>
@@ -539,7 +539,7 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
                   </div>
 
                   <div className="space-y-1">
-                    <label htmlFor="contact-person" className="block text-xs font-mono text-[#123A57]">
+                    <label htmlFor="contact-person" className="block text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]">
                       Contact Person *
                     </label>
                     <input
@@ -549,12 +549,12 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
                       value={contactPerson}
                       onChange={(e) => setContactPerson(e.target.value)}
                       placeholder="Coordinator or Principal name"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] bg-white text-sm text-[#123A57] focus:outline-none focus:border-[#457B9D]"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] text-sm text-[#123A57] dark:text-[#EBF5F7] placeholder:text-[#457B9D]/60 dark:placeholder:text-[#9CC3D5]/55 focus:outline-none focus:border-[#457B9D] dark:focus:border-[#7FD1D8]"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label htmlFor="inst-email" className="block text-xs font-mono text-[#123A57]">
+                    <label htmlFor="inst-email" className="block text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]">
                       Email *
                     </label>
                     <input
@@ -564,12 +564,12 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="faculty@institution.edu"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] bg-white text-sm text-[#123A57] focus:outline-none focus:border-[#457B9D]"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] text-sm text-[#123A57] dark:text-[#EBF5F7] placeholder:text-[#457B9D]/60 dark:placeholder:text-[#9CC3D5]/55 focus:outline-none focus:border-[#457B9D] dark:focus:border-[#7FD1D8]"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label htmlFor="inst-phone" className="block text-xs font-mono text-[#123A57]">
+                    <label htmlFor="inst-phone" className="block text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]">
                       Phone / WhatsApp
                     </label>
                     <input
@@ -578,12 +578,12 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
                       value={phoneWhatsapp}
                       onChange={(e) => setPhoneWhatsapp(e.target.value)}
                       placeholder="+91 98xxx xxxxx"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] bg-white text-sm text-[#123A57] focus:outline-none focus:border-[#457B9D]"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] text-sm text-[#123A57] dark:text-[#EBF5F7] placeholder:text-[#457B9D]/60 dark:placeholder:text-[#9CC3D5]/55 focus:outline-none focus:border-[#457B9D] dark:focus:border-[#7FD1D8]"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label htmlFor="inst-city" className="block text-xs font-mono text-[#123A57]">
+                    <label htmlFor="inst-city" className="block text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]">
                       City / Country
                     </label>
                     <input
@@ -592,12 +592,12 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
                       value={cityCountry}
                       onChange={(e) => setCityCountry(e.target.value)}
                       placeholder="e.g. Bengaluru, India"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] bg-white text-sm text-[#123A57] focus:outline-none focus:border-[#457B9D]"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] text-sm text-[#123A57] dark:text-[#EBF5F7] placeholder:text-[#457B9D]/60 dark:placeholder:text-[#9CC3D5]/55 focus:outline-none focus:border-[#457B9D] dark:focus:border-[#7FD1D8]"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label htmlFor="inst-grade" className="block text-xs font-mono text-[#123A57]">
+                    <label htmlFor="inst-grade" className="block text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]">
                       Class / Grade
                     </label>
                     <input
@@ -606,12 +606,12 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
                       value={classGrade}
                       onChange={(e) => setClassGrade(e.target.value)}
                       placeholder="e.g. Class 9–12 / B.Tech Year 1"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] bg-white text-sm text-[#123A57] focus:outline-none focus:border-[#457B9D]"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] text-sm text-[#123A57] dark:text-[#EBF5F7] placeholder:text-[#457B9D]/60 dark:placeholder:text-[#9CC3D5]/55 focus:outline-none focus:border-[#457B9D] dark:focus:border-[#7FD1D8]"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label htmlFor="inst-count" className="block text-xs font-mono text-[#123A57]">
+                    <label htmlFor="inst-count" className="block text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]">
                       Number of Students / Seats
                     </label>
                     <input
@@ -620,17 +620,17 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
                       min={1}
                       value={studentCount}
                       onChange={(e) => handleStudentCountChange(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] bg-white text-sm text-[#123A57] focus:outline-none focus:border-[#457B9D]"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] text-sm text-[#123A57] dark:text-[#EBF5F7] focus:outline-none focus:border-[#457B9D] dark:focus:border-[#7FD1D8]"
                     />
                   </div>
 
                   <div className="sm:col-span-2 space-y-1.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="block text-xs font-mono text-[#123A57]">
+                      <span className="block text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]">
                         Select Cohort / Plan Track
                       </span>
                       {planTrack === 'school' && (
-                        <span className="text-[11px] font-semibold text-[#123A57] bg-[#FFE7A8]/45 border border-[#C7A66A]/60 px-2 py-0.5 rounded-md">
+                        <span className="text-[11px] font-semibold text-[#123A57] dark:text-[#FFE7A8] bg-[#FFE7A8]/45 dark:bg-[#2F2411] border border-[#C7A66A]/60 px-2 py-0.5 rounded-md">
                           Most schools start here
                         </span>
                       )}
@@ -651,14 +651,14 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
                             onClick={() => setPlanTrack(plan.id)}
                             className={`text-left px-3 py-2 rounded-xl border transition-colors cursor-pointer ${
                               active
-                                ? 'bg-[#123A57] border-[#123A57] text-white'
-                                : 'bg-white border-[#CFE3E2] text-[#123A57] hover:border-[#457B9D]'
+                                ? 'bg-[#123A57] dark:bg-[#2F6F95] border-[#123A57] dark:border-[#7FD1D8] text-white'
+                                : 'bg-white dark:bg-[#0B1826] border-[#CFE3E2] dark:border-[#233D54] text-[#123A57] dark:text-[#EBF5F7] hover:border-[#457B9D]'
                             }`}
                           >
                             <div className="text-xs font-bold">{plan.label}</div>
                             <div
                               className={`text-[11px] ${
-                                active ? 'text-[#A8DADC]' : 'text-[#457B9D]'
+                                active ? 'text-[#A8DADC] dark:text-[#DFECFA]' : 'text-[#457B9D] dark:text-[#9CC3D5]'
                               }`}
                             >
                               {plan.sub}
@@ -670,14 +670,14 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
                   </div>
 
                   <div className="space-y-1">
-                    <label htmlFor="inst-workshop" className="block text-xs font-mono text-[#123A57]">
+                    <label htmlFor="inst-workshop" className="block text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]">
                       Workshop Type
                     </label>
                     <select
                       id="inst-workshop"
                       value={workshopType}
                       onChange={(e) => setWorkshopType(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] bg-white text-sm text-[#123A57] focus:outline-none focus:border-[#457B9D]"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] text-sm text-[#123A57] dark:text-[#EBF5F7] focus:outline-none focus:border-[#457B9D] dark:focus:border-[#7FD1D8]"
                     >
                       <option value="45-Minute Live Workshop Demo">
                         45-Minute Live Workshop Demo
@@ -691,7 +691,7 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
                   </div>
 
                   <div className="space-y-1">
-                    <label htmlFor="inst-date" className="block text-xs font-mono text-[#123A57]">
+                    <label htmlFor="inst-date" className="block text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]">
                       Preferred Date
                     </label>
                     <input
@@ -699,13 +699,13 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
                       type="date"
                       value={preferredDate}
                       onChange={(e) => setPreferredDate(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] bg-white text-sm text-[#123A57] focus:outline-none focus:border-[#457B9D]"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] text-sm text-[#123A57] dark:text-[#EBF5F7] dark:[color-scheme:dark] focus:outline-none focus:border-[#457B9D] dark:focus:border-[#7FD1D8]"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-1">
-                  <label htmlFor="inst-message" className="block text-xs font-mono text-[#123A57]">
+                  <label htmlFor="inst-message" className="block text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]">
                     Message / Goals
                   </label>
                   <textarea
@@ -714,18 +714,18 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="Share lab setup details, assembly slots, or curriculum questions..."
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] bg-white text-sm text-[#123A57] focus:outline-none focus:border-[#457B9D]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] text-sm text-[#123A57] dark:text-[#EBF5F7] placeholder:text-[#457B9D]/60 dark:placeholder:text-[#9CC3D5]/55 focus:outline-none focus:border-[#457B9D] dark:focus:border-[#7FD1D8]"
                   />
                 </div>
 
                 {formError && (
-                  <p className="text-xs text-[#E63946] font-medium">{formError}</p>
+                  <p className="text-xs text-[#E63946] dark:text-[#F26D78] font-medium">{formError}</p>
                 )}
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <button
                     type="submit"
-                    className="qsb-btn-press min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#123A57] hover:bg-[#457B9D] text-white text-sm font-bold cursor-pointer shadow-xs"
+                    className="qsb-btn-press min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] hover:bg-[#457B9D] dark:hover:bg-[#3B82AC] text-white text-sm font-bold cursor-pointer shadow-xs"
                   >
                     <Send className="w-4 h-4 text-[#A8DADC]" />
                     <span>Get a free 45-min class demo</span>
@@ -733,23 +733,23 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
 
                   <a
                     href={mailtoHref}
-                    className="qsb-btn-press min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#CFE3E2] bg-white hover:border-[#C7A66A] text-xs font-semibold text-[#123A57]"
+                    className="qsb-btn-press min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] hover:border-[#C7A66A] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7]"
                   >
-                    <Mail className="w-3.5 h-3.5 text-[#C7A66A]" />
+                    <Mail className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#DFBF84]" />
                     <span>Email directly</span>
                   </a>
 
                   <button
                     type="button"
                     onClick={handleCopyRequestEmail}
-                    className="qsb-btn-press min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#CFE3E2] bg-white hover:border-[#457B9D] text-xs font-semibold text-[#123A57] cursor-pointer"
+                    className="qsb-btn-press min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] hover:border-[#457B9D] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
                   >
-                    {briefCopied ? <Check className="w-3.5 h-3.5 text-[#457B9D]" /> : <Copy className="w-3.5 h-3.5 text-[#457B9D]" />}
+                    {briefCopied ? <Check className="w-3.5 h-3.5 text-[#457B9D] dark:text-[#7FD1D8]" /> : <Copy className="w-3.5 h-3.5 text-[#457B9D] dark:text-[#7FD1D8]" />}
                     <span>{briefCopied ? 'Copied email brief ✓' : 'Copy request email'}</span>
                   </button>
                 </div>
 
-                <p className="text-[11px] text-[#457B9D] pt-1">
+                <p className="text-[11px] text-[#457B9D] dark:text-[#9CC3D5] pt-1">
                   We typically reply within 2 working days. No spam emails. Zero student accounts or personal student data collected.
                 </p>
               </form>
@@ -758,18 +758,18 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
         </div>
 
         {/* Human Founder Note */}
-        <section className="rounded-2xl border border-[#CFE3E2] bg-white/90 px-6 py-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+        <section className="rounded-2xl border border-[#CFE3E2] dark:border-[#233D54] bg-white/90 dark:bg-[#0F2030]/90 px-6 py-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div className="flex items-start gap-3.5">
-            <div className="w-11 h-11 rounded-xl bg-[#123A57] text-white font-display font-bold text-sm flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] text-white font-display font-bold text-sm flex items-center justify-center shrink-0">
               BS
             </div>
             <div className="space-y-1.5 max-w-2xl">
-              <div className="text-xs font-mono text-[#457B9D]">A quick note from the founder</div>
-              <p className="text-xs sm:text-sm text-[#123A57] leading-relaxed">
+              <div className="text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">A quick note from the founder</div>
+              <p className="text-xs sm:text-sm text-[#123A57] dark:text-[#EBF5F7] leading-relaxed">
                 “Schools shouldn’t need university labs, Python setups, or student logins just to let teenagers see how qubits work. We’ll tailor a single 45-minute session to your computer lab or assembly projector and share the offline-ready worksheet afterward.”
               </p>
-              <div className="text-xs font-semibold text-[#123A57]">
-                — B.P.K. Siddharth, Founder of QSandbox ({PRIMARY_CREATOR_EMAIL})
+              <div className="text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7]">
+                — B P K Siddharth, Founder of QSandbox ({PRIMARY_CREATOR_EMAIL})
               </div>
               <div className="pt-1 flex flex-wrap gap-4 text-xs font-semibold">
                 <a
@@ -778,10 +778,10 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
                     e.preventDefault();
                     onNavigate('/quantum-computing-for-schools');
                   }}
-                  className="text-[#457B9D] hover:text-[#123A57] inline-flex items-center gap-1"
+                  className="text-[#457B9D] dark:text-[#7FD1D8] hover:text-[#123A57] dark:hover:text-[#EBF5F7] inline-flex items-center gap-1"
                 >
                   <span>Read CBSE &amp; ATL Schools Guide</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A]" />
+                  <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#DFBF84]" />
                 </a>
                 <a
                   href="/quantum-computing-project-ideas"
@@ -789,10 +789,10 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
                     e.preventDefault();
                     onNavigate('/quantum-computing-project-ideas');
                   }}
-                  className="text-[#457B9D] hover:text-[#123A57] inline-flex items-center gap-1"
+                  className="text-[#457B9D] dark:text-[#7FD1D8] hover:text-[#123A57] dark:hover:text-[#EBF5F7] inline-flex items-center gap-1"
                 >
                   <span>Browse Student Project Ideas</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A]" />
+                  <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#DFBF84]" />
                 </a>
               </div>
             </div>

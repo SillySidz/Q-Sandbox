@@ -78,17 +78,17 @@ export const NotFoundPageView: React.FC<NotFoundPageViewProps> = ({
               className="qsb-glass qsb-card-interactive rounded-[22px] p-5 flex flex-col justify-between gap-3"
             >
               <div className="space-y-2">
-                <div className="w-9 h-9 rounded-xl bg-[#F6FBF8] border border-[#CFE3E2] flex items-center justify-center">
-                  <Icon className="w-4 h-4 text-[#123A57]" />
+                <div className="w-9 h-9 rounded-xl bg-[#F6FBF8] dark:bg-[#142B3E] border border-[#CFE3E2] dark:border-[#233D54] flex items-center justify-center">
+                  <Icon className="w-4 h-4 text-[#123A57] dark:text-[#7FD1D8]" />
                 </div>
-                <h2 className="font-display text-base font-bold text-[#123A57]">
+                <h2 className="font-display text-base font-bold text-[#123A57] dark:text-[#EBF5F7]">
                   {dest.label}
                 </h2>
-                <p className="text-xs text-[#457B9D] leading-snug">{dest.desc}</p>
+                <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5] leading-snug">{dest.desc}</p>
               </div>
-              <div className="pt-2 border-t border-[#CFE3E2]/70 flex items-center justify-between text-xs font-bold text-[#123A57]">
+              <div className="pt-2 border-t border-[#CFE3E2]/70 dark:border-[#233D54] flex items-center justify-between text-xs font-bold text-[#123A57] dark:text-[#EBF5F7]">
                 <span>Open {dest.label}</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A]" />
+                <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#DFBF84]" />
               </div>
             </a>
           );

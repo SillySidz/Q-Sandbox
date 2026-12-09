@@ -105,19 +105,19 @@ export const NewsletterForm: React.FC<NewsletterFormProps> = ({
   return (
     <div className="qsb-glass rounded-[24px] p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
       <div className="lg:col-span-5 space-y-3">
-        <p className="text-xs font-mono uppercase tracking-wider text-[#457B9D]">
+        <p className="text-xs font-mono uppercase tracking-wider text-[#457B9D] dark:text-[#9CC3D5]">
           Newsletter &amp; Roadmap Access
         </p>
-        <h2 className="font-display text-2xl font-bold text-[#123A57] leading-snug">
+        <h2 className="font-display text-2xl font-bold text-[#123A57] dark:text-[#EBF5F7] leading-snug">
           Unlock All 5 Quantum Career Blueprints
         </h2>
-        <p className="text-sm text-[#457B9D] leading-relaxed">
-          Enter your name and Gmail to reveal degree paths, hiring labs, and starter simulations—plus receive dispatches written by <strong className="text-[#123A57] font-semibold">B.P.K. Siddharth (Founder Q-Sandbox)</strong>.
+        <p className="text-sm text-[#457B9D] dark:text-[#9CC3D5] leading-relaxed">
+          Enter your name and Gmail to reveal degree paths, hiring labs, and starter simulations—plus receive dispatches written by <strong className="text-[#123A57] dark:text-[#EBF5F7] font-semibold">B P K Siddharth (Founder Q-Sandbox)</strong>.
         </p>
 
         {careerAccess?.unlocked && (
-          <div className="inline-flex items-center gap-2 text-xs text-[#123A57] font-medium pt-1">
-            <CheckCircle2 className="w-4 h-4 text-[#457B9D] shrink-0" />
+          <div className="inline-flex items-center gap-2 text-xs text-[#123A57] dark:text-[#EBF5F7] font-medium pt-1">
+            <CheckCircle2 className="w-4 h-4 text-[#457B9D] dark:text-[#7FD1D8] shrink-0" />
             <span>
               Unlocked for <strong>{careerAccess.name}</strong> ({careerAccess.email})
             </span>
@@ -130,12 +130,12 @@ export const NewsletterForm: React.FC<NewsletterFormProps> = ({
           <div className="space-y-1.5">
             <label
               htmlFor="qsb-newsletter-name"
-              className="block text-xs font-mono text-[#123A57]"
+              className="block text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]"
             >
               Your Name
             </label>
             <div className="relative">
-              <User className="w-4 h-4 text-[#457B9D] absolute left-3 top-1/2 -translate-y-1/2" />
+              <User className="w-4 h-4 text-[#457B9D] dark:text-[#7FD1D8] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 id="qsb-newsletter-name"
                 type="text"
@@ -145,7 +145,7 @@ export const NewsletterForm: React.FC<NewsletterFormProps> = ({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Aarav Verma"
-                className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-[#CFE3E2] bg-white text-sm text-[#123A57] focus:outline-none focus:border-[#457B9D]"
+                className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] text-sm text-[#123A57] dark:text-[#EBF5F7] placeholder:text-[#457B9D]/60 dark:placeholder:text-[#9CC3D5]/60 focus:outline-none focus:border-[#457B9D] dark:focus:border-[#7FD1D8]"
               />
             </div>
           </div>
@@ -153,12 +153,12 @@ export const NewsletterForm: React.FC<NewsletterFormProps> = ({
           <div className="space-y-1.5">
             <label
               htmlFor="qsb-newsletter-email"
-              className="block text-xs font-mono text-[#123A57]"
+              className="block text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]"
             >
               Gmail Address
             </label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-[#457B9D] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Mail className="w-4 h-4 text-[#457B9D] dark:text-[#7FD1D8] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 id="qsb-newsletter-email"
                 type="email"
@@ -168,7 +168,7 @@ export const NewsletterForm: React.FC<NewsletterFormProps> = ({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@gmail.com"
-                className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-[#CFE3E2] bg-white text-sm text-[#123A57] focus:outline-none focus:border-[#457B9D]"
+                className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] text-sm text-[#123A57] dark:text-[#EBF5F7] placeholder:text-[#457B9D]/60 dark:placeholder:text-[#9CC3D5]/60 focus:outline-none focus:border-[#457B9D] dark:focus:border-[#7FD1D8]"
               />
             </div>
           </div>
@@ -178,7 +178,7 @@ export const NewsletterForm: React.FC<NewsletterFormProps> = ({
           <div className="sm:col-span-7 space-y-1.5">
             <label
               htmlFor="qsb-newsletter-track"
-              className="block text-xs font-mono text-[#123A57]"
+              className="block text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]"
             >
               Focus Area
             </label>
@@ -186,7 +186,7 @@ export const NewsletterForm: React.FC<NewsletterFormProps> = ({
               id="qsb-newsletter-track"
               value={interestedTrack}
               onChange={(e) => setInterestedTrack(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl border border-[#CFE3E2] bg-white text-sm text-[#123A57] focus:outline-none focus:border-[#457B9D]"
+              className="w-full px-3 py-2.5 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] text-sm text-[#123A57] dark:text-[#EBF5F7] focus:outline-none focus:border-[#457B9D] dark:focus:border-[#7FD1D8]"
             >
               {INTEREST_TRACKS.map((t) => (
                 <option key={t} value={t}>
@@ -200,7 +200,7 @@ export const NewsletterForm: React.FC<NewsletterFormProps> = ({
             <button
               type="submit"
               disabled={submitting}
-              className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#123A57] hover:bg-[#457B9D] disabled:opacity-60 text-white text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
+              className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] hover:bg-[#457B9D] dark:hover:bg-[#3B82AC] disabled:opacity-60 text-white text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
             >
               <Send className="w-3.5 h-3.5" />
               <span>
@@ -215,12 +215,12 @@ export const NewsletterForm: React.FC<NewsletterFormProps> = ({
         </div>
 
         {formError && (
-          <p className="text-xs text-[#E63946] font-medium">{formError}</p>
+          <p className="text-xs text-[#E63946] dark:text-[#FFBCC2] font-medium">{formError}</p>
         )}
 
         {justSubscribed && (
-          <p className="text-xs text-[#123A57] font-medium">
-            Unlocked! You are subscribed to dispatches written by B.P.K. Siddharth (Founder Q-Sandbox).
+          <p className="text-xs text-[#123A57] dark:text-[#EBF5F7] font-medium">
+            Unlocked! You are subscribed to dispatches written by B P K Siddharth (Founder Q-Sandbox).
           </p>
         )}
       </form>

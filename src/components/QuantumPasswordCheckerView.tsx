@@ -163,7 +163,8 @@ export const QuantumPasswordCheckerView: React.FC<QuantumPasswordCheckerViewProp
         badge: 'At risk today',
         summary:
           'Too short or narrow—classical GPU clusters can brute-force this quickly even before quantum computers scale up.',
-        toneClass: 'border-[#E63946]/35 bg-[#FFF0EE] text-[#9E2A2B]',
+        toneClass:
+          'border-[#E63946]/35 dark:border-[#F26D78]/45 bg-[#FFF0EE] dark:bg-[#3A171C] text-[#9E2A2B] dark:text-[#FFBCC2]',
         icon: 'danger',
       };
     } else if (groverBits < 64) {
@@ -171,7 +172,8 @@ export const QuantumPasswordCheckerView: React.FC<QuantumPasswordCheckerViewProp
         badge: 'Borderline — lengthen to 14+',
         summary:
           'Safe from current classical guessing if salted, but under the 64-bit Grover safety target. Extending to 14–16 mixed characters fixes it.',
-        toneClass: 'border-[#C7A66A] bg-[#FFF9EC] text-[#7A5C22]',
+        toneClass:
+          'border-[#C7A66A] dark:border-[#DFBF84]/60 bg-[#FFF9EC] dark:bg-[#2F2411] text-[#7A5C22] dark:text-[#FFE7A8]',
         icon: 'warn',
       };
     } else {
@@ -179,7 +181,8 @@ export const QuantumPasswordCheckerView: React.FC<QuantumPasswordCheckerViewProp
         badge: 'Quantum-resilient (Grover-safe)',
         summary:
           'Even an idealized fault-tolerant quantum computer running Grover’s algorithm would need trillions of years of sequential oracle queries.',
-        toneClass: 'border-[#457B9D]/45 bg-[#EBF6F8] text-[#123A57]',
+        toneClass:
+          'border-[#457B9D]/45 dark:border-[#7FD1D8]/50 bg-[#EBF6F8] dark:bg-[#142B3E] text-[#123A57] dark:text-[#7FD1D8]',
         icon: 'safe',
       };
     }
@@ -220,14 +223,14 @@ export const QuantumPasswordCheckerView: React.FC<QuantumPasswordCheckerViewProp
     >
       <div className="space-y-10">
         {/* Privacy Bar */}
-        <div className="rounded-xl border border-[#CFE3E2] bg-white/85 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs text-[#123A57] font-medium">
-            <Lock className="w-4 h-4 text-[#457B9D] shrink-0" />
+        <div className="rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white/85 dark:bg-[#0F2030]/90 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs text-[#123A57] dark:text-[#EBF5F7] font-medium">
+            <Lock className="w-4 h-4 text-[#457B9D] dark:text-[#7FD1D8] shrink-0" />
             <span>
               Runs 100% locally inside your browser memory—nothing you type is ever stored or transmitted.
             </span>
           </div>
-          <span className="text-[11px] font-mono text-[#457B9D]">
+          <span className="text-[11px] font-mono text-[#457B9D] dark:text-[#9CC3D5]">
             Zero server calls · Instant entropy math
           </span>
         </div>
@@ -237,10 +240,10 @@ export const QuantumPasswordCheckerView: React.FC<QuantumPasswordCheckerViewProp
           {/* Controls Card */}
           <div className="lg:col-span-5 qsb-glass rounded-2xl p-6 space-y-6">
             <div className="space-y-1">
-              <h2 className="font-display text-xl font-bold text-[#123A57]">
+              <h2 className="font-display text-xl font-bold text-[#123A57] dark:text-[#EBF5F7]">
                 Configure Password Profile
               </h2>
-              <p className="text-xs text-[#457B9D]">
+              <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5]">
                 Use the sliders below or test a sample password locally.
               </p>
             </div>
@@ -249,11 +252,11 @@ export const QuantumPasswordCheckerView: React.FC<QuantumPasswordCheckerViewProp
               <div className="flex items-center justify-between">
                 <label
                   htmlFor="qpc-length"
-                  className="text-sm font-semibold text-[#123A57]"
+                  className="text-sm font-semibold text-[#123A57] dark:text-[#EBF5F7]"
                 >
                   Password Length
                 </label>
-                <span className="font-mono text-sm font-bold px-2.5 py-0.5 rounded-lg bg-[#A8DADC]/40 text-[#123A57]">
+                <span className="font-mono text-sm font-bold px-2.5 py-0.5 rounded-lg bg-[#A8DADC]/40 dark:bg-[#142B3E] text-[#123A57] dark:text-[#7FD1D8]">
                   {analysis.effectiveLength} characters
                 </span>
               </div>
@@ -265,9 +268,9 @@ export const QuantumPasswordCheckerView: React.FC<QuantumPasswordCheckerViewProp
                 value={lengthSlider}
                 disabled={analysis.usingSample}
                 onChange={(e) => setLengthSlider(Number(e.target.value))}
-                className="w-full accent-[#123A57] cursor-pointer disabled:opacity-50"
+                className="w-full accent-[#123A57] dark:accent-[#7FD1D8] cursor-pointer disabled:opacity-50"
               />
-              <div className="flex justify-between text-[11px] font-mono text-[#457B9D]">
+              <div className="flex justify-between text-[11px] font-mono text-[#457B9D] dark:text-[#9CC3D5]">
                 <span>6 (PIN)</span>
                 <span>12 (Standard)</span>
                 <span>16+ (Recommended)</span>
@@ -276,7 +279,7 @@ export const QuantumPasswordCheckerView: React.FC<QuantumPasswordCheckerViewProp
             </div>
 
             <div className="space-y-2">
-              <p className="text-sm font-semibold text-[#123A57]">Character Pool</p>
+              <p className="text-sm font-semibold text-[#123A57] dark:text-[#EBF5F7]">Character Pool</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {POOL_PRESETS.map((preset) => {
                   const isActive = !analysis.usingSample && poolPresetId === preset.id;
@@ -288,14 +291,14 @@ export const QuantumPasswordCheckerView: React.FC<QuantumPasswordCheckerViewProp
                       onClick={() => setPoolPresetId(preset.id)}
                       className={`text-left rounded-xl border px-3 py-2.5 transition-all cursor-pointer disabled:opacity-55 ${
                         isActive
-                          ? 'border-[#123A57] bg-[#123A57] text-white shadow-xs'
-                          : 'border-[#CFE3E2] bg-white/90 hover:border-[#C7A66A] text-[#123A57]'
+                          ? 'border-[#123A57] dark:border-[#7FD1D8] bg-[#123A57] dark:bg-[#2F6F95] text-white shadow-xs'
+                          : 'border-[#CFE3E2] dark:border-[#233D54] bg-white/90 dark:bg-[#0B1826] hover:border-[#C7A66A] text-[#123A57] dark:text-[#EBF5F7]'
                       }`}
                     >
                       <div className="text-xs font-bold">{preset.label}</div>
                       <div
                         className={`text-[11px] mt-0.5 ${
-                          isActive ? 'text-[#A8DADC]' : 'text-[#457B9D]'
+                          isActive ? 'text-[#A8DADC] dark:text-[#DFECFA]' : 'text-[#457B9D] dark:text-[#9CC3D5]'
                         }`}
                       >
                         {preset.example}
@@ -306,11 +309,11 @@ export const QuantumPasswordCheckerView: React.FC<QuantumPasswordCheckerViewProp
               </div>
             </div>
 
-            <div className="pt-4 border-t border-[#CFE3E2]/80 space-y-2">
+            <div className="pt-4 border-t border-[#CFE3E2]/80 dark:border-[#233D54] space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <label
                   htmlFor="qpc-sample-input"
-                  className="text-xs font-semibold text-[#123A57]"
+                  className="text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7]"
                 >
                   Optional: Measure a sample string locally
                 </label>
@@ -318,7 +321,7 @@ export const QuantumPasswordCheckerView: React.FC<QuantumPasswordCheckerViewProp
                   <button
                     type="button"
                     onClick={() => setSampleInput('')}
-                    className="text-[11px] font-semibold text-[#457B9D] hover:text-[#123A57] underline cursor-pointer"
+                    className="text-[11px] font-semibold text-[#457B9D] dark:text-[#7FD1D8] hover:text-[#123A57] dark:hover:text-[#EBF5F7] underline cursor-pointer"
                   >
                     Clear &amp; use sliders
                   </button>
@@ -333,13 +336,13 @@ export const QuantumPasswordCheckerView: React.FC<QuantumPasswordCheckerViewProp
                   placeholder="Type a test pattern (never stored)"
                   autoComplete="off"
                   spellCheck={false}
-                  className="w-full min-h-[42px] rounded-xl border border-[#CFE3E2] bg-white px-3.5 pr-10 text-sm font-mono text-[#123A57] placeholder:text-[#457B9D]/60 focus:outline-none focus:ring-2 focus:ring-[#457B9D]"
+                  className="w-full min-h-[42px] rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] px-3.5 pr-10 text-sm font-mono text-[#123A57] dark:text-[#EBF5F7] placeholder:text-[#457B9D]/60 dark:placeholder:text-[#9CC3D5]/55 focus:outline-none focus:ring-2 focus:ring-[#457B9D] dark:focus:ring-[#7FD1D8]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowSample((v) => !v)}
                   aria-label={showSample ? 'Hide test string' : 'Show test string'}
-                  className="absolute right-2.5 p-1 text-[#457B9D] hover:text-[#123A57] cursor-pointer"
+                  className="absolute right-2.5 p-1 text-[#457B9D] dark:text-[#9CC3D5] hover:text-[#123A57] dark:hover:text-[#EBF5F7] cursor-pointer"
                 >
                   {showSample ? (
                     <EyeOff className="w-4 h-4" />
@@ -369,60 +372,60 @@ export const QuantumPasswordCheckerView: React.FC<QuantumPasswordCheckerViewProp
                   )}
                   <span>{analysis.verdict.badge}</span>
                 </div>
-                <span className="text-xs font-mono text-[#457B9D]">
+                <span className="text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">
                   Pool: {analysis.poolLabel}
                 </span>
               </div>
 
-              <p className="text-sm text-[#123A57] leading-relaxed">
+              <p className="text-sm text-[#123A57] dark:text-[#EBF5F7] leading-relaxed">
                 {analysis.verdict.summary}
               </p>
 
               {/* Classical vs Quantum Comparison Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="rounded-xl border border-[#CFE3E2] bg-white/90 p-4 space-y-2">
-                  <div className="text-[11px] font-mono uppercase tracking-wider text-[#457B9D]">
+                <div className="rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white/90 dark:bg-[#0B1826]/90 p-4 space-y-2">
+                  <div className="text-[11px] font-mono uppercase tracking-wider text-[#457B9D] dark:text-[#9CC3D5]">
                     Classical Brute-Force
                   </div>
-                  <div className="font-display text-2xl font-bold text-[#123A57]">
+                  <div className="font-display text-2xl font-bold text-[#123A57] dark:text-[#EBF5F7]">
                     {analysis.classicalBits.toFixed(0)} bits
                   </div>
-                  <div className="text-xs text-[#457B9D] space-y-1">
+                  <div className="text-xs text-[#457B9D] dark:text-[#9CC3D5] space-y-1">
                     <div>
                       Search space:{' '}
-                      <span className="font-mono font-semibold text-[#123A57]">
+                      <span className="font-mono font-semibold text-[#123A57] dark:text-[#EBF5F7]">
                         {analysis.classicalCombinationsText}
                       </span>
                     </div>
                     <div>
                       At 100B guesses/sec:{' '}
-                      <span className="font-semibold text-[#123A57]">
+                      <span className="font-semibold text-[#123A57] dark:text-[#EBF5F7]">
                         {analysis.classicalTime}
                       </span>
                     </div>
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-[#C7A66A]/60 bg-[#F6FBF8] p-4 space-y-2">
+                <div className="rounded-xl border border-[#C7A66A]/60 dark:border-[#DFBF84]/50 bg-[#F6FBF8] dark:bg-[#13283B] p-4 space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-mono uppercase tracking-wider text-[#457B9D]">
+                    <span className="text-[11px] font-mono uppercase tracking-wider text-[#457B9D] dark:text-[#9CC3D5]">
                       Grover Quantum Search (√N)
                     </span>
-                    <Sparkles className="w-3.5 h-3.5 text-[#C7A66A]" />
+                    <Sparkles className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#DFBF84]" />
                   </div>
-                  <div className="font-display text-2xl font-bold text-[#123A57]">
+                  <div className="font-display text-2xl font-bold text-[#123A57] dark:text-[#EBF5F7]">
                     {analysis.groverBits.toFixed(0)} post-quantum bits
                   </div>
-                  <div className="text-xs text-[#457B9D] space-y-1">
+                  <div className="text-xs text-[#457B9D] dark:text-[#9CC3D5] space-y-1">
                     <div>
                       Oracle queries:{' '}
-                      <span className="font-mono font-semibold text-[#123A57]">
+                      <span className="font-mono font-semibold text-[#123A57] dark:text-[#EBF5F7]">
                         {analysis.groverQueriesText}
                       </span>
                     </div>
                     <div>
                       Idealized quantum time:{' '}
-                      <span className="font-semibold text-[#123A57]">
+                      <span className="font-semibold text-[#123A57] dark:text-[#EBF5F7]">
                         {analysis.groverTime}
                       </span>
                     </div>
@@ -430,7 +433,7 @@ export const QuantumPasswordCheckerView: React.FC<QuantumPasswordCheckerViewProp
                 </div>
               </div>
 
-              <p className="text-[11px] text-[#457B9D] leading-relaxed">
+              <p className="text-[11px] text-[#457B9D] dark:text-[#9CC3D5] leading-relaxed">
                 Note: Real-world password hashes use slow key-stretching (Argon2/bcrypt), and Grover’s
                 algorithm cannot parallelize cleanly without losing its √N advantage—making strong
                 passphrases even safer in practice.
@@ -438,10 +441,10 @@ export const QuantumPasswordCheckerView: React.FC<QuantumPasswordCheckerViewProp
             </div>
 
             {/* Encryption Standards Table */}
-            <div className="rounded-2xl border border-[#CFE3E2] bg-white/85 p-5 sm:p-6 space-y-4">
+            <div className="rounded-2xl border border-[#CFE3E2] dark:border-[#233D54] bg-white/85 dark:bg-[#0F2030]/90 p-5 sm:p-6 space-y-4">
               <div className="flex items-center gap-2">
-                <Shield className="w-4 h-4 text-[#457B9D]" />
-                <h2 className="font-display text-lg font-bold text-[#123A57]">
+                <Shield className="w-4 h-4 text-[#457B9D] dark:text-[#7FD1D8]" />
+                <h2 className="font-display text-lg font-bold text-[#123A57] dark:text-[#EBF5F7]">
                   Grover vs. Shor: How Common Standards Fare
                 </h2>
               </div>
@@ -449,13 +452,13 @@ export const QuantumPasswordCheckerView: React.FC<QuantumPasswordCheckerViewProp
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
-                    <tr className="border-b border-[#CFE3E2] text-[#457B9D] font-mono uppercase">
+                    <tr className="border-b border-[#CFE3E2] dark:border-[#233D54] text-[#457B9D] dark:text-[#9CC3D5] font-mono uppercase">
                       <th className="py-2 pr-3">Standard / Secret</th>
                       <th className="py-2 pr-3">Quantum Threat</th>
                       <th className="py-2">Recommended Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#CFE3E2]/60 text-[#123A57]">
+                  <tbody className="divide-y divide-[#CFE3E2]/60 dark:divide-[#233D54] text-[#123A57] dark:text-[#EBF5F7]">
                     <tr>
                       <td className="py-2.5 pr-3 font-semibold">Random 16-char Password</td>
                       <td className="py-2.5 pr-3">Grover (√N)</td>
@@ -473,7 +476,7 @@ export const QuantumPasswordCheckerView: React.FC<QuantumPasswordCheckerViewProp
                     </tr>
                     <tr>
                       <td className="py-2.5 pr-3 font-semibold">RSA-2048 &amp; ECC P-256</td>
-                      <td className="py-2.5 pr-3 font-semibold text-[#9E2A2B]">
+                      <td className="py-2.5 pr-3 font-semibold text-[#9E2A2B] dark:text-[#F26D78]">
                         Shor’s Algorithm (Exponential)
                       </td>
                       <td className="py-2.5">Migrate to NIST ML-KEM / ML-DSA</td>
@@ -493,43 +496,43 @@ export const QuantumPasswordCheckerView: React.FC<QuantumPasswordCheckerViewProp
         {/* Plain-English Guide + FAQ */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-7 space-y-5">
-            <div className="rounded-2xl border border-[#CFE3E2] bg-white/85 p-6 space-y-3">
-              <h2 className="font-display text-xl font-bold text-[#123A57]">
+            <div className="rounded-2xl border border-[#CFE3E2] dark:border-[#233D54] bg-white/85 dark:bg-[#0F2030]/90 p-6 space-y-3">
+              <h2 className="font-display text-xl font-bold text-[#123A57] dark:text-[#EBF5F7]">
                 Why Passwords Survive While RSA Must Upgrade
               </h2>
-              <p className="text-sm text-[#457B9D] leading-relaxed">
+              <p className="text-sm text-[#457B9D] dark:text-[#9CC3D5] leading-relaxed">
                 People often hear that quantum computers “break all encryption overnight.” In reality,
-                there are two completely different quantum speedups. <strong>Shor’s algorithm</strong>{' '}
+                there are two completely different quantum speedups. <strong className="text-[#123A57] dark:text-[#EBF5F7]">Shor’s algorithm</strong>{' '}
                 exploits mathematical periodicity inside RSA and elliptic-curve keys to break them
                 exponentially faster once large fault-tolerant quantum computers exist.
               </p>
-              <p className="text-sm text-[#457B9D] leading-relaxed">
+              <p className="text-sm text-[#457B9D] dark:text-[#9CC3D5] leading-relaxed">
                 Passwords and symmetric ciphers like AES have no hidden factoring structure. The best
-                quantum attack known is <strong>Grover’s search algorithm</strong>, which improves an
+                quantum attack known is <strong className="text-[#123A57] dark:text-[#EBF5F7]">Grover’s search algorithm</strong>, which improves an
                 unsorted search from N steps to √N steps. Doubling a key or adding 4–6 extra random
                 characters completely neutralizes that square-root speedup.
               </p>
             </div>
 
-            <div className="rounded-2xl border border-[#CFE3E2] bg-white/85 p-6 space-y-3">
-              <h2 className="font-display text-xl font-bold text-[#123A57]">
+            <div className="rounded-2xl border border-[#CFE3E2] dark:border-[#233D54] bg-white/85 dark:bg-[#0F2030]/90 p-6 space-y-3">
+              <h2 className="font-display text-xl font-bold text-[#123A57] dark:text-[#EBF5F7]">
                 3 Practical Rules to Stay Quantum-Safe
               </h2>
-              <ul className="space-y-2.5 text-sm text-[#457B9D]">
+              <ul className="space-y-2.5 text-sm text-[#457B9D] dark:text-[#9CC3D5]">
                 <li className="flex items-start gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-[#457B9D] shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 text-[#457B9D] dark:text-[#7FD1D8] shrink-0 mt-0.5" />
                   <span>
                     Use unique 15+ character random passwords or 4+ random diceware words per account.
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-[#457B9D] shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 text-[#457B9D] dark:text-[#7FD1D8] shrink-0 mt-0.5" />
                   <span>
                     Prefer AES-256 over AES-128 for long-lived encrypted backups and archives.
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-[#457B9D] shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 text-[#457B9D] dark:text-[#7FD1D8] shrink-0 mt-0.5" />
                   <span>
                     Enable passkeys / modern TLS stacks adopting hybrid ML-KEM post-quantum key exchange.
                   </span>
@@ -538,18 +541,18 @@ export const QuantumPasswordCheckerView: React.FC<QuantumPasswordCheckerViewProp
             </div>
           </div>
 
-          <aside className="lg:col-span-5 rounded-2xl border border-[#CFE3E2] bg-white/85 p-6 space-y-4">
-            <h2 className="font-display text-xl font-bold text-[#123A57]">
+          <aside className="lg:col-span-5 rounded-2xl border border-[#CFE3E2] dark:border-[#233D54] bg-white/85 dark:bg-[#0F2030]/90 p-6 space-y-4">
+            <h2 className="font-display text-xl font-bold text-[#123A57] dark:text-[#EBF5F7]">
               Frequently Asked Questions
             </h2>
             <div className="space-y-3">
               {FAQ_ITEMS.map((item) => (
                 <div
                   key={item.q}
-                  className="rounded-xl border border-[#CFE3E2]/80 bg-[#F6FBF8]/70 p-4 space-y-1.5"
+                  className="rounded-xl border border-[#CFE3E2]/80 dark:border-[#233D54] bg-[#F6FBF8]/70 dark:bg-[#13283B]/80 p-4 space-y-1.5"
                 >
-                  <h3 className="text-sm font-bold text-[#123A57]">{item.q}</h3>
-                  <p className="text-xs text-[#457B9D] leading-relaxed">{item.a}</p>
+                  <h3 className="text-sm font-bold text-[#123A57] dark:text-[#EBF5F7]">{item.q}</h3>
+                  <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5] leading-relaxed">{item.a}</p>
                 </div>
               ))}
             </div>
@@ -560,7 +563,7 @@ export const QuantumPasswordCheckerView: React.FC<QuantumPasswordCheckerViewProp
                   e.preventDefault();
                   onNavigate('/tools/openqasm-visualizer');
                 }}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#123A57] hover:text-[#457B9D]"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#123A57] dark:text-[#EBF5F7] hover:text-[#457B9D] dark:hover:text-[#7FD1D8]"
               >
                 <span>Try OpenQASM Visualizer</span>
                 <ArrowRight className="w-3.5 h-3.5" />

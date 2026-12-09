@@ -15,6 +15,7 @@ export type PageId =
   | 'schools'
   | 'careers'
   | 'about'
+  | 'profile'
   | TopicGuideSlug
   | 'tools'
   | 'quantum-password-checker'
@@ -45,7 +46,7 @@ export const BRAND_NAME = 'QSandbox';
 export const BRAND_ALT_NAME = 'Q-Sandbox';
 export const SOCIAL_SAME_AS = [
   'https://www.linkedin.com/in/siddharth-bpk',
-  'https://www.instagram.com/asidic.mp3/',
+  'https://www.instagram.com/qsandbox.in/',
 ];
 
 export const ROUTES: RouteConfig[] = [
@@ -156,7 +157,7 @@ export const ROUTES: RouteConfig[] = [
     navLabel: 'Quantum Careers',
     title: 'Quantum Computing Careers for Students | QSandbox',
     description:
-      'Explore five quantum career tracks, from hardware physics to post-quantum security, and read the creator roadmap written by B.P.K. Siddharth.',
+      'Explore five quantum career tracks, from hardware physics to post-quantum security, and read the creator roadmap written by B P K Siddharth.',
     keywords:
       'careers in quantum computing, quantum mechanics careers for students, quantum engineering roadmap, QSandbox careers',
     breadcrumbs: [
@@ -170,16 +171,32 @@ export const ROUTES: RouteConfig[] = [
     canonicalPath: '/about',
     aliases: ['/about', '/about/bpk-siddharth', '/founder'],
     navLabel: 'About Founder',
-    title: 'About QSandbox & Founder B.P.K. Siddharth',
+    title: 'About QSandbox & Founder B P K Siddharth',
     description:
-      'QSandbox was created to make quantum computing visual and intuitive for every student. Learn about the mission and founder B.P.K. Siddharth.',
+      'QSandbox was created to make quantum computing visual and intuitive for every student. Learn about the mission and founder B P K Siddharth.',
     keywords:
-      'B.P.K. Siddharth, QSandbox founder, siddharth-bpk linkedin, asidic.mp3',
+      'B P K Siddharth, QSandbox founder, siddharth-bpk linkedin, qsandbox.in instagram',
     breadcrumbs: [
       { label: 'Home', path: '/' },
       { label: 'About', path: '/about' },
     ],
     indexable: true,
+  },
+  {
+    id: 'profile',
+    canonicalPath: '/profile',
+    aliases: ['/profile', '/stats', '/preferences', '/settings'],
+    navLabel: 'Profile',
+    title: 'Learner Profile, Progress & Personalization | QSandbox',
+    description:
+      'Edit your learner profile name, explore visual progress graphs across labs and chapters, and personalize your QSandbox appearance.',
+    keywords:
+      'QSandbox profile, quantum progress stats, personalize QSandbox',
+    breadcrumbs: [
+      { label: 'Home', path: '/' },
+      { label: 'Profile', path: '/profile' },
+    ],
+    indexable: false,
   },
   {
     id: 'what-is-a-qubit',

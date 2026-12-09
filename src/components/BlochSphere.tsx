@@ -123,7 +123,7 @@ export const BlochSphere: React.FC<BlochSphereProps> = ({
     <div className="space-y-3">
       {/* Top Wire Picker + Pure/Linked Status */}
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1 p-0.5 bg-[#F6FBF8] border border-[#CFE3E2] rounded-xl">
+        <div className="flex items-center gap-1 p-0.5 bg-[#F6FBF8] dark:bg-[#0B1826] border border-[#CFE3E2] dark:border-[#233D54] rounded-xl">
           {Array.from({ length: numQubits }, (_, q) => (
             <button
               key={q}
@@ -131,8 +131,8 @@ export const BlochSphere: React.FC<BlochSphereProps> = ({
               onClick={() => onSelectQubit(q)}
               className={`min-h-[36px] px-2.5 py-1 text-xs font-mono rounded-lg transition-colors cursor-pointer ${
                 selectedQubit === q
-                  ? 'bg-[#123A57] text-white font-semibold'
-                  : 'text-[#457B9D] hover:text-[#123A57]'
+                  ? 'bg-[#123A57] dark:bg-[#2F6F95] text-white font-semibold'
+                  : 'text-[#457B9D] dark:text-[#9CC3D5] hover:text-[#123A57] dark:hover:text-[#EBF5F7]'
               }`}
             >
               q[{q}]
@@ -143,11 +143,11 @@ export const BlochSphere: React.FC<BlochSphereProps> = ({
         <span
           className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors ${
             vector.isEntangled
-              ? 'bg-[#FFD6BE]/60 text-[#123A57] border border-[#DE8959]/50'
-              : 'bg-[#A8DADC]/35 text-[#123A57] border border-[#457B9D]/40'
+              ? 'bg-[#FFD6BE]/60 dark:bg-[#3A221B] text-[#123A57] dark:text-[#FFD6BE] border border-[#DE8959]/50 dark:border-[#E59D73]/50'
+              : 'bg-[#A8DADC]/35 dark:bg-[#193A52] text-[#123A57] dark:text-[#EBF5F7] border border-[#457B9D]/40 dark:border-[#7FD1D8]/45'
           }`}
         >
-          <Sparkles className="w-3 h-3 text-[#C7A66A]" />
+          <Sparkles className="w-3 h-3 text-[#C7A66A] dark:text-[#DFBF84]" />
           {vector.isEntangled ? (
             <GlossaryTooltip
               term="Entanglement"
@@ -168,12 +168,12 @@ export const BlochSphere: React.FC<BlochSphereProps> = ({
 
       {/* Hero Bloch Sphere Stage */}
       <div
-        className={`rounded-2xl border border-[#CFE3E2] bg-[#F6FBF8]/95 p-3 flex flex-col items-center relative transition-transform ${
-          isPulsing ? 'animate-bloch-pulse border-[#457B9D]' : ''
+        className={`rounded-2xl border border-[#CFE3E2] dark:border-[#233D54] bg-[#F6FBF8]/95 dark:bg-[#0B1826]/95 p-3 flex flex-col items-center relative transition-transform ${
+          isPulsing ? 'animate-bloch-pulse border-[#457B9D] dark:border-[#7FD1D8]' : ''
         }`}
       >
         {collapsedResultLabel && (
-          <div className="animate-success-pop mb-1 px-2.5 py-0.5 rounded-lg bg-[#A8DADC]/40 border border-[#457B9D]/45 text-[11px] font-mono font-bold text-[#123A57]">
+          <div className="animate-success-pop mb-1 px-2.5 py-0.5 rounded-lg bg-[#A8DADC]/40 dark:bg-[#193A52] border border-[#457B9D]/45 dark:border-[#7FD1D8]/50 text-[11px] font-mono font-bold text-[#123A57] dark:text-[#EBF5F7]">
             Measured: {collapsedResultLabel}
           </div>
         )}
@@ -190,14 +190,18 @@ export const BlochSphere: React.FC<BlochSphereProps> = ({
               <stop offset="65%" stopColor="#F6FBF8" stopOpacity="0.92" />
               <stop offset="100%" stopColor="#A8DADC" stopOpacity="0.34" />
             </radialGradient>
+            <radialGradient id="qsbBlochGradDark" cx="35%" cy="28%" r="72%">
+              <stop offset="0%" stopColor="#1B3C56" stopOpacity="0.96" />
+              <stop offset="65%" stopColor="#102538" stopOpacity="0.92" />
+              <stop offset="100%" stopColor="#5CBAC4" stopOpacity="0.28" />
+            </radialGradient>
           </defs>
 
           <circle
             cx={CX}
             cy={CY}
             r={R}
-            fill="url(#qsbBlochGrad)"
-            stroke="#CFE3E2"
+            className="fill-[url(#qsbBlochGrad)] dark:fill-[url(#qsbBlochGradDark)] stroke-[#CFE3E2] dark:stroke-[#2A4964]"
             strokeWidth="1.4"
           />
 
@@ -209,7 +213,7 @@ export const BlochSphere: React.FC<BlochSphereProps> = ({
               rx={R}
               ry={R * 0.31}
               fill="none"
-              stroke="#457B9D"
+              className="stroke-[#457B9D] dark:stroke-[#7FD1D8]"
               strokeOpacity="0.34"
               strokeWidth="1.1"
               strokeDasharray="3 3"
@@ -223,7 +227,7 @@ export const BlochSphere: React.FC<BlochSphereProps> = ({
               rx={R * 0.36}
               ry={R}
               fill="none"
-              stroke="#C7A66A"
+              className="stroke-[#C7A66A] dark:stroke-[#DFBF84]"
               strokeOpacity="0.38"
               strokeWidth="1"
               strokeDasharray="2 3"
@@ -236,8 +240,8 @@ export const BlochSphere: React.FC<BlochSphereProps> = ({
             y1={p0.sy}
             x2={p1.sx}
             y2={p1.sy}
-            stroke="#123A57"
-            strokeOpacity="0.26"
+            className="stroke-[#123A57] dark:stroke-[#7FD1D8]"
+            strokeOpacity="0.28"
             strokeWidth="1"
             strokeDasharray="2 2"
           />
@@ -246,8 +250,8 @@ export const BlochSphere: React.FC<BlochSphereProps> = ({
             y1={pxPos.sy}
             x2={pxNeg.sx}
             y2={pxNeg.sy}
-            stroke="#457B9D"
-            strokeOpacity="0.26"
+            className="stroke-[#457B9D] dark:stroke-[#9CC3D5]"
+            strokeOpacity="0.28"
             strokeWidth="1"
             strokeDasharray="2 2"
           />
@@ -256,20 +260,20 @@ export const BlochSphere: React.FC<BlochSphereProps> = ({
             y1={pyPos.sy}
             x2={pyNeg.sx}
             y2={pyNeg.sy}
-            stroke="#457B9D"
-            strokeOpacity="0.26"
+            className="stroke-[#457B9D] dark:stroke-[#9CC3D5]"
+            strokeOpacity="0.28"
             strokeWidth="1"
             strokeDasharray="2 2"
           />
 
-          <circle cx={CX} cy={CY} r="2.5" fill="#457B9D" />
+          <circle cx={CX} cy={CY} r="2.5" className="fill-[#457B9D] dark:fill-[#7FD1D8]" />
 
           {/* Brief Trailing Glow on Vector Rotation */}
           {trailTip && vectorLengthPx > 2 && (
             <path
               d={`M ${trailTip.sx} ${trailTip.sy} Q ${CX} ${CY - 12} ${tip.sx} ${tip.sy}`}
               fill="none"
-              stroke="#A8DADC"
+              className="stroke-[#A8DADC] dark:stroke-[#7FD1D8]"
               strokeWidth="2.5"
               strokeOpacity="0.7"
               strokeLinecap="round"
@@ -283,7 +287,7 @@ export const BlochSphere: React.FC<BlochSphereProps> = ({
                 y1={tip.sy}
                 x2={drop.sx}
                 y2={drop.sy}
-                stroke="#457B9D"
+                className="stroke-[#457B9D] dark:stroke-[#9CC3D5]"
                 strokeOpacity="0.35"
                 strokeWidth="1"
                 strokeDasharray="2 2"
@@ -293,7 +297,11 @@ export const BlochSphere: React.FC<BlochSphereProps> = ({
                 y1={CY}
                 x2={tip.sx}
                 y2={tip.sy}
-                stroke={vector.isEntangled ? '#E63946' : '#123A57'}
+                className={
+                  vector.isEntangled
+                    ? 'stroke-[#E63946] dark:stroke-[#F26D78]'
+                    : 'stroke-[#123A57] dark:stroke-[#7FD1D8]'
+                }
                 strokeWidth="2.8"
                 strokeLinecap="round"
               />
@@ -302,65 +310,72 @@ export const BlochSphere: React.FC<BlochSphereProps> = ({
                 cy={tip.sy}
                 r="5.5"
                 fill={vector.isEntangled ? '#E63946' : '#C7A66A'}
-                stroke="#FFFFFF"
+                className="stroke-white dark:stroke-[#0B1826]"
                 strokeWidth="1.8"
               />
             </g>
           ) : (
             <g>
               <circle cx={CX} cy={CY} r="12" fill="#E63946" fillOpacity="0.16" />
-              <circle cx={CX} cy={CY} r="5" fill="#E63946" stroke="#FFFFFF" strokeWidth="1.5" />
+              <circle
+                cx={CX}
+                cy={CY}
+                r="5"
+                fill="#E63946"
+                className="stroke-white dark:stroke-[#0B1826]"
+                strokeWidth="1.5"
+              />
             </g>
           )}
 
-          <text x={p0.sx} y={p0.sy - 9} textAnchor="middle" className="fill-[#123A57] text-[11px] font-mono font-bold">
+          <text x={p0.sx} y={p0.sy - 9} textAnchor="middle" className="fill-[#123A57] dark:fill-[#EBF5F7] text-[11px] font-mono font-bold">
             |0⟩
           </text>
-          <text x={p1.sx} y={p1.sy + 15} textAnchor="middle" className="fill-[#457B9D] text-[11px] font-mono font-bold">
+          <text x={p1.sx} y={p1.sy + 15} textAnchor="middle" className="fill-[#457B9D] dark:fill-[#9CC3D5] text-[11px] font-mono font-bold">
             |1⟩
           </text>
-          <text x={pxPos.sx - 10} y={pxPos.sy + 5} textAnchor="end" className="fill-[#457B9D] text-[10px] font-mono">
+          <text x={pxPos.sx - 10} y={pxPos.sy + 5} textAnchor="end" className="fill-[#457B9D] dark:fill-[#9CC3D5] text-[10px] font-mono">
             |+⟩
           </text>
-          <text x={pxNeg.sx + 9} y={pxNeg.sy - 2} textAnchor="start" className="fill-[#457B9D] text-[10px] font-mono">
+          <text x={pxNeg.sx + 9} y={pxNeg.sy - 2} textAnchor="start" className="fill-[#457B9D] dark:fill-[#9CC3D5] text-[10px] font-mono">
             |-⟩
           </text>
-          <text x={pyPos.sx + 9} y={pyPos.sy + 4} textAnchor="start" className="fill-[#457B9D] text-[10px] font-mono">
+          <text x={pyPos.sx + 9} y={pyPos.sy + 4} textAnchor="start" className="fill-[#457B9D] dark:fill-[#9CC3D5] text-[10px] font-mono">
             |+i⟩
           </text>
-          <text x={pyNeg.sx - 9} y={pyNeg.sy + 4} textAnchor="end" className="fill-[#457B9D] text-[10px] font-mono">
+          <text x={pyNeg.sx - 9} y={pyNeg.sy + 4} textAnchor="end" className="fill-[#457B9D] dark:fill-[#9CC3D5] text-[10px] font-mono">
             |-i⟩
           </text>
         </svg>
 
         {/* Plain-English Odds Summary (always visible, calm) */}
-        <div className="w-full pt-2 mt-1 border-t border-[#CFE3E2] flex items-center justify-between px-1 text-xs font-mono tabular-nums text-[#457B9D]">
+        <div className="w-full pt-2 mt-1 border-t border-[#CFE3E2] dark:border-[#233D54] flex items-center justify-between px-1 text-xs font-mono tabular-nums text-[#457B9D] dark:text-[#9CC3D5]">
           <span>
-            q[{selectedQubit}] · 0: <strong className="text-[#123A57]">{(vector.prob0 * 100).toFixed(0)}%</strong>
+            q[{selectedQubit}] · 0: <strong className="text-[#123A57] dark:text-[#EBF5F7]">{(vector.prob0 * 100).toFixed(0)}%</strong>
           </span>
           <span>
-            1: <strong className="text-[#123A57]">{(vector.prob1 * 100).toFixed(0)}%</strong>
+            1: <strong className="text-[#123A57] dark:text-[#EBF5F7]">{(vector.prob1 * 100).toFixed(0)}%</strong>
           </span>
         </div>
 
         {/* Numeric Vector Coordinates — Hidden until Show Math is toggled ON */}
         {showMath && (
-          <div className="w-full pt-2 mt-2 border-t border-[#CFE3E2]/70 space-y-1.5 animate-panel-enter">
+          <div className="w-full pt-2 mt-2 border-t border-[#CFE3E2]/70 dark:border-[#233D54] space-y-1.5 animate-panel-enter">
             <div className="grid grid-cols-3 gap-1.5 text-center">
-              <div className="rounded-lg bg-white border border-[#CFE3E2] py-1 px-1.5 font-mono text-[11px] tabular-nums">
-                <span className="text-[#457B9D]">x </span>
-                <strong className="text-[#123A57]">{vector.x.toFixed(2)}</strong>
+              <div className="rounded-lg bg-white dark:bg-[#0F2030] border border-[#CFE3E2] dark:border-[#233D54] py-1 px-1.5 font-mono text-[11px] tabular-nums">
+                <span className="text-[#457B9D] dark:text-[#9CC3D5]">x </span>
+                <strong className="text-[#123A57] dark:text-[#EBF5F7]">{vector.x.toFixed(2)}</strong>
               </div>
-              <div className="rounded-lg bg-white border border-[#CFE3E2] py-1 px-1.5 font-mono text-[11px] tabular-nums">
-                <span className="text-[#457B9D]">y </span>
-                <strong className="text-[#123A57]">{vector.y.toFixed(2)}</strong>
+              <div className="rounded-lg bg-white dark:bg-[#0F2030] border border-[#CFE3E2] dark:border-[#233D54] py-1 px-1.5 font-mono text-[11px] tabular-nums">
+                <span className="text-[#457B9D] dark:text-[#9CC3D5]">y </span>
+                <strong className="text-[#123A57] dark:text-[#EBF5F7]">{vector.y.toFixed(2)}</strong>
               </div>
-              <div className="rounded-lg bg-white border border-[#CFE3E2] py-1 px-1.5 font-mono text-[11px] tabular-nums">
-                <span className="text-[#457B9D]">z </span>
-                <strong className="text-[#123A57]">{vector.z.toFixed(2)}</strong>
+              <div className="rounded-lg bg-white dark:bg-[#0F2030] border border-[#CFE3E2] dark:border-[#233D54] py-1 px-1.5 font-mono text-[11px] tabular-nums">
+                <span className="text-[#457B9D] dark:text-[#9CC3D5]">z </span>
+                <strong className="text-[#123A57] dark:text-[#EBF5F7]">{vector.z.toFixed(2)}</strong>
               </div>
             </div>
-            <div className="text-[11px] font-mono text-center text-[#457B9D] tabular-nums">
+            <div className="text-[11px] font-mono text-center text-[#457B9D] dark:text-[#9CC3D5] tabular-nums">
               Bloch radius |r| = {vector.radius.toFixed(2)}
             </div>
           </div>
