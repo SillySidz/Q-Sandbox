@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { PRIMARY_CREATOR_EMAIL } from '../lib/firebase';
 import { BreadcrumbItem } from '../lib/routes';
-import { PageShell } from './PageShell';
+import { Breadcrumbs } from './Breadcrumbs';
 import { ClassroomLabSvg } from './QuantumIllustrations';
 
 interface InstitutionsPageViewProps {
@@ -26,6 +26,27 @@ interface InstitutionsPageViewProps {
   onNavigate: (path: string) => void;
   onLaunchClassroomDemo: () => void;
 }
+
+const AGENDA_PHASES = [
+  {
+    time: '00–12 MIN',
+    badgeClass: 'bg-pastel-mint text-on-pastel',
+    title: 'Level 0 Visual Hook',
+    desc: 'Students play with the Spinning Coin and Canceling Ripples demos to grasp superposition and interference without equations.',
+  },
+  {
+    time: '12–30 MIN',
+    badgeClass: 'bg-pastel-sky text-on-pastel',
+    title: 'Live Circuit Studio',
+    desc: 'Guided walkthrough of Hadamard and CNOT gates as students build their first entangled Bell pair on screen.',
+  },
+  {
+    time: '30–45 MIN',
+    badgeClass: 'bg-pastel-peach text-on-pastel',
+    title: 'Lab 1 Verification',
+    desc: 'Every student verifies Lab 1 in their browser to start their Device Credential and explore CBSE Class 9–12 project ideas.',
+  },
+];
 
 const WORKSHOP_AGENDA = [
   {
@@ -179,7 +200,6 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch {
-      // Fallback safely if browser blocks download
       scrollToForm();
     }
   };
@@ -253,44 +273,76 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
       )}`;
 
   return (
-    <PageShell
-      breadcrumbs={breadcrumbs}
-      showBreadcrumb
-      onNavigate={onNavigate}
-      eyebrow="For Schools, Colleges & Training Centres"
-      heading="Bring QSandbox to your institution."
-      subtitle="Zero-install quantum workshops for CBSE Class 9–12, colleges and training centres."
-      primaryAction={{
-        label: 'Get a free 45-min class demo',
-        onClick: scrollToForm,
-      }}
-      secondaryAction={{
-        label: 'Download sample certificate + syllabus',
-        onClick: handleDownloadBrochure,
-      }}
-    >
-      <div className="space-y-10">
-        {/* Trust Strip + Instant 45-Minute Agenda Preview */}
-        <div className="qsb-glass rounded-2xl px-5 py-3.5 space-y-3 text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <span className="inline-flex items-center gap-2 font-semibold">
-              <ShieldCheck className="w-4 h-4 text-[#C7A66A] dark:text-[#DFBF84]" />
+    <div className="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface">
+      {/* 1. Editorial Hero Strip */}
+      <section
+        aria-labelledby="inst-heading"
+        className="border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/50 dark:bg-dark-surface-container-low/50"
+      >
+        <div className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-8 sm:py-10 space-y-5">
+          <Breadcrumbs items={breadcrumbs} onNavigate={onNavigate} />
+
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-lg">
+            <div className="space-y-3 max-w-2xl">
+              <div className="inline-flex flex-wrap items-center gap-2">
+                <span className="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-pastel-peach text-on-pastel uppercase font-semibold">
+                  Schools &amp; Institutions
+                </span>
+                <span className="font-mono text-mono-sm text-light-secondary dark:text-pastel-mint">
+                  CBSE Class 9–12 &amp; ATL Labs
+                </span>
+              </div>
+              <h1
+                id="inst-heading"
+                className="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface text-balance"
+              >
+                Zero-install quantum workshops for schools and colleges.
+              </h1>
+              <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-balance">
+                Run a 45-minute interactive quantum session in any school computer lab—no Python
+                installs, no logins, and every student verifies Lab 1 right in their browser.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={scrollToForm}
+                className="min-h-[42px] px-5 py-1.5 rounded-full bg-pastel-mint text-on-pastel font-label text-label-md font-bold cursor-pointer hover:brightness-95 transition whitespace-nowrap shrink-0"
+              >
+                Get a free 45-min class demo
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadBrochure}
+                className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface font-label text-label-md font-semibold hover:border-pastel-peach cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <Download className="w-3.5 h-3.5 shrink-0" />
+                <span>Download sample certificate + syllabus</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Trust bar + quick preview toggle */}
+          <div className="pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center justify-between gap-4 font-mono text-mono-sm">
+            <span className="inline-flex items-center gap-2 text-light-on-surface dark:text-dark-on-surface">
+              <ShieldCheck className="w-4 h-4 text-pastel-mint shrink-0" />
               <span>Browser-based · No install · No spam or student data collected</span>
             </span>
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 aria-expanded={quickAgendaOpen}
                 onClick={() => setQuickAgendaOpen((v) => !v)}
-                className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-[#0B1826] border border-[#CFE3E2] dark:border-[#233D54] hover:border-[#457B9D] font-sans font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
+                className="inline-flex items-center gap-1.5 font-label text-label-md font-semibold text-light-on-surface dark:text-dark-on-surface hover:text-light-secondary dark:hover:text-pastel-sky cursor-pointer"
               >
-                <Clock className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#DFBF84]" />
+                <Clock className="w-3.5 h-3.5 text-pastel-peach" />
                 <span>{quickAgendaOpen ? 'Hide 45-min preview' : 'Preview 45-min agenda'}</span>
               </button>
               <button
                 type="button"
                 onClick={onLaunchClassroomDemo}
-                className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 rounded-xl font-sans font-semibold text-[#457B9D] dark:text-[#7FD1D8] hover:text-[#123A57] dark:hover:text-[#EBF5F7] cursor-pointer"
+                className="inline-flex items-center gap-1.5 font-label text-label-md font-semibold text-light-secondary dark:text-pastel-mint hover:underline cursor-pointer"
               >
                 <span>Open live classroom demo in Studio</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -299,506 +351,580 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
           </div>
 
           {quickAgendaOpen && (
-            <div className="animate-panel-enter pt-3 border-t border-[#CFE3E2]/70 dark:border-[#233D54] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 font-sans">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 animate-panel-enter">
               {WORKSHOP_AGENDA.map((step) => (
                 <div
                   key={step.time}
-                  className="rounded-xl bg-[#F6FBF8] dark:bg-[#13283B] border border-[#CFE3E2] dark:border-[#233D54] p-3 space-y-1"
+                  className="rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-3 space-y-1"
                 >
-                  <div className="font-mono text-[11px] font-bold text-[#457B9D] dark:text-[#7FD1D8]">
+                  <div className="font-mono text-mono-sm font-bold text-light-secondary dark:text-pastel-sky">
                     {step.time}
                   </div>
-                  <div className="text-xs font-bold text-[#123A57] dark:text-[#EBF5F7]">{step.title}</div>
+                  <div className="font-body text-body-sm font-semibold text-light-on-surface dark:text-dark-on-surface">
+                    {step.title}
+                  </div>
                 </div>
               ))}
             </div>
           )}
         </div>
+      </section>
 
-        {/* Highlights with Classroom Demo Illustration */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="qsb-glass rounded-[22px] p-5 space-y-2">
-              <Laptop className="w-5 h-5 text-[#457B9D] dark:text-[#7FD1D8]" />
-              <h2 className="font-display text-base font-bold text-[#123A57] dark:text-[#EBF5F7]">
-                Zero Software Setup
-              </h2>
-              <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5] leading-relaxed">
-                Runs instantly on school Chromebooks, ATL PCs, or college lab browsers.
-              </p>
-            </div>
-
-            <div className="qsb-glass rounded-[22px] p-5 space-y-2">
-              <GraduationCap className="w-5 h-5 text-[#C7A66A] dark:text-[#DFBF84]" />
-              <h2 className="font-display text-base font-bold text-[#123A57] dark:text-[#EBF5F7]">
-                Beginner-First Design
-              </h2>
-              <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5] leading-relaxed">
-                Starts at Level 0 plain-English visuals before introducing circuits or math.
-              </p>
-            </div>
-
-            <div className="qsb-glass rounded-[22px] p-5 space-y-2">
-              <Award className="w-5 h-5 text-[#C7A66A] dark:text-[#DFBF84]" />
-              <h2 className="font-display text-base font-bold text-[#123A57] dark:text-[#EBF5F7]">
-                Certificate Ready
-              </h2>
-              <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5] leading-relaxed">
-                Students verify labs independently and unlock printable Device Credentials.
-              </p>
-            </div>
-
-            <div className="qsb-glass rounded-[22px] p-5 space-y-2">
-              <Building2 className="w-5 h-5 text-[#457B9D] dark:text-[#7FD1D8]" />
-              <h2 className="font-display text-base font-bold text-[#123A57] dark:text-[#EBF5F7]">
-                Schools &amp; Colleges
-              </h2>
-              <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5] leading-relaxed">
-                Adaptable for CBSE Class 9–12 assemblies, college clubs, and bootcamps.
-              </p>
-            </div>
+      {/* 2. 45-Minute Classroom Agenda (3 Hairline-Divided Phases) */}
+      <section
+        id="agenda-strip"
+        aria-labelledby="agenda-heading"
+        className="border-b border-light-outline-variant dark:border-dark-outline-variant"
+      >
+        <div className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-10 space-y-6">
+          <div className="flex items-center justify-between gap-2">
+            <h2
+              id="agenda-heading"
+              className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface"
+            >
+              45-Minute Classroom Agenda
+            </h2>
+            <span className="font-mono text-mono-sm text-light-secondary dark:text-pastel-sky">
+              Zero Setup · Browser Only
+            </span>
           </div>
 
-          <div className="lg:col-span-6 qsb-glass rounded-[24px] p-5 space-y-3">
-            <ClassroomLabSvg className="w-full rounded-xl" />
-            <div className="flex items-center justify-between text-xs px-1">
-              <span className="font-semibold text-[#123A57] dark:text-[#EBF5F7]">
-                Live Classroom Projector Preview
-              </span>
-              <button
-                type="button"
-                onClick={handleDownloadBrochure}
-                className="inline-flex items-center gap-1.5 font-semibold text-[#457B9D] dark:text-[#7FD1D8] hover:text-[#123A57] dark:hover:text-[#EBF5F7] cursor-pointer"
+          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-light-outline-variant dark:divide-dark-outline-variant border-y border-light-outline-variant dark:border-dark-outline-variant">
+            {AGENDA_PHASES.map((phase, idx) => (
+              <div
+                key={phase.time}
+                className={`py-6 space-y-2 ${
+                  idx === 0 ? 'md:pr-6' : idx === 1 ? 'md:px-6' : 'md:pl-6'
+                }`}
               >
-                <Download className="w-3.5 h-3.5" />
-                <span>Download sample certificate + syllabus</span>
-              </button>
+                <span
+                  className={`inline-block font-mono text-mono-sm px-2.5 py-0.5 rounded-full font-semibold ${phase.badgeClass}`}
+                >
+                  {phase.time}
+                </span>
+                <h3 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
+                  {phase.title}
+                </h3>
+                <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant leading-relaxed">
+                  {phase.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          {/* Open 2-col Highlights + Classroom Preview Illustration */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center pt-4">
+            <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div className="space-y-1.5">
+                <div className="w-8 h-8 rounded-full bg-pastel-sky text-on-pastel flex items-center justify-center">
+                  <Laptop className="w-4 h-4" />
+                </div>
+                <h3 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
+                  Zero Software Setup
+                </h3>
+                <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Runs instantly on school Chromebooks, ATL PCs, or college lab browsers.
+                </p>
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="w-8 h-8 rounded-full bg-pastel-butter text-on-pastel flex items-center justify-center">
+                  <GraduationCap className="w-4 h-4" />
+                </div>
+                <h3 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
+                  Beginner-First Design
+                </h3>
+                <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Starts at Level 0 plain-English visuals before introducing circuits or math.
+                </p>
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="w-8 h-8 rounded-full bg-pastel-mint text-on-pastel flex items-center justify-center">
+                  <Award className="w-4 h-4" />
+                </div>
+                <h3 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
+                  Certificate Ready
+                </h3>
+                <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Students verify labs independently and unlock printable Device Credentials.
+                </p>
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="w-8 h-8 rounded-full bg-pastel-lilac text-on-pastel flex items-center justify-center">
+                  <Building2 className="w-4 h-4" />
+                </div>
+                <h3 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
+                  Schools &amp; Colleges
+                </h3>
+                <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Adaptable for CBSE Class 9–12 assemblies, college clubs, and bootcamps.
+                </p>
+              </div>
+            </div>
+
+            <div className="lg:col-span-6 lg:border-l border-light-outline-variant dark:border-dark-outline-variant lg:pl-gutter-xl space-y-3">
+              <ClassroomLabSvg className="w-full rounded-xl border border-light-outline-variant dark:border-dark-outline-variant" />
+              <div className="flex flex-wrap items-center justify-between gap-2 font-body text-body-sm">
+                <span className="font-semibold text-light-on-surface dark:text-dark-on-surface">
+                  Live Classroom Projector Preview
+                </span>
+                <button
+                  type="button"
+                  onClick={handleDownloadBrochure}
+                  className="inline-flex items-center gap-1.5 font-label text-label-md font-semibold text-light-secondary dark:text-pastel-sky hover:underline cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Download syllabus + certificate preview</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
+      </section>
 
-        {/* 45-Minute Agenda + Institution Contact Form */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left: 45-Min Agenda Accordion (5 cols) */}
-          <section className="lg:col-span-5 qsb-glass rounded-[24px] p-6 space-y-5">
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <p className="text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">One Single Period</p>
-                <h2 className="font-display text-xl font-bold text-[#123A57] dark:text-[#EBF5F7]">
-                  45-Minute Workshop Agenda
+      {/* 3. Detailed Period Accordion + Workshop Request Form (Asymmetric 5/7) */}
+      <section
+        id="workshop-form"
+        ref={formRef}
+        aria-labelledby="institution-form-heading"
+        className="border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/30 dark:bg-dark-surface-container-low/30 scroll-mt-24"
+      >
+        <div className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+            {/* Left 5 cols: Detailed 4-Step Breakdown + Founder Note */}
+            <div className="lg:col-span-5 space-y-6">
+              <div className="space-y-1.5">
+                <span className="font-mono text-mono-sm text-light-secondary dark:text-pastel-mint uppercase">
+                  One Single Period
+                </span>
+                <h2 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
+                  Minute-by-Minute Breakdown
                 </h2>
               </div>
-              <span className="inline-flex items-center gap-1 text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">
-                <Clock className="w-3.5 h-3.5" />
-                <span>45 min</span>
-              </span>
-            </div>
 
-            <div className="space-y-3">
-              {WORKSHOP_AGENDA.map((step, idx) => {
-                const isOpen = openStepIdx === idx;
-                return (
-                  <div
-                    key={step.time}
-                    className="rounded-2xl border border-[#CFE3E2] dark:border-[#233D54] bg-[#F6FBF8]/90 dark:bg-[#13283B]/80 overflow-hidden"
-                  >
-                    <button
-                      type="button"
-                      aria-expanded={isOpen}
-                      onClick={() => setOpenStepIdx(isOpen ? -1 : idx)}
-                      className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-white/75 dark:hover:bg-[#193A52]/70 transition-colors"
-                    >
-                      <div className="min-w-0">
-                        <div className="font-mono text-[11px] font-semibold text-[#457B9D] dark:text-[#7FD1D8]">
-                          {step.time}
+              <div className="divide-y divide-light-outline-variant dark:divide-dark-outline-variant border-y border-light-outline-variant dark:border-dark-outline-variant">
+                {WORKSHOP_AGENDA.map((step, idx) => {
+                  const isOpen = openStepIdx === idx;
+                  return (
+                    <div key={step.time} className="py-3">
+                      <button
+                        type="button"
+                        aria-expanded={isOpen}
+                        onClick={() => setOpenStepIdx(isOpen ? -1 : idx)}
+                        className="w-full flex items-center justify-between gap-3 text-left cursor-pointer"
+                      >
+                        <div className="min-w-0">
+                          <div className="font-mono text-mono-sm font-semibold text-light-secondary dark:text-pastel-sky">
+                            {step.time}
+                          </div>
+                          <div className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
+                            {step.title}
+                          </div>
                         </div>
-                        <div className="font-display text-sm font-bold text-[#123A57] dark:text-[#EBF5F7] truncate">
-                          {step.title}
-                        </div>
-                      </div>
-                      {isOpen ? (
-                        <ChevronUp className="w-4 h-4 text-[#457B9D] dark:text-[#7FD1D8] shrink-0" />
-                      ) : (
-                        <ChevronDown className="w-4 h-4 text-[#457B9D] dark:text-[#7FD1D8] shrink-0" />
+                        {isOpen ? (
+                          <ChevronUp className="w-4 h-4 text-light-secondary dark:text-pastel-mint shrink-0" />
+                        ) : (
+                          <ChevronDown className="w-4 h-4 text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" />
+                        )}
+                      </button>
+
+                      {isOpen && (
+                        <p className="pt-2 font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant leading-relaxed">
+                          {step.desc}
+                        </p>
                       )}
-                    </button>
-
-                    {isOpen && (
-                      <div className="px-4 pb-3.5 pt-2 text-xs text-[#457B9D] dark:text-[#9CC3D5] leading-relaxed border-t border-[#CFE3E2]/60 dark:border-[#233D54] bg-white/85 dark:bg-[#0B1826]/90 animate-panel-enter">
-                        {step.desc}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* Right: Complete Institution Outreach Form (7 cols) */}
-          <section
-            ref={formRef}
-            aria-labelledby="institution-form-heading"
-            className="lg:col-span-7 qsb-glass rounded-[24px] p-6 sm:p-8 space-y-5 scroll-mt-24"
-          >
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">Direct Founder Coordination</p>
-                <span className="text-[11px] font-medium text-[#123A57] dark:text-[#EBF5F7] bg-[#F6FBF8] dark:bg-[#13283B] border border-[#CFE3E2] dark:border-[#233D54] px-2.5 py-0.5 rounded-lg">
-                  We typically reply within 2 working days
-                </span>
+                    </div>
+                  );
+                })}
               </div>
-              <h2
-                id="institution-form-heading"
-                className="font-display text-xl sm:text-2xl font-bold text-[#123A57] dark:text-[#EBF5F7]"
-              >
-                Request a Workshop Demo
-              </h2>
-              <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5]">
-                Send your school, college, or training centre details directly to B P K Siddharth.
-              </p>
-            </div>
 
-            {submittedRecord ? (
-              <div className="rounded-2xl bg-[#F6FBF8] dark:bg-[#13283B] border border-[#C7A66A]/60 p-6 space-y-4 animate-success-pop">
+              {/* Direct Founder Note */}
+              <div className="pt-2 space-y-3">
                 <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-full bg-[#123A57] dark:bg-[#2F6F95] text-white flex items-center justify-center shrink-0">
-                    <CheckCircle2 className="w-5 h-5 text-[#A8DADC]" />
+                  <div className="w-10 h-10 rounded-full bg-pastel-mint text-on-pastel font-headline font-bold text-sm flex items-center justify-center shrink-0">
+                    BS
                   </div>
                   <div className="space-y-1">
-                    <h3 className="font-display text-base font-bold text-[#123A57] dark:text-[#EBF5F7]">
-                      Workshop enquiry prepared for {submittedRecord.institutionName}
-                    </h3>
-                    <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5] leading-relaxed">
-                      Saved locally for {submittedRecord.contactPerson} ({submittedRecord.studentCount}{' '}
-                      students). Send via email below or copy the ready-to-paste request email. We typically reply within 2 working days.
+                    <span className="font-mono text-mono-sm text-light-secondary dark:text-pastel-mint">
+                      Note from the founder
+                    </span>
+                    <p className="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface leading-relaxed">
+                      “Schools shouldn’t need university labs, Python setups, or student logins just
+                      to let teenagers see how qubits work.”
                     </p>
+                    <div className="font-body text-body-sm font-semibold text-light-on-surface dark:text-dark-on-surface">
+                      — B P K Siddharth, Founder of QSandbox
+                    </div>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3 pt-1">
+                <div className="flex flex-wrap gap-4 font-label text-label-md font-semibold">
                   <a
-                    href={mailtoHref}
-                    className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] hover:bg-[#457B9D] dark:hover:bg-[#3B82AC] text-white text-xs font-semibold transition-colors"
+                    href="/quantum-computing-for-schools"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate('/quantum-computing-for-schools');
+                    }}
+                    className="inline-flex items-center gap-1 text-light-primary dark:text-pastel-sky hover:underline"
                   >
-                    <Mail className="w-4 h-4" />
-                    <span>Send via Email ({PRIMARY_CREATOR_EMAIL})</span>
+                    <span>CBSE &amp; ATL Guide</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </a>
-
-                  <button
-                    type="button"
-                    onClick={handleCopyRequestEmail}
-                    className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] hover:border-[#457B9D] bg-white dark:bg-[#0B1826] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
+                  <a
+                    href="/quantum-computing-project-ideas"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate('/quantum-computing-project-ideas');
+                    }}
+                    className="inline-flex items-center gap-1 text-light-primary dark:text-pastel-sky hover:underline"
                   >
-                    {briefCopied ? <Check className="w-3.5 h-3.5 text-[#457B9D] dark:text-[#7FD1D8]" /> : <Copy className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#DFBF84]" />}
-                    <span>{briefCopied ? 'Copied request email ✓' : 'Copy request email'}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setSubmittedRecord(null)}
-                    className="min-h-[44px] px-4 py-2.5 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] text-xs font-semibold text-[#457B9D] dark:text-[#9CC3D5] hover:text-[#123A57] dark:hover:text-[#EBF5F7] cursor-pointer"
-                  >
-                    Edit or submit another
-                  </button>
+                    <span>Student Project Ideas</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </a>
                 </div>
               </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1">
-                    <label htmlFor="inst-name" className="block text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]">
-                      Institution Name *
-                    </label>
-                    <input
-                      id="inst-name"
-                      type="text"
-                      required
-                      value={institutionName}
-                      onChange={(e) => setInstitutionName(e.target.value)}
-                      placeholder="e.g. Delhi Public School / IIT Club"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] text-sm text-[#123A57] dark:text-[#EBF5F7] placeholder:text-[#457B9D]/60 dark:placeholder:text-[#9CC3D5]/55 focus:outline-none focus:border-[#457B9D] dark:focus:border-[#7FD1D8] focus:ring-2 focus:ring-[#A8DADC]/40"
-                    />
-                  </div>
+            </div>
 
-                  <div className="space-y-1">
-                    <label htmlFor="inst-type" className="block text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]">
-                      Institution Type
-                    </label>
-                    <select
-                      id="inst-type"
-                      value={institutionType}
-                      onChange={(e) => setInstitutionType(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] text-sm text-[#123A57] dark:text-[#EBF5F7] focus:outline-none focus:border-[#457B9D] dark:focus:border-[#7FD1D8]"
-                    >
-                      <option value="CBSE School (Class 9–12)">CBSE School (Class 9–12)</option>
-                      <option value="College / University">College / University</option>
-                      <option value="Coaching / Training Centre">Coaching / Training Centre</option>
-                      <option value="Atal Tinkering Lab (ATL)">Atal Tinkering Lab (ATL)</option>
-                    </select>
-                  </div>
+            {/* Right 7 cols: Full Institution Outreach Form */}
+            <div className="lg:col-span-7 lg:border-l border-light-outline-variant dark:border-dark-outline-variant lg:pl-gutter-xl space-y-5">
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-mono-sm text-light-secondary dark:text-pastel-mint uppercase">
+                    Direct Founder Coordination
+                  </span>
+                  <span className="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-pastel-butter text-on-pastel font-semibold">
+                    Replies within 2 working days
+                  </span>
+                </div>
+                <h2
+                  id="institution-form-heading"
+                  className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface"
+                >
+                  Request a Workshop Demo
+                </h2>
+                <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Send your school, college, or training centre details directly to B P K Siddharth.
+                </p>
+              </div>
 
-                  <div className="space-y-1">
-                    <label htmlFor="contact-person" className="block text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]">
-                      Contact Person *
-                    </label>
-                    <input
-                      id="contact-person"
-                      type="text"
-                      required
-                      value={contactPerson}
-                      onChange={(e) => setContactPerson(e.target.value)}
-                      placeholder="Coordinator or Principal name"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] text-sm text-[#123A57] dark:text-[#EBF5F7] placeholder:text-[#457B9D]/60 dark:placeholder:text-[#9CC3D5]/55 focus:outline-none focus:border-[#457B9D] dark:focus:border-[#7FD1D8]"
-                    />
-                  </div>
-
-                  <div className="space-y-1">
-                    <label htmlFor="inst-email" className="block text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]">
-                      Email *
-                    </label>
-                    <input
-                      id="inst-email"
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="faculty@institution.edu"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] text-sm text-[#123A57] dark:text-[#EBF5F7] placeholder:text-[#457B9D]/60 dark:placeholder:text-[#9CC3D5]/55 focus:outline-none focus:border-[#457B9D] dark:focus:border-[#7FD1D8]"
-                    />
-                  </div>
-
-                  <div className="space-y-1">
-                    <label htmlFor="inst-phone" className="block text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]">
-                      Phone / WhatsApp
-                    </label>
-                    <input
-                      id="inst-phone"
-                      type="tel"
-                      value={phoneWhatsapp}
-                      onChange={(e) => setPhoneWhatsapp(e.target.value)}
-                      placeholder="+91 98xxx xxxxx"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] text-sm text-[#123A57] dark:text-[#EBF5F7] placeholder:text-[#457B9D]/60 dark:placeholder:text-[#9CC3D5]/55 focus:outline-none focus:border-[#457B9D] dark:focus:border-[#7FD1D8]"
-                    />
-                  </div>
-
-                  <div className="space-y-1">
-                    <label htmlFor="inst-city" className="block text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]">
-                      City / Country
-                    </label>
-                    <input
-                      id="inst-city"
-                      type="text"
-                      value={cityCountry}
-                      onChange={(e) => setCityCountry(e.target.value)}
-                      placeholder="e.g. Bengaluru, India"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] text-sm text-[#123A57] dark:text-[#EBF5F7] placeholder:text-[#457B9D]/60 dark:placeholder:text-[#9CC3D5]/55 focus:outline-none focus:border-[#457B9D] dark:focus:border-[#7FD1D8]"
-                    />
-                  </div>
-
-                  <div className="space-y-1">
-                    <label htmlFor="inst-grade" className="block text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]">
-                      Class / Grade
-                    </label>
-                    <input
-                      id="inst-grade"
-                      type="text"
-                      value={classGrade}
-                      onChange={(e) => setClassGrade(e.target.value)}
-                      placeholder="e.g. Class 9–12 / B.Tech Year 1"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] text-sm text-[#123A57] dark:text-[#EBF5F7] placeholder:text-[#457B9D]/60 dark:placeholder:text-[#9CC3D5]/55 focus:outline-none focus:border-[#457B9D] dark:focus:border-[#7FD1D8]"
-                    />
-                  </div>
-
-                  <div className="space-y-1">
-                    <label htmlFor="inst-count" className="block text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]">
-                      Number of Students / Seats
-                    </label>
-                    <input
-                      id="inst-count"
-                      type="number"
-                      min={1}
-                      value={studentCount}
-                      onChange={(e) => handleStudentCountChange(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] text-sm text-[#123A57] dark:text-[#EBF5F7] focus:outline-none focus:border-[#457B9D] dark:focus:border-[#7FD1D8]"
-                    />
-                  </div>
-
-                  <div className="sm:col-span-2 space-y-1.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="block text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]">
-                        Select Cohort / Plan Track
-                      </span>
-                      {planTrack === 'school' && (
-                        <span className="text-[11px] font-semibold text-[#123A57] dark:text-[#FFE7A8] bg-[#FFE7A8]/45 dark:bg-[#2F2411] border border-[#C7A66A]/60 px-2 py-0.5 rounded-md">
-                          Most schools start here
-                        </span>
-                      )}
+              {submittedRecord ? (
+                <div className="rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-pastel-mint/60 p-6 space-y-4 animate-success-pop">
+                  <div className="flex items-start gap-3">
+                    <div className="w-10 h-10 rounded-full bg-pastel-mint text-on-pastel flex items-center justify-center shrink-0">
+                      <CheckCircle2 className="w-5 h-5" />
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                      {(
-                        [
-                          { id: 'individual', label: 'Individual Pro', sub: '1–4 learners · ₹799' },
-                          { id: 'school', label: 'School / Classroom', sub: '5+ seats · Most schools start here' },
-                          { id: 'campus', label: 'Campus / ATL Lab', sub: 'Full grade / college batch' },
-                        ] as const
-                      ).map((plan) => {
-                        const active = planTrack === plan.id;
-                        return (
-                          <button
-                            key={plan.id}
-                            type="button"
-                            onClick={() => setPlanTrack(plan.id)}
-                            className={`text-left px-3 py-2 rounded-xl border transition-colors cursor-pointer ${
-                              active
-                                ? 'bg-[#123A57] dark:bg-[#2F6F95] border-[#123A57] dark:border-[#7FD1D8] text-white'
-                                : 'bg-white dark:bg-[#0B1826] border-[#CFE3E2] dark:border-[#233D54] text-[#123A57] dark:text-[#EBF5F7] hover:border-[#457B9D]'
-                            }`}
-                          >
-                            <div className="text-xs font-bold">{plan.label}</div>
-                            <div
-                              className={`text-[11px] ${
-                                active ? 'text-[#A8DADC] dark:text-[#DFECFA]' : 'text-[#457B9D] dark:text-[#9CC3D5]'
+                    <div className="space-y-1">
+                      <h3 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
+                        Workshop enquiry prepared for {submittedRecord.institutionName}
+                      </h3>
+                      <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant leading-relaxed">
+                        Saved locally for {submittedRecord.contactPerson} (
+                        {submittedRecord.studentCount} students). Send via email below or copy the
+                        ready-to-paste request email.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-3 pt-1">
+                    <a
+                      href={mailtoHref}
+                      className="min-h-[42px] inline-flex items-center gap-2 px-5 py-2 rounded-full bg-pastel-mint text-on-pastel font-label text-label-md font-bold"
+                    >
+                      <Mail className="w-4 h-4" />
+                      <span>Send via Email ({PRIMARY_CREATOR_EMAIL})</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </a>
+
+                    <button
+                      type="button"
+                      onClick={handleCopyRequestEmail}
+                      className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container font-label text-label-md font-semibold cursor-pointer"
+                    >
+                      {briefCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                      <span>{briefCopied ? 'Copied request email' : 'Copy request email'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setSubmittedRecord(null)}
+                      className="min-h-[42px] px-4 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant cursor-pointer"
+                    >
+                      Edit
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1">
+                      <label htmlFor="inst-name" className="block font-mono text-mono-sm">
+                        Institution Name *
+                      </label>
+                      <input
+                        id="inst-name"
+                        type="text"
+                        required
+                        value={institutionName}
+                        onChange={(e) => setInstitutionName(e.target.value)}
+                        placeholder="e.g. Delhi Public School / IIT Club"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-light-outline dark:border-dark-outline bg-light-surface-container-lowest dark:bg-dark-surface-container-low font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-2 focus:ring-pastel-mint"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label htmlFor="inst-type" className="block font-mono text-mono-sm">
+                        Institution Type
+                      </label>
+                      <select
+                        id="inst-type"
+                        value={institutionType}
+                        onChange={(e) => setInstitutionType(e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-light-outline dark:border-dark-outline bg-light-surface-container-lowest dark:bg-dark-surface-container-low font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-2 focus:ring-pastel-mint"
+                      >
+                        <option value="CBSE School (Class 9–12)">CBSE School (Class 9–12)</option>
+                        <option value="College / University">College / University</option>
+                        <option value="Coaching / Training Centre">
+                          Coaching / Training Centre
+                        </option>
+                        <option value="Atal Tinkering Lab (ATL)">Atal Tinkering Lab (ATL)</option>
+                      </select>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label htmlFor="contact-person" className="block font-mono text-mono-sm">
+                        Contact Person *
+                      </label>
+                      <input
+                        id="contact-person"
+                        type="text"
+                        required
+                        value={contactPerson}
+                        onChange={(e) => setContactPerson(e.target.value)}
+                        placeholder="Coordinator or Principal name"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-light-outline dark:border-dark-outline bg-light-surface-container-lowest dark:bg-dark-surface-container-low font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-2 focus:ring-pastel-mint"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label htmlFor="inst-email" className="block font-mono text-mono-sm">
+                        Email *
+                      </label>
+                      <input
+                        id="inst-email"
+                        type="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="faculty@institution.edu"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-light-outline dark:border-dark-outline bg-light-surface-container-lowest dark:bg-dark-surface-container-low font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-2 focus:ring-pastel-mint"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label htmlFor="inst-phone" className="block font-mono text-mono-sm">
+                        Phone / WhatsApp
+                      </label>
+                      <input
+                        id="inst-phone"
+                        type="tel"
+                        value={phoneWhatsapp}
+                        onChange={(e) => setPhoneWhatsapp(e.target.value)}
+                        placeholder="+91 98xxx xxxxx"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-light-outline dark:border-dark-outline bg-light-surface-container-lowest dark:bg-dark-surface-container-low font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-2 focus:ring-pastel-mint"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label htmlFor="inst-city" className="block font-mono text-mono-sm">
+                        City / Country
+                      </label>
+                      <input
+                        id="inst-city"
+                        type="text"
+                        value={cityCountry}
+                        onChange={(e) => setCityCountry(e.target.value)}
+                        placeholder="e.g. Bengaluru, India"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-light-outline dark:border-dark-outline bg-light-surface-container-lowest dark:bg-dark-surface-container-low font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-2 focus:ring-pastel-mint"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label htmlFor="inst-grade" className="block font-mono text-mono-sm">
+                        Class / Grade
+                      </label>
+                      <input
+                        id="inst-grade"
+                        type="text"
+                        value={classGrade}
+                        onChange={(e) => setClassGrade(e.target.value)}
+                        placeholder="e.g. Class 9–12 / B.Tech Year 1"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-light-outline dark:border-dark-outline bg-light-surface-container-lowest dark:bg-dark-surface-container-low font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-2 focus:ring-pastel-mint"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label htmlFor="inst-count" className="block font-mono text-mono-sm">
+                        Number of Students / Seats
+                      </label>
+                      <input
+                        id="inst-count"
+                        type="number"
+                        min={1}
+                        value={studentCount}
+                        onChange={(e) => handleStudentCountChange(e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-light-outline dark:border-dark-outline bg-light-surface-container-lowest dark:bg-dark-surface-container-low font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-2 focus:ring-pastel-mint"
+                      />
+                    </div>
+
+                    <div className="sm:col-span-2 space-y-1.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="block font-mono text-mono-sm">
+                          Select Cohort / Plan Track
+                        </span>
+                        {planTrack === 'school' && (
+                          <span className="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-pastel-butter text-on-pastel font-semibold">
+                            Most schools start here
+                          </span>
+                        )}
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        {(
+                          [
+                            { id: 'individual', label: 'Individual Pro', sub: '1–4 learners · ₹799' },
+                            {
+                              id: 'school',
+                              label: 'School / Classroom',
+                              sub: '5+ seats · Recommended',
+                            },
+                            { id: 'campus', label: 'Campus / ATL Lab', sub: 'Full grade / college' },
+                          ] as const
+                        ).map((plan) => {
+                          const active = planTrack === plan.id;
+                          return (
+                            <button
+                              key={plan.id}
+                              type="button"
+                              onClick={() => setPlanTrack(plan.id)}
+                              className={`text-left px-3.5 py-2.5 rounded-xl border transition-colors cursor-pointer ${
+                                active
+                                  ? 'bg-light-primary dark:bg-pastel-mint border-light-primary dark:border-pastel-mint text-white dark:text-on-pastel'
+                                  : 'bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-pastel-sky'
                               }`}
                             >
-                              {plan.sub}
-                            </div>
-                          </button>
-                        );
-                      })}
+                              <div className="font-body text-body-sm font-bold">{plan.label}</div>
+                              <div
+                                className={`font-mono text-mono-sm ${
+                                  active
+                                    ? 'opacity-85'
+                                    : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'
+                                }`}
+                              >
+                                {plan.sub}
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label htmlFor="inst-workshop" className="block font-mono text-mono-sm">
+                        Workshop Type
+                      </label>
+                      <select
+                        id="inst-workshop"
+                        value={workshopType}
+                        onChange={(e) => setWorkshopType(e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-light-outline dark:border-dark-outline bg-light-surface-container-lowest dark:bg-dark-surface-container-low font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-2 focus:ring-pastel-mint"
+                      >
+                        <option value="45-Minute Live Workshop Demo">
+                          45-Minute Live Workshop Demo
+                        </option>
+                        <option value="Half-Day Hands-On Bootcamp">
+                          Half-Day Hands-On Bootcamp
+                        </option>
+                        <option value="Faculty Orientation">Faculty Orientation</option>
+                        <option value="School Club Partnership">School Club Partnership</option>
+                      </select>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label htmlFor="inst-date" className="block font-mono text-mono-sm">
+                        Preferred Date
+                      </label>
+                      <input
+                        id="inst-date"
+                        type="date"
+                        value={preferredDate}
+                        onChange={(e) => setPreferredDate(e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-light-outline dark:border-dark-outline bg-light-surface-container-lowest dark:bg-dark-surface-container-low font-body text-body-sm text-light-on-surface dark:text-dark-on-surface dark:[color-scheme:dark] focus:outline-none focus:ring-2 focus:ring-pastel-mint"
+                      />
                     </div>
                   </div>
 
                   <div className="space-y-1">
-                    <label htmlFor="inst-workshop" className="block text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]">
-                      Workshop Type
+                    <label htmlFor="inst-message" className="block font-mono text-mono-sm">
+                      Message / Goals
                     </label>
-                    <select
-                      id="inst-workshop"
-                      value={workshopType}
-                      onChange={(e) => setWorkshopType(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] text-sm text-[#123A57] dark:text-[#EBF5F7] focus:outline-none focus:border-[#457B9D] dark:focus:border-[#7FD1D8]"
-                    >
-                      <option value="45-Minute Live Workshop Demo">
-                        45-Minute Live Workshop Demo
-                      </option>
-                      <option value="Half-Day Hands-On Bootcamp">
-                        Half-Day Hands-On Bootcamp
-                      </option>
-                      <option value="Faculty Orientation">Faculty Orientation</option>
-                      <option value="School Club Partnership">School Club Partnership</option>
-                    </select>
-                  </div>
-
-                  <div className="space-y-1">
-                    <label htmlFor="inst-date" className="block text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]">
-                      Preferred Date
-                    </label>
-                    <input
-                      id="inst-date"
-                      type="date"
-                      value={preferredDate}
-                      onChange={(e) => setPreferredDate(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] text-sm text-[#123A57] dark:text-[#EBF5F7] dark:[color-scheme:dark] focus:outline-none focus:border-[#457B9D] dark:focus:border-[#7FD1D8]"
+                    <textarea
+                      id="inst-message"
+                      rows={3}
+                      value={message}
+                      onChange={(e) => setMessage(e.target.value)}
+                      placeholder="Share lab setup details, assembly slots, or curriculum questions..."
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-light-outline dark:border-dark-outline bg-light-surface-container-lowest dark:bg-dark-surface-container-low font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-2 focus:ring-pastel-mint"
                     />
                   </div>
-                </div>
 
-                <div className="space-y-1">
-                  <label htmlFor="inst-message" className="block text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]">
-                    Message / Goals
-                  </label>
-                  <textarea
-                    id="inst-message"
-                    rows={3}
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Share lab setup details, assembly slots, or curriculum questions..."
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] text-sm text-[#123A57] dark:text-[#EBF5F7] placeholder:text-[#457B9D]/60 dark:placeholder:text-[#9CC3D5]/55 focus:outline-none focus:border-[#457B9D] dark:focus:border-[#7FD1D8]"
-                  />
-                </div>
+                  {formError && (
+                    <p className="font-body text-body-sm text-pastel-coral font-medium">
+                      {formError}
+                    </p>
+                  )}
 
-                {formError && (
-                  <p className="text-xs text-[#E63946] dark:text-[#F26D78] font-medium">{formError}</p>
-                )}
+                  <div className="flex flex-wrap items-center gap-3 pt-1">
+                    <button
+                      type="submit"
+                      className="min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-pastel-mint text-on-pastel font-label text-label-md font-bold cursor-pointer hover:brightness-95 transition whitespace-nowrap"
+                    >
+                      <Send className="w-4 h-4 shrink-0" />
+                      <span>Get a free 45-min class demo</span>
+                    </button>
 
-                <div className="flex flex-wrap items-center gap-3 pt-1">
-                  <button
-                    type="submit"
-                    className="qsb-btn-press min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] hover:bg-[#457B9D] dark:hover:bg-[#3B82AC] text-white text-sm font-bold cursor-pointer shadow-xs"
-                  >
-                    <Send className="w-4 h-4 text-[#A8DADC]" />
-                    <span>Get a free 45-min class demo</span>
-                  </button>
+                    <a
+                      href={mailtoHref}
+                      className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low font-label text-label-md font-semibold hover:border-pastel-peach whitespace-nowrap"
+                    >
+                      <Mail className="w-3.5 h-3.5 text-pastel-peach shrink-0" />
+                      <span>Email directly</span>
+                    </a>
 
-                  <a
-                    href={mailtoHref}
-                    className="qsb-btn-press min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] hover:border-[#C7A66A] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7]"
-                  >
-                    <Mail className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#DFBF84]" />
-                    <span>Email directly</span>
-                  </a>
+                    <button
+                      type="button"
+                      onClick={handleCopyRequestEmail}
+                      className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low font-label text-label-md font-semibold hover:border-pastel-sky cursor-pointer whitespace-nowrap"
+                    >
+                      {briefCopied ? (
+                        <Check className="w-3.5 h-3.5 text-pastel-mint shrink-0" />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5 text-pastel-sky shrink-0" />
+                      )}
+                      <span>{briefCopied ? 'Copied email brief' : 'Copy request email'}</span>
+                    </button>
+                  </div>
 
-                  <button
-                    type="button"
-                    onClick={handleCopyRequestEmail}
-                    className="qsb-btn-press min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] hover:border-[#457B9D] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
-                  >
-                    {briefCopied ? <Check className="w-3.5 h-3.5 text-[#457B9D] dark:text-[#7FD1D8]" /> : <Copy className="w-3.5 h-3.5 text-[#457B9D] dark:text-[#7FD1D8]" />}
-                    <span>{briefCopied ? 'Copied email brief ✓' : 'Copy request email'}</span>
-                  </button>
-                </div>
-
-                <p className="text-[11px] text-[#457B9D] dark:text-[#9CC3D5] pt-1">
-                  We typically reply within 2 working days. No spam emails. Zero student accounts or personal student data collected.
-                </p>
-              </form>
-            )}
-          </section>
-        </div>
-
-        {/* Human Founder Note */}
-        <section className="rounded-2xl border border-[#CFE3E2] dark:border-[#233D54] bg-white/90 dark:bg-[#0F2030]/90 px-6 py-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-          <div className="flex items-start gap-3.5">
-            <div className="w-11 h-11 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] text-white font-display font-bold text-sm flex items-center justify-center shrink-0">
-              BS
-            </div>
-            <div className="space-y-1.5 max-w-2xl">
-              <div className="text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">A quick note from the founder</div>
-              <p className="text-xs sm:text-sm text-[#123A57] dark:text-[#EBF5F7] leading-relaxed">
-                “Schools shouldn’t need university labs, Python setups, or student logins just to let teenagers see how qubits work. We’ll tailor a single 45-minute session to your computer lab or assembly projector and share the offline-ready worksheet afterward.”
-              </p>
-              <div className="text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7]">
-                — B P K Siddharth, Founder of QSandbox ({PRIMARY_CREATOR_EMAIL})
-              </div>
-              <div className="pt-1 flex flex-wrap gap-4 text-xs font-semibold">
-                <a
-                  href="/quantum-computing-for-schools"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate('/quantum-computing-for-schools');
-                  }}
-                  className="text-[#457B9D] dark:text-[#7FD1D8] hover:text-[#123A57] dark:hover:text-[#EBF5F7] inline-flex items-center gap-1"
-                >
-                  <span>Read CBSE &amp; ATL Schools Guide</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#DFBF84]" />
-                </a>
-                <a
-                  href="/quantum-computing-project-ideas"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate('/quantum-computing-project-ideas');
-                  }}
-                  className="text-[#457B9D] dark:text-[#7FD1D8] hover:text-[#123A57] dark:hover:text-[#EBF5F7] inline-flex items-center gap-1"
-                >
-                  <span>Browse Student Project Ideas</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#DFBF84]" />
-                </a>
-              </div>
+                  <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    We typically reply within 2 working days. Zero student accounts or personal
+                    student data collected.
+                  </p>
+                </form>
+              )}
             </div>
           </div>
-        </section>
-      </div>
-    </PageShell>
+        </div>
+      </section>
+    </div>
   );
 };

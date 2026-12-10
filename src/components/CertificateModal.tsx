@@ -45,7 +45,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
 
   const handleSaveName = (e: React.FormEvent) => {
     e.preventDefault();
-    const cleaned = draftName.trim() || 'Quantum Explorer';
+    const cleaned = draftName.trim() || 'B P K Siddharth';
     onUpdateHolderName(cleaned);
     setDraftName(cleaned);
     setIsEditingName(false);
@@ -76,26 +76,28 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#1D3557]/60 dark:bg-[#050C14]/75 backdrop-blur-xs flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-light-primary/60 dark:bg-dark-surface-container-lowest/80 backdrop-blur-xs flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="certificate-modal-title"
     >
-      <div className="bg-[#F1FAEE] dark:bg-[#0B1826] border border-[#CFE3E2] dark:border-[#233D54] rounded-2xl max-w-3xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[94vh]">
+      <div className="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-2xl max-w-3xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[94vh]">
         {/* Top Control Bar */}
-        <div className="p-4 bg-white dark:bg-[#0F2030] border-b border-[#CFE3E2] dark:border-[#233D54] flex flex-wrap items-center justify-between gap-3">
+        <div className="p-4 bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <Award className="w-5 h-5 text-[#457B9D] dark:text-[#7FD1D8]" />
+            <span className="w-8 h-8 rounded-full bg-pastel-butter text-on-pastel flex items-center justify-center shrink-0">
+              <Award className="w-4 h-4" />
+            </span>
             <div>
               <span
                 id="certificate-modal-title"
-                className="font-display font-bold text-[#1D3557] dark:text-[#EBF5F7] text-sm block"
+                className="font-headline font-bold text-light-on-surface dark:text-dark-on-surface text-sm block"
               >
                 {hasAdvancedHonors
                   ? 'Verified 10-Lab Advanced Quantum Honors Credential'
                   : 'Verified Device Quantum Credential'}
               </span>
-              <span className="text-[11px] font-mono text-[#4A6884] dark:text-[#9CC3D5]">
+              <span className="font-mono text-mono-sm text-light-secondary dark:text-pastel-mint">
                 Device Token: {record.deviceId}
               </span>
             </div>
@@ -109,9 +111,9 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
                   setDraftName(record.holderName);
                   setIsEditingName(true);
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#F7FCF9] dark:bg-[#13283B] hover:bg-[#A8DADC]/30 dark:hover:bg-[#193A52] text-[#1D3557] dark:text-[#EBF5F7] border border-[#CFE3E2] dark:border-[#233D54] rounded-lg text-xs font-semibold cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-light-surface-container-low dark:bg-dark-surface-container hover:border-pastel-mint text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-full font-label text-label-md font-semibold cursor-pointer transition-colors"
               >
-                <Edit3 className="w-3.5 h-3.5 text-[#457B9D] dark:text-[#7FD1D8]" />
+                <Edit3 className="w-3.5 h-3.5 text-light-secondary dark:text-pastel-sky" />
                 <span>Personalize Name</span>
               </button>
             ) : (
@@ -122,12 +124,12 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
                   onChange={(e) => setDraftName(e.target.value)}
                   maxLength={48}
                   placeholder="Enter full name"
-                  className="px-2.5 py-1 text-xs rounded-lg border border-[#457B9D] dark:border-[#7FD1D8] bg-white dark:bg-[#0B1826] text-[#1D3557] dark:text-[#EBF5F7] focus:outline-none"
+                  className="px-3 py-1 text-xs rounded-full border border-light-outline dark:border-dark-outline bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-on-surface dark:text-dark-on-surface focus:outline-none"
                   autoFocus
                 />
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#457B9D] dark:bg-[#2F6F95] text-white text-xs font-semibold cursor-pointer"
+                  className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-pastel-mint text-on-pastel text-xs font-bold cursor-pointer"
                 >
                   <Check className="w-3.5 h-3.5" />
                   <span>Save</span>
@@ -138,7 +140,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
             <button
               type="button"
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#1D3557] dark:bg-[#2F6F95] hover:bg-[#457B9D] dark:hover:bg-[#3B82AC] text-white rounded-lg text-xs font-semibold cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-light-primary dark:bg-pastel-mint text-white dark:text-on-pastel rounded-full font-label text-label-md font-bold cursor-pointer hover:brightness-95 transition"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>Print / Save PDF</span>
@@ -148,7 +150,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close certificate modal"
-              className="text-[#4A6884] dark:text-[#9CC3D5] hover:text-[#1D3557] dark:hover:text-[#EBF5F7] p-1.5 rounded-lg hover:bg-[#F1FAEE] dark:hover:bg-[#193A52] cursor-pointer"
+              className="text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface p-1.5 rounded-full hover:bg-light-surface-container dark:hover:bg-dark-surface-container cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -156,9 +158,8 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
         </div>
 
         {/* Certificate Printable Canvas */}
-        <div className="p-5 sm:p-8 overflow-y-auto flex items-center justify-center bg-[#E7F4EB]/70 dark:bg-[#08131E] print:bg-white">
-          <div className="bg-white dark:bg-[#0F2030] print:bg-white border-[6px] border-double border-[#457B9D] dark:border-[#DFBF84]/80 rounded-xl p-6 sm:p-10 max-w-2xl w-full shadow-md text-center space-y-5 relative overflow-hidden">
-            {/* Subtle watermark crest + SAMPLE watermark when locked */}
+        <div className="p-5 sm:p-8 overflow-y-auto flex items-center justify-center bg-light-surface-container-low dark:bg-dark-surface print:bg-white">
+          <div className="bg-light-surface-container-lowest dark:bg-dark-surface-container-low print:bg-white border-[6px] border-double border-light-secondary dark:border-pastel-butter/70 rounded-xl p-6 sm:p-10 max-w-2xl w-full shadow-md text-center space-y-5 relative overflow-hidden">
             <div className="absolute inset-0 flex items-center justify-center opacity-[0.04] dark:opacity-[0.06] pointer-events-none">
               <img
                 src="/assets/aistudio/Q-Sandbox_educational_logo_6b9c2445.png"
@@ -172,7 +173,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
                 aria-hidden="true"
                 className="absolute inset-0 flex items-center justify-center pointer-events-none select-none"
               >
-                <span className="font-display text-6xl font-extrabold tracking-[0.26em] text-[#123A57]/[0.06] dark:text-[#EBF5F7]/[0.06] -rotate-12">
+                <span className="font-headline text-6xl font-extrabold tracking-[0.26em] text-light-primary/[0.06] dark:text-dark-on-surface/[0.06] -rotate-12">
                   SAMPLE
                 </span>
               </div>
@@ -185,51 +186,56 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
                 alt="Q-Sandbox Logo"
                 className="h-11 mx-auto object-contain rounded-lg dark:bg-white/95 dark:px-2 dark:py-0.5"
               />
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-mono tracking-widest text-[#457B9D] dark:text-[#7FD1D8] uppercase font-bold pt-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#E63946] dark:bg-[#F26D78]" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 font-mono text-mono-sm tracking-widest text-light-secondary dark:text-pastel-mint uppercase font-bold pt-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-pastel-coral" aria-hidden="true" />
                 <span>
                   {hasAdvancedHonors
                     ? 'VERIFIED 10-LAB ADVANCED QUANTUM HONORS'
                     : 'VERIFIED 5-LAB BOOTCAMP CREDENTIAL'}
                 </span>
               </span>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#1D3557] dark:text-[#EBF5F7] print:text-[#1D3557] tracking-tight">
+              <h2 className="font-headline text-2xl sm:text-3xl font-bold text-light-on-surface dark:text-dark-on-surface print:text-light-primary tracking-tight">
                 {hasAdvancedHonors
                   ? 'Certificate of Advanced Quantum Engineering'
                   : 'Certificate of Quantum Mastery'}
               </h2>
             </div>
 
-            <p className="relative text-xs text-[#4A6884] dark:text-[#9CC3D5] italic">
+            <p className="relative font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant italic">
               This officially certifies that this workstation’s verified learner
             </p>
 
             {/* Recipient Name */}
-            <div className="relative py-1.5 border-b-2 border-[#A8DADC] dark:border-[#7FD1D8]/50 max-w-md mx-auto">
-              <span className="font-display text-2xl sm:text-3xl font-bold text-[#1D3557] dark:text-[#EBF5F7] print:text-[#1D3557]">
+            <div className="relative py-1.5 border-b-2 border-pastel-mint max-w-md mx-auto">
+              <span className="font-headline text-2xl sm:text-3xl font-bold text-light-on-surface dark:text-dark-on-surface print:text-light-primary">
                 {displayHolderName}
               </span>
               {!isUnlocked && (
-                <span className="block text-[11px] font-mono text-[#457B9D] dark:text-[#9CC3D5] mt-1">
-                  Unlocks at Level 8
+                <span className="block font-mono text-mono-sm text-light-secondary dark:text-pastel-mint mt-1">
+                  Unlocks upon completing Labs 1–5
                 </span>
               )}
             </div>
 
-            <p className="relative text-xs sm:text-sm text-[#3B5875] dark:text-[#9CC3D5] max-w-lg mx-auto leading-relaxed">
+            <p className="relative font-body text-xs sm:text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-lg mx-auto leading-relaxed">
               {hasAdvancedHonors ? (
                 <>
-                  has successfully built, executed, and verified all ten live quantum circuit assessments—spanning{' '}
-                  <strong className="text-[#1D3557] dark:text-[#EBF5F7]">
-                    Superposition, Phase Kickback, Bell &amp; GHZ Entanglement, Teleportation, Deutsch-Jozsa Oracles, Superdense Coding, 3-CNOT Swap Routing, Error Syndromes, and 4-Qubit Repeater Swapping
+                  has successfully built, executed, and verified all ten live quantum circuit
+                  assessments—spanning{' '}
+                  <strong className="text-light-on-surface dark:text-dark-on-surface">
+                    Superposition, Phase Kickback, Bell &amp; GHZ Entanglement, Teleportation,
+                    Deutsch-Jozsa Oracles, Superdense Coding, 3-CNOT Swap Routing, Error
+                    Syndromes, and 4-Qubit Repeater Swapping
                   </strong>{' '}
                   inside the Q-Sandbox browser statevector laboratory.
                 </>
               ) : (
                 <>
-                  has successfully built, executed, and verified all five foundational quantum circuit assessments—spanning{' '}
-                  <strong className="text-[#1D3557] dark:text-[#EBF5F7]">
-                    Hadamard Superposition, Phase Interference, Bell-State Entanglement, Quantum Teleportation, and 3-Qubit GHZ Algorithms
+                  has successfully built, executed, and verified all five foundational quantum
+                  circuit assessments—spanning{' '}
+                  <strong className="text-light-on-surface dark:text-dark-on-surface">
+                    Hadamard Superposition, Phase Interference, Bell-State Entanglement, Quantum
+                    Teleportation, and 3-Qubit GHZ Algorithms
                   </strong>{' '}
                   inside the Q-Sandbox browser statevector laboratory.
                 </>
@@ -237,59 +243,64 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
             </p>
 
             {/* Credential Verification Stats */}
-            <div className="relative grid grid-cols-3 gap-3 py-3 px-4 text-xs border border-[#CFE3E2] dark:border-[#233D54] bg-[#F7FCF9] dark:bg-[#0B1826] rounded-xl">
+            <div className="relative grid grid-cols-3 gap-3 py-3 px-4 text-xs border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface rounded-xl">
               <div>
-                <span className="text-[#4A6884] dark:text-[#9CC3D5] block text-[10px] uppercase font-mono font-bold">
+                <span className="text-light-on-surface-variant dark:text-dark-on-surface-variant block text-[10px] uppercase font-mono font-bold">
                   Lab Tests Passed
                 </span>
-                <span className="font-bold text-[#1D3557] dark:text-[#EBF5F7] font-mono tabular-nums">
+                <span className="font-bold text-light-on-surface dark:text-dark-on-surface font-mono tabular-nums">
                   {hasAdvancedHonors
                     ? '10 / 10 Honors'
-                    : `${record.completedModules.length} / 10 (${Math.min(5, record.completedModules.length)}/5 Core)`}
+                    : `${record.completedModules.length} / 10 (${Math.min(
+                        5,
+                        record.completedModules.length
+                      )}/5 Core)`}
                 </span>
               </div>
-              <div className="border-x border-[#CFE3E2] dark:border-[#233D54]">
-                <span className="text-[#4A6884] dark:text-[#9CC3D5] block text-[10px] uppercase font-mono font-bold">
+              <div className="border-x border-light-outline-variant dark:border-dark-outline-variant">
+                <span className="text-light-on-surface-variant dark:text-dark-on-surface-variant block text-[10px] uppercase font-mono font-bold">
                   Device Credential ID
                 </span>
-                <span className="font-bold text-[#457B9D] dark:text-[#7FD1D8] font-mono inline-flex items-center justify-center gap-1.5 flex-wrap">
+                <span className="font-bold text-light-secondary dark:text-pastel-mint font-mono inline-flex items-center justify-center gap-1.5 flex-wrap">
                   <span>
                     {(hasAdvancedHonors
                       ? record.advancedCredentialId
                       : record.credentialId) || 'PENDING'}
                   </span>
-                  <span className="inline-flex items-center gap-0.5 text-[10px] font-normal text-[#4A6884] dark:text-[#9CC3D5]">
-                    <QrCode className="w-3 h-3 text-[#C7A66A] dark:text-[#DFBF84]" />
+                  <span className="inline-flex items-center gap-0.5 text-[10px] font-normal text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    <QrCode className="w-3 h-3 text-pastel-butter" />
                     <span>Verify anytime</span>
                   </span>
                 </span>
               </div>
               <div>
-                <span className="text-[#4A6884] dark:text-[#9CC3D5] block text-[10px] uppercase font-mono font-bold">
+                <span className="text-light-on-surface-variant dark:text-dark-on-surface-variant block text-[10px] uppercase font-mono font-bold">
                   Date Issued
                 </span>
-                <span className="font-bold text-[#1D3557] dark:text-[#EBF5F7]">{issuedDate}</span>
+                <span className="font-bold text-light-on-surface dark:text-dark-on-surface">
+                  {issuedDate}
+                </span>
               </div>
             </div>
 
             {/* Footer Verification Seal */}
             <div className="relative pt-4 grid grid-cols-1 sm:grid-cols-2 gap-6 items-end text-xs">
-              <div className="border-t border-[#CFE3E2] dark:border-[#233D54] pt-2 text-left">
-                <span className="font-display font-bold text-sm text-[#1D3557] dark:text-[#EBF5F7] block">
+              <div className="border-t border-light-outline-variant dark:border-dark-outline-variant pt-2 text-left">
+                <span className="font-headline font-bold text-sm text-light-on-surface dark:text-dark-on-surface block">
                   Q-Sandbox Statevector Verifier
                 </span>
-                <span className="text-[10px] font-mono text-[#4A6884] dark:text-[#9CC3D5] uppercase tracking-wider block">
-                  Automated Circuit Assessment · Issued once · verified forever · free retake
+                <span className="text-[10px] font-mono text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider block">
+                  Automated Circuit Assessment · Issued once · verified forever
                 </span>
               </div>
 
-              <div className="flex items-center sm:justify-end gap-2 text-[#457B9D] dark:text-[#7FD1D8]">
-                <ShieldCheck className="w-5 h-5 text-[#457B9D] dark:text-[#7FD1D8]" />
+              <div className="flex items-center sm:justify-end gap-2 text-light-secondary dark:text-pastel-mint">
+                <ShieldCheck className="w-5 h-5" />
                 <div className="text-left">
-                  <span className="font-mono text-[10px] font-bold uppercase text-[#1D3557] dark:text-[#EBF5F7] block">
+                  <span className="font-mono text-[10px] font-bold uppercase text-light-on-surface dark:text-dark-on-surface block">
                     Device Signature
                   </span>
-                  <span className="font-mono text-[11px] text-[#457B9D] dark:text-[#9CC3D5]">
+                  <span className="font-mono text-[11px] text-light-secondary dark:text-pastel-mint">
                     {record.deviceId}
                   </span>
                 </div>
@@ -297,7 +308,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
             </div>
 
             {isUnlocked && (
-              <div className="relative pt-3 border-t border-[#CFE3E2] dark:border-[#233D54] flex flex-wrap items-center justify-center gap-4 text-xs font-semibold">
+              <div className="relative pt-3 border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center justify-center gap-4 text-xs font-semibold">
                 <a
                   href={`https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=${encodeURIComponent(
                     hasAdvancedHonors
@@ -309,10 +320,10 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
                   )}&certUrl=${encodeURIComponent('https://qsandbox.in/labs')}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[#1D3557] dark:text-[#EBF5F7] hover:text-[#457B9D] dark:hover:text-[#7FD1D8]"
+                  className="inline-flex items-center gap-1 text-light-on-surface dark:text-dark-on-surface hover:text-light-secondary dark:hover:text-pastel-sky"
                 >
                   <span>Add to LinkedIn</span>
-                  <ExternalLink className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#DFBF84]" />
+                  <ExternalLink className="w-3.5 h-3.5 text-pastel-butter" />
                 </a>
                 <button
                   type="button"
@@ -346,9 +357,9 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
                     document.body.removeChild(a);
                     URL.revokeObjectURL(url);
                   }}
-                  className="inline-flex items-center gap-1 text-[#1D3557] dark:text-[#EBF5F7] hover:text-[#457B9D] dark:hover:text-[#7FD1D8] cursor-pointer"
+                  className="inline-flex items-center gap-1 text-light-on-surface dark:text-dark-on-surface hover:text-light-secondary dark:hover:text-pastel-mint cursor-pointer"
                 >
-                  <Download className="w-3.5 h-3.5 text-[#457B9D] dark:text-[#7FD1D8]" />
+                  <Download className="w-3.5 h-3.5" />
                   <span>Download transcript</span>
                 </button>
                 <button
@@ -367,9 +378,9 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
                     setGiftCopied(true);
                     window.setTimeout(() => setGiftCopied(false), 2600);
                   }}
-                  className="inline-flex items-center gap-1 text-[#1D3557] dark:text-[#EBF5F7] hover:text-[#457B9D] dark:hover:text-[#7FD1D8] cursor-pointer"
+                  className="inline-flex items-center gap-1 text-light-on-surface dark:text-dark-on-surface hover:text-light-secondary dark:hover:text-pastel-lilac cursor-pointer"
                 >
-                  <Gift className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#DFBF84]" />
+                  <Gift className="w-3.5 h-3.5 text-pastel-lilac" />
                   <span>
                     {giftCopied ? 'Mock exam link copied' : 'Gift a classmate a free mock exam'}
                   </span>

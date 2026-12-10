@@ -13,6 +13,7 @@ interface PageShellProps {
   showBreadcrumb?: boolean;
   onNavigate: (path: string) => void;
   eyebrow?: string;
+  eyebrowBadgeClass?: string;
   heading?: string;
   subtitle?: string;
   primaryAction?: ShellAction;
@@ -25,6 +26,7 @@ export const PageShell: React.FC<PageShellProps> = ({
   showBreadcrumb = false,
   onNavigate,
   eyebrow,
+  eyebrowBadgeClass = 'bg-pastel-sky text-on-pastel',
   heading,
   subtitle,
   primaryAction,
@@ -34,23 +36,23 @@ export const PageShell: React.FC<PageShellProps> = ({
   return (
     <div className="animate-page-enter">
       {showBreadcrumb && breadcrumbs.length > 0 && (
-        <div className="border-b border-[#CFE3E2]/60 dark:border-[#233D54]/80 bg-white/50 dark:bg-[#0B1826]/80">
-          <div className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 py-2.5">
-            <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs">
+        <div className="border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/40 dark:bg-dark-surface-container-low/40">
+          <div className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-2.5">
+            <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 font-body text-body-sm">
               {breadcrumbs.map((crumb, idx) => {
                 const isLast = idx === breadcrumbs.length - 1;
                 return (
                   <React.Fragment key={`${crumb.label}-${idx}`}>
                     {idx > 0 && (
                       <ChevronRight
-                        className="w-3.5 h-3.5 text-[#CFE3E2] dark:text-[#2A4964]"
+                        className="w-3.5 h-3.5 text-light-outline dark:text-dark-outline"
                         aria-hidden="true"
                       />
                     )}
                     {isLast ? (
                       <span
                         aria-current="page"
-                        className="font-semibold text-[#123A57] dark:text-[#EBF5F7]"
+                        className="font-semibold text-light-on-surface dark:text-dark-on-surface"
                       >
                         {crumb.label}
                       </span>
@@ -61,7 +63,7 @@ export const PageShell: React.FC<PageShellProps> = ({
                           e.preventDefault();
                           onNavigate(crumb.path);
                         }}
-                        className="text-[#457B9D] dark:text-[#9CC3D5] hover:text-[#123A57] dark:hover:text-[#EBF5F7] hover:underline transition-colors"
+                        className="text-light-secondary dark:text-pastel-sky hover:underline transition-colors"
                       >
                         {crumb.label}
                       </a>
@@ -75,24 +77,29 @@ export const PageShell: React.FC<PageShellProps> = ({
       )}
 
       {heading && (
-        <section className="pt-10 pb-8 sm:pt-12 sm:pb-10 border-b border-[#CFE3E2]/70 dark:border-[#233D54]">
-          <div className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="max-w-3xl space-y-4">
-              {eyebrow && (
-                <p className="text-xs font-mono tracking-wider uppercase text-[#457B9D] dark:text-[#9CC3D5]">
-                  {eyebrow}
-                </p>
-              )}
-              <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight text-[#123A57] dark:text-[#EBF5F7] leading-[1.14] [text-wrap:balance]">
-                {heading}
-              </h1>
-              {subtitle && (
-                <p className="text-base text-[#457B9D] dark:text-[#9CC3D5] leading-relaxed max-w-2xl">
-                  {subtitle}
-                </p>
-              )}
+        <section className="border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/50 dark:bg-dark-surface-container-low/50">
+          <div className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-10">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-lg">
+              <div className="space-y-3 max-w-2xl">
+                {eyebrow && (
+                  <div className="inline-flex flex-wrap items-center gap-2">
+                    <span className={`font-mono text-mono-sm px-2.5 py-0.5 rounded-full ${eyebrowBadgeClass}`}>
+                      {eyebrow}
+                    </span>
+                  </div>
+                )}
+                <h1 className="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface text-balance">
+                  {heading}
+                </h1>
+                {subtitle && (
+                  <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-balance">
+                    {subtitle}
+                  </p>
+                )}
+              </div>
+
               {(primaryAction || secondaryAction) && (
-                <div className="flex flex-wrap items-center gap-3 pt-2">
+                <div className="flex flex-wrap items-center gap-2.5 shrink-0">
                   {primaryAction &&
                     (primaryAction.href ? (
                       <a
@@ -101,7 +108,7 @@ export const PageShell: React.FC<PageShellProps> = ({
                           e.preventDefault();
                           primaryAction.onClick();
                         }}
-                        className="qsb-btn-press min-h-[44px] inline-flex items-center px-5 py-2.5 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] hover:bg-[#457B9D] dark:hover:bg-[#3B82AC] text-white text-sm font-bold cursor-pointer whitespace-nowrap shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57] dark:focus-visible:ring-[#7FD1D8]"
+                        className="min-h-[42px] inline-flex items-center px-4 py-2 rounded-full bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-md hover:opacity-90 active:scale-95 transition-transform whitespace-nowrap cursor-pointer"
                       >
                         {primaryAction.label}
                       </a>
@@ -109,7 +116,7 @@ export const PageShell: React.FC<PageShellProps> = ({
                       <button
                         type="button"
                         onClick={primaryAction.onClick}
-                        className="qsb-btn-press min-h-[44px] inline-flex items-center px-5 py-2.5 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] hover:bg-[#457B9D] dark:hover:bg-[#3B82AC] text-white text-sm font-bold cursor-pointer whitespace-nowrap shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57] dark:focus-visible:ring-[#7FD1D8]"
+                        className="min-h-[42px] inline-flex items-center px-4 py-2 rounded-full bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-md hover:opacity-90 active:scale-95 transition-transform whitespace-nowrap cursor-pointer"
                       >
                         {primaryAction.label}
                       </button>
@@ -122,7 +129,7 @@ export const PageShell: React.FC<PageShellProps> = ({
                           e.preventDefault();
                           secondaryAction.onClick();
                         }}
-                        className="qsb-btn-press min-h-[44px] inline-flex items-center px-5 py-2.5 rounded-xl bg-white/90 dark:bg-[#0F2030] hover:bg-[#F6FBF8] dark:hover:bg-[#152D42] border border-[#CFE3E2] dark:border-[#233D54] hover:border-[#C7A66A] dark:hover:border-[#DFBF84] text-[#123A57] dark:text-[#EBF5F7] text-sm font-semibold cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57] dark:focus-visible:ring-[#7FD1D8]"
+                        className="min-h-[42px] inline-flex items-center px-4 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:border-pastel-sky font-label text-label-md whitespace-nowrap cursor-pointer transition-colors"
                       >
                         {secondaryAction.label}
                       </a>
@@ -130,7 +137,7 @@ export const PageShell: React.FC<PageShellProps> = ({
                       <button
                         type="button"
                         onClick={secondaryAction.onClick}
-                        className="qsb-btn-press min-h-[44px] inline-flex items-center px-5 py-2.5 rounded-xl bg-white/90 dark:bg-[#0F2030] hover:bg-[#F6FBF8] dark:hover:bg-[#152D42] border border-[#CFE3E2] dark:border-[#233D54] hover:border-[#C7A66A] dark:hover:border-[#DFBF84] text-[#123A57] dark:text-[#EBF5F7] text-sm font-semibold cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57] dark:focus-visible:ring-[#7FD1D8]"
+                        className="min-h-[42px] inline-flex items-center px-4 py-2 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:border-pastel-sky font-label text-label-md whitespace-nowrap cursor-pointer transition-colors"
                       >
                         {secondaryAction.label}
                       </button>
@@ -142,7 +149,7 @@ export const PageShell: React.FC<PageShellProps> = ({
         </section>
       )}
 
-      <div className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+      <div className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-10 sm:py-12">
         {children}
       </div>
     </div>

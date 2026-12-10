@@ -749,7 +749,7 @@ export default function App({ initialPath }: AppProps = {}) {
 
   return (
     <div
-      className={`bg-[#F6FBF8] dark:bg-[#08131E] text-[#123A57] dark:text-[#EBF5F7] flex flex-col font-sans antialiased transition-colors duration-200 ${
+      className={`bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface flex flex-col font-body antialiased transition-colors duration-200 ${
         isStudioRoute ? 'min-h-screen lg:h-screen lg:overflow-hidden' : 'min-h-screen'
       }`}
     >
@@ -757,7 +757,7 @@ export default function App({ initialPath }: AppProps = {}) {
       <div className="sr-only focus-within:not-sr-only focus-within:fixed focus-within:top-2 focus-within:left-2 focus-within:z-50 focus-within:flex focus-within:gap-2">
         <a
           href="#main-workspace"
-          className="px-4 py-2.5 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] text-white text-xs font-bold shadow-lg"
+          className="px-4 py-2.5 rounded-md bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel text-xs font-bold shadow-lg"
         >
           Skip to main content
         </a>

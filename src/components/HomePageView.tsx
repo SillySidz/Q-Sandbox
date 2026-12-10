@@ -1,20 +1,15 @@
 import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
-  Award,
   BookOpen,
   Building2,
   CheckCircle2,
   ChevronDown,
   Compass,
   Cpu,
-  Instagram,
-  Linkedin,
   Play,
   RotateCw,
   Sparkles,
-  ToggleLeft,
-  ToggleRight,
   Waves,
   X,
 } from 'lucide-react';
@@ -29,7 +24,6 @@ import { useRevealOnScroll } from '../lib/useRevealOnScroll';
 import { Hero } from './Hero';
 import { GlossaryConceptKey, GlossaryTooltip } from './GlossaryTooltip';
 import { LINKEDIN_URL, INSTAGRAM_URL } from './Footer';
-import { ClassroomLabSvg } from './QuantumIllustrations';
 import { SHARED_FAQ } from '../lib/seo';
 import { TOPIC_GUIDES } from '../lib/topicGuides';
 
@@ -58,6 +52,8 @@ const PLACEMENT_OPTIONS: {
   desc: string;
   targetPath: string;
   cta: string;
+  circleClass: string;
+  linkColorClass: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
   {
@@ -66,6 +62,8 @@ const PLACEMENT_OPTIONS: {
     desc: 'Begin with Level 0 everyday visual analogies.',
     targetPath: '/basics',
     cta: 'Start Level 0',
+    circleClass: 'bg-pastel-mint text-on-pastel',
+    linkColorClass: 'text-light-primary dark:text-pastel-mint',
     icon: Compass,
   },
   {
@@ -74,6 +72,8 @@ const PLACEMENT_OPTIONS: {
     desc: 'Follow our guided Level 1–8 path and mini labs.',
     targetPath: '/learn',
     cta: 'Open Learning Path',
+    circleClass: 'bg-pastel-sky text-on-pastel',
+    linkColorClass: 'text-light-primary dark:text-pastel-sky',
     icon: BookOpen,
   },
   {
@@ -82,8 +82,19 @@ const PLACEMENT_OPTIONS: {
     desc: 'Jump directly into Circuit Studio and 10 Labs.',
     targetPath: '/studio',
     cta: 'Open Studio',
+    circleClass: 'bg-pastel-lilac text-on-pastel',
+    linkColorClass: 'text-light-primary dark:text-pastel-lilac',
     icon: Cpu,
   },
+];
+
+const GUIDE_PASTEL_CYCLE = [
+  { badge: 'bg-pastel-mint text-on-pastel', arrow: 'text-light-primary dark:text-pastel-mint' },
+  { badge: 'bg-pastel-sky text-on-pastel', arrow: 'text-light-primary dark:text-pastel-sky' },
+  { badge: 'bg-pastel-butter text-on-pastel', arrow: 'text-light-primary dark:text-pastel-butter' },
+  { badge: 'bg-pastel-lilac text-on-pastel', arrow: 'text-light-primary dark:text-pastel-lilac' },
+  { badge: 'bg-pastel-peach text-on-pastel', arrow: 'text-light-primary dark:text-pastel-peach' },
+  { badge: 'bg-pastel-coral text-on-pastel', arrow: 'text-light-primary dark:text-pastel-coral' },
 ];
 
 export const HomePageView: React.FC<HomePageViewProps> = ({
@@ -114,7 +125,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
   // Interactive Mini Experiments state
   const [toySwitchBit, setToySwitchBit] = useState<0 | 1>(0);
   const [toyCoinMeasured, setToyCoinMeasured] = useState<0 | 1 | null>(null);
-  const [toyWavePhase, setToyWavePhase] = useState<number>(0); // 0 = aligned, 100 = opposite
+  const [toyWavePhase, setToyWavePhase] = useState<number>(0);
   const [shotCount, setShotCount] = useState<{ zeros: number; ones: number } | null>(null);
 
   // FAQ accordion state
@@ -132,8 +143,8 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
       const yA = Math.sin(t);
       const yB = Math.sin(t + phaseRad);
       const sum = (yA + yB) / 2;
-      ptsA.push(`${x.toFixed(1)},${(22 - yA * 10).toFixed(1)}`);
-      ptsSum.push(`${x.toFixed(1)},${(22 - sum * 16).toFixed(1)}`);
+      ptsA.push(`${x.toFixed(1)},${(28 - yA * 14).toFixed(1)}`);
+      ptsSum.push(`${x.toFixed(1)},${(28 - sum * 22).toFixed(1)}`);
     }
     return {
       a: `M ${ptsA.join(' L ')}`,
@@ -167,38 +178,38 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
         onOpenLevelSelector={onOpenLevelSelector}
       />
 
-      {/* Quiet "Welcome back" Resume Chip when prior level/lesson/lab exists */}
+      {/* 2. Welcome Back Horizontal Hairline Strip */}
       {lastActivity && (
         <section
           aria-label="Resume where you left off"
-          className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 pt-6"
+          className="border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/60 dark:bg-dark-surface-container-low/60"
         >
-          <div className="rounded-2xl bg-white/90 dark:bg-[#0F2030] border border-[#CFE3E2] dark:border-[#233D54] px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-[#457B9D] dark:text-[#9CC3D5]">
-              <span className="font-semibold text-[#123A57] dark:text-[#EBF5F7]">Welcome back</span>
-              <span aria-hidden="true" className="text-[#CFE3E2] dark:text-[#2A4964]">
-                ·
+          <div className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-3 flex flex-wrap items-center justify-between gap-gutter-md">
+            <div className="flex flex-wrap items-center gap-gutter-sm">
+              <span className="w-2 h-2 rounded-full bg-pastel-butter" />
+              <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+                Welcome back
               </span>
-              <span className="font-mono text-[#123A57] dark:text-[#EBF5F7]">
+              <span className="font-mono text-mono-md text-light-secondary dark:text-pastel-sky">
                 {lastActivity.lastTitle}
               </span>
               {lastActivity.lastLevel && (
-                <span className="px-2 py-0.5 rounded-md bg-[#F6FBF8] dark:bg-[#142B3E] border border-[#CFE3E2] dark:border-[#233D54] font-mono text-[11px] uppercase text-[#457B9D] dark:text-[#9CC3D5]">
+                <span className="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-pastel-mint text-on-pastel uppercase">
                   {lastActivity.lastLevel}
                 </span>
               )}
               {lastActivity.lastLessonId !== null && (
-                <span className="px-2 py-0.5 rounded-md bg-[#F6FBF8] dark:bg-[#142B3E] border border-[#CFE3E2] dark:border-[#233D54] font-mono text-[11px] text-[#457B9D] dark:text-[#9CC3D5]">
+                <span className="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-pastel-sky text-on-pastel">
                   Lesson {lastActivity.lastLessonId}
                 </span>
               )}
               {lastActivity.lastLabId !== null && (
-                <span className="px-2 py-0.5 rounded-md bg-[#FFE7A8]/45 dark:bg-[#3B3018] border border-[#C7A66A]/50 font-mono text-[11px] text-[#123A57] dark:text-[#FFE7A8]">
+                <span className="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-pastel-butter text-on-pastel">
                   Lab {lastActivity.lastLabId}
                 </span>
               )}
               {streakState && streakState.currentDays > 0 && (
-                <span className="font-mono text-[11px] text-[#457B9D] dark:text-[#9CC3D5] tabular-nums">
+                <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-pastel-butter tabular-nums">
                   · {Math.max(0, 30 - streakState.currentDays)} days to your 30-day badge ·{' '}
                   {streakState.freezesLeft}{' '}
                   {streakState.freezesLeft === 1 ? 'freeze' : 'freezes'} left
@@ -206,57 +217,62 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
               )}
             </div>
 
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={onResumeActivity}
-                className="qsb-btn-press min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] hover:bg-[#457B9D] dark:hover:bg-[#3B82AC] text-white text-xs font-bold cursor-pointer"
-              >
-                <span>Resume</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#FFE7A8]" />
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={onResumeActivity}
+              className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel hover:opacity-90 active:scale-95 transition-transform duration-state-change cursor-pointer"
+            >
+              <span className="font-label text-label-lg">Resume</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
           </div>
         </section>
       )}
 
-      {/* 2. Non-blocking, Dismissible 30-Second Placement Card */}
+      {/* 3. Dismissible 30-Second Placement (Open Circuit-Wire Flow) */}
       {!placementDismissed && (
         <section
           aria-labelledby="placement-heading"
-          className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 pt-10"
+          className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl pt-section pb-gutter-lg"
         >
-          <div className="qsb-glass rounded-[26px] p-6 sm:p-7 space-y-5 relative">
+          <div className="flex items-start justify-between gap-gutter-md pb-gutter-lg">
+            <div className="space-y-1">
+              <p className="font-mono text-mono-sm text-light-secondary dark:text-pastel-butter">
+                30-Second Placement
+              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                <h2
+                  id="placement-heading"
+                  className="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface"
+                >
+                  Where should you begin?
+                </h2>
+                {placementChoice && (
+                  <span className="inline-flex items-center gap-1.5 font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-pastel-mint text-on-pastel">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>Saved to browser</span>
+                  </span>
+                )}
+              </div>
+            </div>
+
             <button
               type="button"
               onClick={() => setPlacementDismissed(true)}
               aria-label="Dismiss placement helper"
-              className="absolute top-4 right-4 p-1.5 rounded-lg text-[#457B9D] dark:text-[#9CC3D5] hover:text-[#123A57] dark:hover:text-[#EBF5F7] hover:bg-white/80 dark:hover:bg-[#152D42] transition-colors cursor-pointer"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors cursor-pointer"
             >
-              <X className="w-4 h-4" />
+              <X className="w-4.5 h-4.5" />
             </button>
+          </div>
 
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pr-8">
-              <div>
-                <p className="text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">
-                  30-Second Placement
-                </p>
-                <h2
-                  id="placement-heading"
-                  className="font-display text-xl sm:text-2xl font-bold text-[#123A57] dark:text-[#EBF5F7]"
-                >
-                  Where should you begin?
-                </h2>
-              </div>
-              {placementChoice && (
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7]">
-                  <CheckCircle2 className="w-4 h-4 text-[#C7A66A] dark:text-[#DFBF84]" />
-                  <span>Saved to this browser</span>
-                </span>
-              )}
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {/* Continuous Quantum Wire Connecting 3 Open Columns */}
+          <div className="relative">
+            <div
+              aria-hidden="true"
+              className="hidden md:block absolute top-6 left-6 right-6 h-px bg-light-outline-variant dark:bg-dark-outline-variant"
+            />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-xl">
               {PLACEMENT_OPTIONS.map((opt) => {
                 const Icon = opt.icon;
                 const active = placementChoice === opt.choice;
@@ -268,31 +284,29 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                       e.preventDefault();
                       onSelectPlacement(opt.choice, true);
                     }}
-                    className={`qsb-card-interactive qsb-btn-press text-left rounded-2xl p-4 sm:p-5 bg-white dark:bg-[#0F2030] border flex flex-col justify-between gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57] dark:focus-visible:ring-[#7FD1D8] ${
-                      active
-                        ? 'border-[#C7A66A] dark:border-[#DFBF84] ring-2 ring-[#C7A66A]/25'
-                        : 'border-[#CFE3E2] dark:border-[#233D54] hover:border-[#C7A66A] dark:hover:border-[#DFBF84]'
-                    }`}
+                    className="group relative flex flex-col justify-between gap-gutter-md pt-1 transition-transform duration-state-change hover:-translate-y-0.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pastel-mint rounded-xl"
                   >
-                    <div className="space-y-2">
+                    <div className="space-y-gutter-sm">
                       <div className="flex items-center justify-between">
-                        <div className="w-9 h-9 rounded-xl bg-[#F6FBF8] dark:bg-[#142B3E] border border-[#CFE3E2] dark:border-[#233D54] flex items-center justify-center">
-                          <Icon className="w-4 h-4 text-[#123A57] dark:text-[#7FD1D8]" />
+                        <div
+                          className={`relative z-10 w-12 h-12 rounded-full ${opt.circleClass} flex items-center justify-center ring-4 ring-light-surface dark:ring-dark-surface`}
+                        >
+                          <Icon className="w-5 h-5" />
                         </div>
                         {active && (
-                          <CheckCircle2 className="w-4 h-4 text-[#C7A66A] dark:text-[#DFBF84]" />
+                          <CheckCircle2 className="w-4 h-4 text-light-tertiary dark:text-pastel-butter" />
                         )}
                       </div>
-                      <h3 className="font-display text-base font-bold text-[#123A57] dark:text-[#EBF5F7]">
+                      <h3 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface pt-1">
                         {opt.title}
                       </h3>
-                      <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5] leading-snug">
+                      <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
                         {opt.desc}
                       </p>
                     </div>
-                    <div className="pt-2 border-t border-[#CFE3E2]/60 dark:border-[#233D54] flex items-center justify-between text-xs font-bold text-[#123A57] dark:text-[#EBF5F7]">
-                      <span>{opt.cta}</span>
-                      <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#DFBF84]" />
+                    <div className={`inline-flex items-center gap-1.5 ${opt.linkColorClass}`}>
+                      <span className="font-label text-label-lg">{opt.cta}</span>
+                      <ArrowRight className="w-4 h-4 transition-transform duration-state-change group-hover:translate-x-1" />
                     </div>
                   </a>
                 );
@@ -302,228 +316,247 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
         </section>
       )}
 
-      {/* 3. Mini Interactive Experiments Linked to Studio */}
+      {/* 4. Hands-On Preview: Asymmetric Interactive Lab Band */}
       <section
         ref={toysReveal.ref}
         aria-labelledby="mini-toys-heading"
-        className={`max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14 space-y-6 qsb-reveal ${
+        className={`border-y border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/50 dark:bg-dark-surface-container-low/50 qsb-reveal ${
           toysReveal.visible ? 'qsb-reveal-visible' : ''
         }`}
       >
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-          <div className="space-y-1">
-            <p className="text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">Hands-On Preview</p>
-            <h2
-              id="mini-toys-heading"
-              className="font-display text-2xl sm:text-3xl font-bold text-[#123A57] dark:text-[#EBF5F7]"
-            >
-              Try Quantum Ideas in 10 Seconds
-            </h2>
-          </div>
-          <a
-            href="/basics"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate('/basics');
-            }}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#457B9D] dark:text-[#9CC3D5] hover:text-[#123A57] dark:hover:text-[#EBF5F7] cursor-pointer self-start sm:self-auto"
-          >
-            <span>Open full Level 0 playground</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </a>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          {/* Toy 1: Switch vs Spinning Coin */}
-          <div className="qsb-glass rounded-[22px] p-5 flex flex-col justify-between gap-4">
+        <div className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-section space-y-gutter-xl">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md">
             <div className="space-y-1">
-              <div className="flex items-center gap-2 text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">
-                <RotateCw className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#DFBF84]" />
-                <span>Switch vs. Coin</span>
-                <GlossaryTooltip
-                  term="Superposition"
-                  label="?"
-                  isFirstUseUnseen={!uxPrefs.seenGlossaryTerms.includes('Superposition')}
-                  onMarkSeen={handleMarkGlossarySeen}
-                />
-              </div>
-              <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5]">
-                Flip a frozen wall switch or catch a spinning 50/50 qubit coin.
+              <p className="font-mono text-mono-sm text-light-secondary dark:text-pastel-peach">
+                Hands-On Preview
               </p>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 bg-[#F6FBF8] dark:bg-[#0B1826] border border-[#CFE3E2] dark:border-[#233D54] rounded-xl p-3">
-              <button
-                type="button"
-                onClick={() => setToySwitchBit((b) => (b === 0 ? 1 : 0))}
-                className="rounded-lg bg-white dark:bg-[#13283B] border border-[#CFE3E2] dark:border-[#233D54] p-2.5 flex flex-col items-center gap-1 cursor-pointer hover:border-[#457B9D] dark:hover:border-[#7FD1D8]"
+              <h2
+                id="mini-toys-heading"
+                className="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface"
               >
-                <span className="font-mono text-base font-bold text-[#123A57] dark:text-[#EBF5F7]">
-                  {toySwitchBit}
-                </span>
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#457B9D] dark:text-[#9CC3D5]">
-                  {toySwitchBit === 1 ? (
-                    <ToggleRight className="w-3.5 h-3.5" />
-                  ) : (
-                    <ToggleLeft className="w-3.5 h-3.5" />
-                  )}
-                  <span>Flip Bit</span>
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setToyCoinMeasured(Math.random() < 0.5 ? 0 : 1)}
-                className="qsb-btn-press rounded-lg bg-[#A8DADC]/35 dark:bg-[#183850] border border-[#457B9D]/45 dark:border-[#396280] p-2.5 flex flex-col items-center gap-1 cursor-pointer hover:bg-[#A8DADC]/55 dark:hover:bg-[#1E4764]"
-              >
-                <span className="font-mono text-base font-bold text-[#123A57] dark:text-[#EBF5F7]">
-                  {toyCoinMeasured === null ? '0/1' : `|${toyCoinMeasured}⟩`}
-                </span>
-                <span className="text-[11px] font-bold text-[#123A57] dark:text-[#7FD1D8]">
-                  Catch Coin
-                </span>
-              </button>
+                Try Quantum Ideas in 10 Seconds
+              </h2>
             </div>
-
             <a
               href="/basics"
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate('/basics');
               }}
-              className="text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] hover:text-[#457B9D] dark:hover:text-[#7FD1D8] inline-flex items-center gap-1 cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-light-secondary dark:text-pastel-mint hover:underline cursor-pointer self-start sm:self-auto"
             >
-              <span>Explore Level 0</span>
-              <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#DFBF84]" />
+              <span className="font-label text-label-lg">Open full Level 0 playground</span>
+              <ArrowRight className="w-4 h-4" />
             </a>
           </div>
 
-          {/* Toy 2: Wave Interference Slider */}
-          <div className="qsb-glass rounded-[22px] p-5 flex flex-col justify-between gap-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">
-                <Waves className="w-3.5 h-3.5 text-[#457B9D] dark:text-[#7FD1D8]" />
-                <span>Wave Interference</span>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+            {/* Left 5 cols: Stacked Switch vs Coin + One-Gate Sampler */}
+            <div className="lg:col-span-5 divide-y divide-light-outline-variant dark:divide-dark-outline-variant space-y-gutter-lg">
+              {/* Toy 1: Switch vs Spinning Coin */}
+              <div className="pb-gutter-lg space-y-gutter-md">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-2">
+                    <span className="w-7 h-7 rounded-full bg-pastel-butter text-on-pastel flex items-center justify-center">
+                      <RotateCw className="w-4 h-4" />
+                    </span>
+                    <span className="font-mono text-mono-md text-light-on-surface dark:text-pastel-butter">
+                      Switch vs. Coin
+                    </span>
+                  </span>
+                  <GlossaryTooltip
+                    term="Superposition"
+                    label="?"
+                    isFirstUseUnseen={!uxPrefs.seenGlossaryTerms.includes('Superposition')}
+                    onMarkSeen={handleMarkGlossarySeen}
+                  />
+                </div>
+                <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Flip a frozen wall switch or catch a spinning 50/50 qubit coin.
+                </p>
+                <div className="flex flex-wrap items-center gap-gutter-sm">
+                  <button
+                    type="button"
+                    onClick={() => setToySwitchBit((b) => (b === 0 ? 1 : 0))}
+                    className="min-h-[44px] px-4 py-2 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant hover:border-pastel-sky inline-flex items-center gap-2 transition-colors cursor-pointer"
+                  >
+                    <span className="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums">
+                      {toySwitchBit}
+                    </span>
+                    <span className="font-label text-label-md text-light-on-surface-variant dark:text-pastel-sky">
+                      Flip Bit
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setToyCoinMeasured(Math.random() < 0.5 ? 0 : 1)}
+                    className="min-h-[44px] px-4 py-2 rounded-full bg-pastel-butter text-on-pastel inline-flex items-center gap-2 hover:opacity-90 active:scale-95 transition-transform cursor-pointer"
+                  >
+                    <span className="font-mono text-mono-md tabular-nums">
+                      {toyCoinMeasured === null ? '0/1' : `|${toyCoinMeasured}⟩`}
+                    </span>
+                    <span className="font-label text-label-md">Catch Coin</span>
+                  </button>
+
+                  <a
+                    href="/basics"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate('/basics');
+                    }}
+                    className="inline-flex items-center gap-1 ml-auto text-light-primary dark:text-pastel-butter hover:underline cursor-pointer"
+                  >
+                    <span className="font-label text-label-md">Explore Level 0</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </a>
+                </div>
               </div>
-              <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5]">
-                Slide two quantum waves out of sync to cancel wrong answers.
-              </p>
+
+              {/* Toy 3: One-Gate Sampler */}
+              <div className="pt-gutter-lg space-y-gutter-md">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-2">
+                    <span className="w-7 h-7 rounded-full bg-pastel-lilac text-on-pastel flex items-center justify-center">
+                      <Play className="w-4 h-4" />
+                    </span>
+                    <span className="font-mono text-mono-md text-light-on-surface dark:text-pastel-lilac">
+                      One-Gate Sampler
+                    </span>
+                  </span>
+                  <a
+                    href="/studio"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onLaunchPreset('superposition');
+                    }}
+                    className="inline-flex items-center gap-1 text-light-primary dark:text-pastel-lilac hover:underline cursor-pointer"
+                  >
+                    <span className="font-label text-label-md">Open in Studio</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </a>
+                </div>
+                <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Place an H gate on |0⟩ and sample 1,000 live outcomes.
+                </p>
+                <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
+                  <div className="flex items-center gap-1.5 font-mono text-mono-sm">
+                    <span className="px-2 py-1 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface">
+                      |0⟩
+                    </span>
+                    <span className="text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      —
+                    </span>
+                    <span className="px-2.5 py-1 rounded-full bg-pastel-mint text-on-pastel">H</span>
+                    <span className="text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      —
+                    </span>
+                    <span className="px-2 py-1 rounded-full bg-pastel-lilac text-on-pastel">M</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleRunMiniShots}
+                    className="min-h-[44px] px-4 py-2 rounded-full bg-pastel-lilac text-on-pastel hover:opacity-90 active:scale-95 transition-transform cursor-pointer"
+                  >
+                    <span className="font-label text-label-md">Run 1,000 shots</span>
+                  </button>
+                </div>
+                <div className="font-mono text-mono-sm tabular-nums text-light-on-surface-variant dark:text-pastel-lilac">
+                  {shotCount
+                    ? `Result: ${shotCount.zeros} zeros · ${shotCount.ones} ones`
+                    : 'Expect ~500 zeros · ~500 ones'}
+                </div>
+              </div>
             </div>
 
-            <div className="bg-[#F6FBF8] dark:bg-[#0B1826] border border-[#CFE3E2] dark:border-[#233D54] rounded-xl p-3 space-y-2">
-              <svg viewBox="0 0 220 44" className="w-full h-11">
-                <line x1="0" y1="22" x2="220" y2="22" className="stroke-[#CFE3E2] dark:stroke-[#233D54]" strokeDasharray="3 3" />
-                <path d={toyWavePaths.a} fill="none" className="stroke-[#A8DADC] dark:stroke-[#457B9D]" strokeWidth="2" />
-                <path
-                  d={toyWavePaths.sum}
-                  fill="none"
-                  className={
-                    toyWavePhase > 80
-                      ? 'stroke-[#E63946] dark:stroke-[#F26D78]'
-                      : 'stroke-[#123A57] dark:stroke-[#7FD1D8]'
-                  }
-                  strokeWidth="2.5"
-                />
-              </svg>
-              <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-[#457B9D] dark:text-[#9CC3D5]">
-                <span>Aligned</span>
-                <input
-                  type="range"
-                  min={0}
-                  max={100}
-                  value={toyWavePhase}
-                  aria-label="Wave interference phase offset"
-                  onChange={(e) => setToyWavePhase(Number(e.target.value))}
-                  className="flex-1 accent-[#123A57] dark:accent-[#7FD1D8] cursor-pointer"
-                />
-                <span>Cancelled</span>
-              </div>
-            </div>
-
-            <a
-              href="/studio"
-              onClick={(e) => {
-                e.preventDefault();
-                onLaunchPreset('bell');
-              }}
-              className="text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] hover:text-[#457B9D] dark:hover:text-[#7FD1D8] inline-flex items-center gap-1 cursor-pointer"
-            >
-              <span>Open in Studio</span>
-              <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#DFBF84]" />
-            </a>
-          </div>
-
-          {/* Toy 3: One-Gate Circuit + 1,000 Shots */}
-          <div className="qsb-glass rounded-[22px] p-5 flex flex-col justify-between gap-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">
-                <Play className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#DFBF84]" />
-                <span>One-Gate Sampler</span>
-              </div>
-              <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5]">
-                Place an H gate on |0⟩ and sample 1,000 live outcomes.
-              </p>
-            </div>
-
-            <div className="bg-[#F6FBF8] dark:bg-[#0B1826] border border-[#CFE3E2] dark:border-[#233D54] rounded-xl p-3 space-y-2.5">
+            {/* Right 7 cols: Wide Open Wave Interference Oscilloscope */}
+            <div className="lg:col-span-7 lg:pl-gutter-xl lg:border-l border-light-outline-variant dark:border-dark-outline-variant space-y-gutter-md">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 font-mono text-xs">
-                  <span className="px-1.5 py-0.5 rounded bg-white dark:bg-[#13283B] border border-[#CFE3E2] dark:border-[#233D54] text-[#123A57] dark:text-[#EBF5F7]">
-                    |0⟩
+                <span className="inline-flex items-center gap-2">
+                  <span className="w-7 h-7 rounded-full bg-pastel-sky text-on-pastel flex items-center justify-center">
+                    <Waves className="w-4 h-4" />
                   </span>
-                  <span className="text-[#457B9D] dark:text-[#9CC3D5]">—</span>
-                  <span className="px-2.5 py-0.5 rounded bg-[#A8DADC]/50 dark:bg-[#193A52] border border-[#457B9D]/45 dark:border-[#396280] font-bold text-[#123A57] dark:text-[#EBF5F7]">
-                    H
+                  <span className="font-mono text-mono-md text-light-on-surface dark:text-pastel-sky">
+                    Wave Interference
                   </span>
-                  <span className="text-[#457B9D] dark:text-[#9CC3D5]">—</span>
-                  <span className="px-2 py-0.5 rounded bg-[#123A57] dark:bg-[#2F6F95] font-bold text-white">
-                    M
+                </span>
+                <a
+                  href="/studio"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onLaunchPreset('bell');
+                  }}
+                  className="inline-flex items-center gap-1 text-light-primary dark:text-pastel-sky hover:underline cursor-pointer"
+                >
+                  <span className="font-label text-label-md">Open in Studio</span>
+                  <ArrowRight className="w-4 h-4" />
+                </a>
+              </div>
+              <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                Slide two quantum waves out of sync to see how interference amplifies right answers and cancels wrong ones.
+              </p>
+              <div className="py-gutter-md space-y-gutter-md">
+                <svg viewBox="0 0 220 56" className="w-full h-28">
+                  <line
+                    x1="0"
+                    y1="28"
+                    x2="220"
+                    y2="28"
+                    className="stroke-light-outline-variant dark:stroke-dark-outline-variant"
+                    strokeDasharray="3 3"
+                  />
+                  <path
+                    d={toyWavePaths.a}
+                    fill="none"
+                    className="stroke-pastel-mint"
+                    strokeWidth="1.8"
+                  />
+                  <path
+                    d={toyWavePaths.sum}
+                    fill="none"
+                    className={toyWavePhase > 80 ? 'stroke-pastel-coral' : 'stroke-pastel-sky'}
+                    strokeWidth="2.8"
+                  />
+                </svg>
+                <div className="flex items-center justify-between gap-gutter-md">
+                  <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-pastel-mint">
+                    Aligned (100%)
+                  </span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    value={toyWavePhase}
+                    aria-label="Wave interference phase offset"
+                    onChange={(e) => setToyWavePhase(Number(e.target.value))}
+                    className="flex-1 cursor-pointer accent-light-secondary dark:accent-pastel-sky"
+                  />
+                  <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-pastel-coral">
+                    Cancelled (0%)
                   </span>
                 </div>
-                <button
-                  type="button"
-                  onClick={handleRunMiniShots}
-                  className="qsb-btn-press px-2.5 py-1 rounded-lg bg-[#123A57] dark:bg-[#2F6F95] hover:bg-[#457B9D] dark:hover:bg-[#3B82AC] text-white text-[11px] font-bold cursor-pointer"
-                >
-                  Run 1,000 shots
-                </button>
-              </div>
-              <div className="text-[11px] font-mono tabular-nums text-[#457B9D] dark:text-[#9CC3D5]">
-                {shotCount
-                  ? `Result: ${shotCount.zeros} zeros · ${shotCount.ones} ones`
-                  : 'Expect ~500 zeros · ~500 ones'}
               </div>
             </div>
-
-            <a
-              href="/studio"
-              onClick={(e) => {
-                e.preventDefault();
-                onLaunchPreset('superposition');
-              }}
-              className="text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] hover:text-[#457B9D] dark:hover:text-[#7FD1D8] inline-flex items-center gap-1 cursor-pointer"
-            >
-              <span>Open in Studio</span>
-              <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#DFBF84]" />
-            </a>
           </div>
         </div>
       </section>
 
-      {/* 4. Three Clear Stages Along Your Journey */}
+      {/* 5. Three Clear Stages Along Your Journey (Continuous Timeline Track) */}
       <section
         ref={pathsReveal.ref}
         aria-labelledby="paths-heading"
-        className={`max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 pb-14 space-y-6 qsb-reveal ${
+        className={`max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-section space-y-gutter-xl qsb-reveal ${
           pathsReveal.visible ? 'qsb-reveal-visible' : ''
         }`}
       >
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md">
           <div className="space-y-1">
-            <p className="text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">Guided Curriculum</p>
+            <p className="font-mono text-mono-sm text-light-secondary dark:text-pastel-sky">
+              Guided Curriculum
+            </p>
             <h2
               id="paths-heading"
-              className="font-display text-2xl sm:text-3xl font-bold text-[#123A57] dark:text-[#EBF5F7]"
+              className="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface"
             >
               Your Step-by-Step Quantum Path
             </h2>
@@ -534,159 +567,258 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
               e.preventDefault();
               onNavigate('/learn');
             }}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#457B9D] dark:text-[#9CC3D5] hover:text-[#123A57] dark:hover:text-[#EBF5F7] cursor-pointer self-start sm:self-auto"
+            className="inline-flex items-center gap-1.5 text-light-secondary dark:text-pastel-sky hover:underline cursor-pointer self-start sm:self-auto"
           >
-            <span>View Level 0–8 Map</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <span className="font-label text-label-lg">View Level 0–8 Map</span>
+            <ArrowRight className="w-4 h-4" />
           </a>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <a
-            href="/basics"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate('/basics');
-            }}
-            className="qsb-glass qsb-card-interactive text-left rounded-[24px] p-6 flex flex-col justify-between gap-4 cursor-pointer"
-          >
-            <div className="space-y-3">
-              <div className="flex items-center justify-between text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">
-                <span>Level 0 · First Contact</span>
-                <Compass className="w-4 h-4 text-[#C7A66A] dark:text-[#DFBF84]" />
+        <div className="relative">
+          <div
+            aria-hidden="true"
+            className="hidden md:block absolute top-5 left-5 right-5 h-px bg-light-outline-variant dark:bg-dark-outline-variant"
+          />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-xl">
+            <a
+              href="/basics"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/basics');
+              }}
+              className="group relative space-y-gutter-md transition-transform duration-state-change hover:-translate-y-0.5 cursor-pointer"
+            >
+              <div className="flex items-center gap-3">
+                <span className="relative z-10 w-10 h-10 rounded-full bg-pastel-mint text-on-pastel font-mono text-mono-md flex items-center justify-center ring-4 ring-light-surface dark:ring-dark-surface">
+                  00
+                </span>
+                <span className="relative z-10 bg-light-surface dark:bg-dark-surface px-2 font-mono text-mono-sm text-light-secondary dark:text-pastel-mint">
+                  First Contact
+                </span>
               </div>
-              <h3 className="font-display text-xl font-bold text-[#123A57] dark:text-[#EBF5F7]">
+              <h3 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
                 Plain-English Foundations
               </h3>
-              <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5] leading-relaxed">
+              <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
                 Spinning coins, canceling ripples, and twin boxes — built for absolute beginners.
               </p>
-            </div>
-            <div className="pt-3 border-t border-[#CFE3E2]/70 dark:border-[#233D54] flex items-center justify-between text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7]">
-              <span>Start Level 0</span>
-              <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#DFBF84]" />
-            </div>
-          </a>
-
-          <a
-            href="/learn"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate('/learn');
-            }}
-            className="qsb-glass qsb-card-interactive text-left rounded-[24px] p-6 flex flex-col justify-between gap-4 cursor-pointer"
-          >
-            <div className="space-y-3">
-              <div className="flex items-center justify-between text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">
-                <span>Levels 1–7 · Library &amp; Studio</span>
-                <BookOpen className="w-4 h-4 text-[#457B9D] dark:text-[#7FD1D8]" />
+              <div className="inline-flex items-center gap-1.5 text-light-primary dark:text-pastel-mint">
+                <span className="font-label text-label-lg">Start Level 0</span>
+                <ArrowRight className="w-4 h-4 transition-transform duration-state-change group-hover:translate-x-1" />
               </div>
-              <h3 className="font-display text-xl font-bold text-[#123A57] dark:text-[#EBF5F7]">
+            </a>
+
+            <a
+              href="/learn"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/learn');
+              }}
+              className="group relative space-y-gutter-md transition-transform duration-state-change hover:-translate-y-0.5 cursor-pointer"
+            >
+              <div className="flex items-center gap-3">
+                <span className="relative z-10 w-10 h-10 rounded-full bg-pastel-sky text-on-pastel font-mono text-mono-md flex items-center justify-center ring-4 ring-light-surface dark:ring-dark-surface">
+                  1–7
+                </span>
+                <span className="relative z-10 bg-light-surface dark:bg-dark-surface px-2 font-mono text-mono-sm text-light-secondary dark:text-pastel-sky">
+                  Library &amp; Studio
+                </span>
+              </div>
+              <h3 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
                 Videos, Notes &amp; Circuit Drawer
               </h3>
-              <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5] leading-relaxed">
+              <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
                 24 short lessons, ruled physics summaries, glossary tips, and live 2–4 qubit wires.
               </p>
-            </div>
-            <div className="pt-3 border-t border-[#CFE3E2]/70 dark:border-[#233D54] flex items-center justify-between text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7]">
-              <span>Open Lesson Library</span>
-              <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#DFBF84]" />
-            </div>
-          </a>
-
-          <a
-            href="/labs"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate('/labs');
-            }}
-            className="qsb-glass qsb-card-interactive text-left rounded-[24px] p-6 flex flex-col justify-between gap-4 cursor-pointer"
-          >
-            <div className="space-y-3">
-              <div className="flex items-center justify-between text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">
-                <span>Level 8 · {completedLabsCount}/10 Verified</span>
-                <Award className="w-4 h-4 text-[#C7A66A] dark:text-[#DFBF84]" />
+              <div className="inline-flex items-center gap-1.5 text-light-primary dark:text-pastel-sky">
+                <span className="font-label text-label-lg">Open Lesson Library</span>
+                <ArrowRight className="w-4 h-4 transition-transform duration-state-change group-hover:translate-x-1" />
               </div>
-              <h3 className="font-display text-xl font-bold text-[#123A57] dark:text-[#EBF5F7]">
+            </a>
+
+            <a
+              href="/labs"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/labs');
+              }}
+              className="group relative space-y-gutter-md transition-transform duration-state-change hover:-translate-y-0.5 cursor-pointer"
+            >
+              <div className="flex items-center gap-3">
+                <span className="relative z-10 w-10 h-10 rounded-full bg-pastel-peach text-on-pastel font-mono text-mono-md flex items-center justify-center ring-4 ring-light-surface dark:ring-dark-surface">
+                  08
+                </span>
+                <span className="relative z-10 bg-light-surface dark:bg-dark-surface px-2 font-mono text-mono-sm text-light-secondary dark:text-pastel-peach tabular-nums">
+                  {completedLabsCount}/10 Verified
+                </span>
+              </div>
+              <h3 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
                 Hands-On Labs &amp; Credentials
               </h3>
-              <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5] leading-relaxed">
+              <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
                 Solve circuit missions verified directly in browser to unlock printable certificates.
               </p>
-            </div>
-            <div className="pt-3 border-t border-[#CFE3E2]/70 dark:border-[#233D54] flex items-center justify-between text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7]">
-              <span>View 10-Lab Bootcamp</span>
-              <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#DFBF84]" />
-            </div>
-          </a>
+              <div className="inline-flex items-center gap-1.5 text-light-primary dark:text-pastel-peach">
+                <span className="font-label text-label-lg">View 10-Lab Bootcamp</span>
+                <ArrowRight className="w-4 h-4 transition-transform duration-state-change group-hover:translate-x-1" />
+              </div>
+            </a>
+          </div>
         </div>
       </section>
 
-      {/* 5. For Schools & Institutions Preview Banner */}
+      {/* 6. For Schools & Institutions (Full-Bleed Tonal Split Band) */}
       <section
         ref={schoolsReveal.ref}
         aria-labelledby="home-schools-heading"
-        className={`max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 pb-14 qsb-reveal ${
+        className={`border-y border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/70 dark:bg-dark-surface-container-low qsb-reveal ${
           schoolsReveal.visible ? 'qsb-reveal-visible' : ''
         }`}
       >
-        <div className="qsb-glass rounded-[28px] p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-7 space-y-4">
-            <div className="inline-flex items-center gap-2 text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">
-              <Building2 className="w-4 h-4 text-[#C7A66A] dark:text-[#DFBF84]" />
-              <span>For Schools, Colleges &amp; Training Centres</span>
+        <div className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-section grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <div className="lg:col-span-7 space-y-gutter-md">
+            <div className="inline-flex items-center gap-2">
+              <span className="font-mono text-mono-sm px-2 py-0.5 rounded-full bg-pastel-butter text-on-pastel">
+                04
+              </span>
+              <Building2 className="w-4 h-4 text-light-secondary dark:text-pastel-butter" />
+              <span className="font-mono text-mono-sm text-light-secondary dark:text-pastel-butter">
+                For Schools, Colleges &amp; Training Centres
+              </span>
             </div>
+
             <h2
               id="home-schools-heading"
-              className="font-display text-2xl sm:text-3xl font-bold text-[#123A57] dark:text-[#EBF5F7] leading-snug"
+              className="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface"
             >
               Bring QSandbox to your institution.
             </h2>
-            <p className="text-sm text-[#457B9D] dark:text-[#9CC3D5] leading-relaxed">
+
+            <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-xl">
               Zero-install quantum workshops for CBSE Class 9–12, colleges, and training centres — ready in one browser click.
             </p>
-            <div className="text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">
+
+            <div className="font-mono text-mono-sm text-light-on-surface-variant dark:text-pastel-mint">
               Browser-based · No install · Student-friendly · Certificate-ready
             </div>
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+
+            <div className="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
               <a
                 href="/institutions"
                 onClick={(e) => {
                   e.preventDefault();
                   onNavigate('/institutions');
                 }}
-                className="qsb-btn-press inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] hover:bg-[#457B9D] dark:hover:bg-[#3B82AC] text-white text-sm font-bold cursor-pointer whitespace-nowrap shadow-xs"
+                className="min-h-[44px] inline-flex items-center gap-2 px-5 py-3 rounded-full bg-light-primary-container dark:bg-pastel-butter text-light-on-primary dark:text-on-pastel hover:opacity-90 active:scale-95 transition-transform whitespace-nowrap cursor-pointer"
               >
-                <span>Request a workshop demo</span>
-                <ArrowRight className="w-4 h-4 text-[#C7A66A] dark:text-[#FFE7A8]" />
+                <span className="font-label text-label-lg">Request a workshop demo</span>
+                <ArrowRight className="w-4 h-4" />
               </a>
+
               <button
                 type="button"
                 onClick={onLaunchClassroomDemo}
-                className="qsb-btn-press px-5 py-3 rounded-xl bg-white dark:bg-[#0F2030] hover:bg-[#F6FBF8] dark:hover:bg-[#152D42] border border-[#CFE3E2] dark:border-[#233D54] hover:border-[#C7A66A] dark:hover:border-[#DFBF84] text-[#123A57] dark:text-[#EBF5F7] text-sm font-semibold cursor-pointer whitespace-nowrap"
+                className="min-h-[44px] inline-flex items-center gap-2 px-5 py-3 rounded-full border border-light-outline-variant dark:border-dark-outline-variant hover:border-pastel-butter text-light-on-surface dark:text-dark-on-surface whitespace-nowrap cursor-pointer transition-colors"
               >
-                Try 45-Min Class Demo
+                <span className="font-label text-label-lg">Try 45-Min Class Demo</span>
               </button>
             </div>
           </div>
 
           <div className="lg:col-span-5">
-            <ClassroomLabSvg className="w-full max-w-md mx-auto rounded-2xl shadow-sm" />
+            <svg viewBox="0 0 320 170" className="w-full h-auto" aria-label="Classroom quantum lab preview">
+              <line
+                x1="20"
+                y1="62"
+                x2="296"
+                y2="62"
+                className="stroke-light-outline-variant dark:stroke-dark-outline-variant"
+                strokeWidth="2"
+              />
+              <line
+                x1="20"
+                y1="112"
+                x2="296"
+                y2="112"
+                className="stroke-light-outline-variant dark:stroke-dark-outline-variant"
+                strokeWidth="2"
+              />
+              <text
+                x="16"
+                y="48"
+                className="fill-light-on-surface-variant dark:fill-pastel-sky font-mono text-[11px]"
+              >
+                q[0]
+              </text>
+              <text
+                x="16"
+                y="98"
+                className="fill-light-on-surface-variant dark:fill-pastel-lilac font-mono text-[11px]"
+              >
+                q[1]
+              </text>
+              <rect x="64" y="46" width="34" height="34" rx="17" className="fill-pastel-mint" />
+              <text
+                x="81"
+                y="68"
+                textAnchor="middle"
+                className="fill-on-pastel font-mono text-[13px] font-bold"
+              >
+                H
+              </text>
+              <line x1="152" y1="62" x2="152" y2="112" className="stroke-pastel-sky" strokeWidth="2.5" />
+              <circle cx="152" cy="62" r="6.5" className="fill-pastel-sky" />
+              <circle
+                cx="152"
+                cy="112"
+                r="12"
+                className="fill-light-surface dark:fill-dark-surface stroke-pastel-lilac"
+                strokeWidth="2.5"
+              />
+              <text
+                x="152"
+                y="117"
+                textAnchor="middle"
+                className="fill-light-on-surface dark:fill-pastel-lilac font-mono text-[15px] font-bold"
+              >
+                +
+              </text>
+              <rect x="224" y="50" width="56" height="24" rx="12" className="fill-pastel-butter" />
+              <text
+                x="252"
+                y="66"
+                textAnchor="middle"
+                className="fill-on-pastel font-mono text-[11px] font-bold"
+              >
+                50%
+              </text>
+              <rect x="224" y="100" width="56" height="24" rx="12" className="fill-pastel-peach" />
+              <text
+                x="252"
+                y="116"
+                textAnchor="middle"
+                className="fill-on-pastel font-mono text-[11px] font-bold"
+              >
+                50%
+              </text>
+            </svg>
           </div>
         </div>
       </section>
 
-      {/* 6. Beginner Topic Guides & Project Ideas */}
+      {/* 7. Core Concepts & Project Ideas (Editorial Hairline Index) */}
       <section
         aria-labelledby="home-guides-heading"
-        className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 pb-14 space-y-5"
+        className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-section space-y-gutter-lg"
       >
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-sm">
           <div className="space-y-1">
-            <p className="text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">Plain-English Study Guides</p>
+            <p className="font-mono text-mono-sm text-light-secondary dark:text-pastel-lilac">
+              Plain-English Study Guides
+            </p>
             <h2
               id="home-guides-heading"
-              className="font-display text-2xl sm:text-3xl font-bold text-[#123A57] dark:text-[#EBF5F7]"
+              className="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface"
             >
               Core Concepts &amp; Project Ideas
             </h2>
@@ -697,74 +829,89 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
               e.preventDefault();
               onNavigate('/quantum-computing-for-beginners');
             }}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-[#457B9D] dark:text-[#9CC3D5] hover:text-[#123A57] dark:hover:text-[#EBF5F7]"
+            className="inline-flex items-center gap-1.5 text-light-secondary dark:text-pastel-lilac hover:underline cursor-pointer"
           >
-            <span>Read beginner roadmap</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <span className="font-label text-label-lg">Read beginner roadmap</span>
+            <ArrowRight className="w-4 h-4" />
           </a>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {Object.values(TOPIC_GUIDES).map((guide) => (
-            <a
-              key={guide.slug}
-              href={`/${guide.slug}`}
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate(`/${guide.slug}`);
-              }}
-              className="qsb-glass qsb-card-interactive rounded-2xl p-5 flex flex-col justify-between gap-3"
-            >
-              <div className="space-y-1.5">
-                <span className="text-[11px] font-mono text-[#457B9D] dark:text-[#9CC3D5]">{guide.eyebrow}</span>
-                <h3 className="font-display text-base font-bold text-[#123A57] dark:text-[#EBF5F7]">
-                  {guide.h1}
-                </h3>
-                <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5] leading-relaxed line-clamp-2">
-                  {guide.subtitle}
-                </p>
-              </div>
-              <span className="inline-flex items-center gap-1 text-xs font-bold text-[#123A57] dark:text-[#EBF5F7]">
-                <span>Read guide</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#DFBF84]" />
-              </span>
-            </a>
-          ))}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-gutter-xl divide-y divide-light-outline-variant dark:divide-dark-outline-variant border-y border-light-outline-variant dark:border-dark-outline-variant">
+          {Object.values(TOPIC_GUIDES).map((guide, index) => {
+            const palette = GUIDE_PASTEL_CYCLE[index % GUIDE_PASTEL_CYCLE.length];
+            return (
+              <a
+                key={guide.slug}
+                href={`/${guide.slug}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate(`/${guide.slug}`);
+                }}
+                className="group py-gutter-lg flex items-center justify-between gap-gutter-md cursor-pointer"
+              >
+                <div className="space-y-1.5">
+                  <span
+                    className={`inline-block font-mono text-mono-sm px-2.5 py-0.5 rounded-full ${palette.badge}`}
+                  >
+                    {guide.eyebrow}
+                  </span>
+                  <h3 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface group-hover:underline">
+                    {guide.h1}
+                  </h3>
+                  <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant line-clamp-2">
+                    {guide.subtitle}
+                  </p>
+                </div>
+                <ArrowRight
+                  className={`w-5 h-5 shrink-0 transition-transform duration-state-change group-hover:translate-x-1 ${palette.arrow}`}
+                />
+              </a>
+            );
+          })}
         </div>
       </section>
 
-      {/* 7. 5-Question Beginner & Institution FAQ */}
-      <section className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 pb-14 space-y-5">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="font-display text-xl sm:text-2xl font-bold text-[#123A57] dark:text-[#EBF5F7]">
+      {/* 8. Quick Questions Answered (Editorial 2-Column Split) */}
+      <section className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl pb-section grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+        <div className="lg:col-span-4 space-y-2">
+          <div className="inline-flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-light-tertiary dark:text-pastel-butter" />
+            <span className="font-mono text-mono-sm text-light-secondary dark:text-pastel-butter">
+              FAQ
+            </span>
+          </div>
+          <h2 className="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">
             Quick Questions Answered
           </h2>
-          <Sparkles className="w-4 h-4 text-[#C7A66A] dark:text-[#DFBF84]" />
+          <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            Everything students and teachers ask before opening their first qubit.
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="lg:col-span-8 divide-y divide-light-outline-variant dark:divide-dark-outline-variant border-y border-light-outline-variant dark:border-dark-outline-variant">
           {SHARED_FAQ.map((item, idx) => {
             const isOpen = openFaqIdx === idx;
             return (
-              <div
-                key={item.q}
-                className="rounded-2xl border border-[#CFE3E2] dark:border-[#233D54] bg-white/85 dark:bg-[#0F2030] overflow-hidden"
-              >
+              <div key={item.q} className="py-gutter-md">
                 <button
                   type="button"
                   aria-expanded={isOpen}
                   onClick={() => setOpenFaqIdx(isOpen ? -1 : idx)}
-                  className="w-full px-5 py-4 flex items-center justify-between gap-3 text-left text-sm font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer hover:bg-[#F6FBF8] dark:hover:bg-[#142B3E]"
+                  className="w-full flex items-center justify-between gap-3 text-left cursor-pointer"
                 >
-                  <span>{item.q}</span>
+                  <span className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
+                    {item.q}
+                  </span>
                   <ChevronDown
-                    className={`w-4 h-4 text-[#457B9D] dark:text-[#9CC3D5] shrink-0 transition-transform ${
-                      isOpen ? 'rotate-180 text-[#C7A66A] dark:text-[#DFBF84]' : ''
+                    className={`w-5 h-5 shrink-0 transition-transform ${
+                      isOpen
+                        ? 'rotate-180 text-light-primary dark:text-pastel-mint'
+                        : 'text-light-secondary dark:text-pastel-sky'
                     }`}
                   />
                 </button>
                 {isOpen && (
-                  <p className="px-5 pb-4 text-xs text-[#457B9D] dark:text-[#9CC3D5] leading-relaxed border-t border-[#CFE3E2]/50 dark:border-[#233D54] pt-3">
+                  <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant pt-2">
                     {item.a}
                   </p>
                 )}
@@ -774,41 +921,39 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
         </div>
       </section>
 
-      {/* 8. Compact Founder Attribution Strip */}
-      <section className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 pb-14">
-        <div className="rounded-2xl border border-[#CFE3E2] dark:border-[#233D54] bg-white/80 dark:bg-[#0F2030] px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] text-white font-display font-bold text-sm flex items-center justify-center shrink-0">
+      {/* 9. Compact Founder Attribution Strip */}
+      <section className="border-t border-light-outline-variant dark:border-dark-outline-variant">
+        <div className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-gutter-xl flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+          <div className="flex items-center gap-gutter-md">
+            <div className="w-11 h-11 rounded-full bg-pastel-mint text-on-pastel font-headline text-label-lg flex items-center justify-center shrink-0">
               BS
             </div>
             <div>
-              <div className="text-sm font-bold text-[#123A57] dark:text-[#EBF5F7]">
+              <div className="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">
                 B P K Siddharth · Founder, QSandbox
               </div>
-              <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5]">
+              <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
                 Making quantum intuition calm, visual, and accessible for students before heavy math.
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-gutter-sm shrink-0">
             <a
               href={LINKEDIN_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#CFE3E2] dark:border-[#233D54] hover:border-[#457B9D] dark:hover:border-[#7FD1D8] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] bg-white dark:bg-[#13283B]"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant hover:border-pastel-sky text-light-on-surface dark:text-dark-on-surface transition-colors"
             >
-              <Linkedin className="w-3.5 h-3.5 text-[#457B9D] dark:text-[#7FD1D8]" />
-              <span>LinkedIn</span>
+              <span className="font-label text-label-md">LinkedIn</span>
             </a>
             <a
               href={INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#CFE3E2] dark:border-[#233D54] hover:border-[#E63946]/50 text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] bg-white dark:bg-[#13283B]"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant hover:border-pastel-coral text-light-on-surface dark:text-dark-on-surface transition-colors"
             >
-              <Instagram className="w-3.5 h-3.5 text-[#E63946] dark:text-[#F26D78]" />
-              <span>@qsandbox.in</span>
+              <span className="font-label text-label-md">@qsandbox.in</span>
             </a>
             <a
               href="/about"
@@ -816,9 +961,10 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                 e.preventDefault();
                 onNavigate('/about');
               }}
-              className="px-3 py-1.5 rounded-lg bg-[#F6FBF8] dark:bg-[#13283B] hover:bg-[#A8DADC]/35 dark:hover:bg-[#193A52] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
+              className="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-pastel-sky text-on-pastel hover:opacity-90 cursor-pointer"
             >
-              About →
+              <span className="font-label text-label-md">About</span>
+              <ArrowRight className="w-3.5 h-3.5" />
             </a>
           </div>
         </div>

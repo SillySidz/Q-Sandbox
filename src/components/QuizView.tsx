@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { ArrowRight, CheckCircle2, ChevronRight, HelpCircle, Star, Sparkles, TrendingUp, XCircle } from 'lucide-react';
-import { CONFIDENCE_SURVEY_QUESTIONS, PRE_POST_QUIZ_QUESTIONS } from '../lib/quizData';
+import { ArrowRight, CheckCircle2, Star, TrendingUp, XCircle } from 'lucide-react';
+import { PRE_POST_QUIZ_QUESTIONS } from '../lib/quizData';
 import { StudentProfile } from '../types/quantum';
 import { saveProfile } from '../lib/storage';
 
@@ -23,7 +23,6 @@ export const QuizView: React.FC<QuizViewProps> = ({
   const [isSubmitted, setIsSubmitted] = useState<boolean>(!!existingResult);
   const [currentScore, setCurrentScore] = useState<number>(existingResult?.score || 0);
 
-  // Post quiz confidence survey ratings (1-5)
   const [qubitConfidence, setQubitConfidence] = useState<number>(profile.confidenceSurvey?.qubitConfidence || 4);
   const [superpositionConfidence, setSuperpositionConfidence] = useState<number>(profile.confidenceSurvey?.superpositionConfidence || 4);
   const [shotsConfidence, setShotsConfidence] = useState<number>(profile.confidenceSurvey?.shotsConfidence || 4);
@@ -74,92 +73,86 @@ export const QuizView: React.FC<QuizViewProps> = ({
     setIsSubmitted(false);
   };
 
-  // Concept breakdown statistics
   const conceptGroups = ['bit', 'qubit', 'superposition', 'gate order', 'measurement'] as const;
 
   return (
     <div className="space-y-8 max-w-5xl mx-auto py-2">
-      {/* Header */}
-      <div>
-        <div className="flex items-center gap-2 text-xs text-slate-400 mb-1">
-          <span>{phase === 'pre' ? 'Step 1: Baseline Assessment' : 'Step 6: Pilot Conclusion'}</span>
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center gap-2 font-mono text-mono-sm text-light-secondary dark:text-pastel-sky">
+          <span>{phase === 'pre' ? 'Step 1: Baseline Assessment' : 'Step 6: Conclusion'}</span>
           <span aria-hidden="true">·</span>
           <span>8 Standard Quantum Concept Questions</span>
-          <span aria-hidden="true">·</span>
-          <span>Class 10 Pilot Study</span>
         </div>
-        <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-white">
+        <h2 className="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">
           {phase === 'pre' ? 'Pre-Pilot Assessment' : 'Post-Pilot Quiz & Learning Survey'}
-        </h1>
-        <p className="text-sm text-slate-400 mt-1 max-w-3xl leading-relaxed">
+        </h2>
+        <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-3xl">
           {phase === 'pre'
-            ? 'Answer these 8 questions to measure what you already know before starting Level 1. Do not worry if you are guessing—that is the point of a pre-test!'
+            ? 'Answer these 8 questions to measure what you already know before starting Level 1.'
             : 'Take the same 8 questions now that you have completed the experiments, plus a 3-question confidence reflection.'}
         </p>
       </div>
 
-      {/* Pre vs Post Comparison Banner if Post-Quiz and both taken */}
       {isSubmitted && phase === 'post' && profile.preQuizResult && (
-        <div className="bg-slate-900 border border-cyan-800/80 rounded-xl p-6 shadow-xl space-y-4">
-          <div className="flex items-center justify-between">
+        <div className="border-y border-light-outline-variant dark:border-dark-outline-variant py-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <TrendingUp className="w-5 h-5 text-cyan-400" />
-              <h2 className="text-base font-bold text-white">
-                Pilot Learning Gain Analysis
-              </h2>
+              <TrendingUp className="w-5 h-5 text-light-secondary dark:text-pastel-mint" />
+              <h3 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
+                Learning Gain Analysis
+              </h3>
             </div>
-            <span className="text-xs text-slate-400 font-mono">
-              Student: {profile.nickname || 'Class 10'} · {profile.schoolClass}
+            <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              Student: {profile.nickname || 'B P K Siddharth'} · {profile.schoolClass}
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
-            <div className="bg-slate-950 p-4 rounded-lg border border-slate-800">
-              <span className="text-xs text-slate-400 block mb-1">Pre-Quiz Baseline</span>
-              <span className="text-2xl font-mono font-bold text-slate-300">
+          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-light-outline-variant dark:divide-dark-outline-variant">
+            <div className="py-3 md:pr-5">
+              <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">
+                Pre-Quiz Baseline
+              </span>
+              <span className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">
                 {profile.preQuizResult.score} / {profile.preQuizResult.total}
               </span>
-              <span className="text-[11px] text-slate-500 block mt-0.5">
-                {Math.round((profile.preQuizResult.score / profile.preQuizResult.total) * 100)}%
-              </span>
             </div>
 
-            <div className="bg-slate-950 p-4 rounded-lg border border-slate-800">
-              <span className="text-xs text-cyan-400 block mb-1">Post-Quiz Result</span>
-              <span className="text-2xl font-mono font-bold text-cyan-300">
+            <div className="py-3 md:px-5">
+              <span className="font-mono text-mono-sm text-light-secondary dark:text-pastel-sky block">
+                Post-Quiz Result
+              </span>
+              <span className="font-headline text-headline-md text-light-on-surface dark:text-pastel-sky tabular-nums">
                 {currentScore} / {PRE_POST_QUIZ_QUESTIONS.length}
               </span>
-              <span className="text-[11px] text-cyan-500 block mt-0.5">
-                {Math.round((currentScore / PRE_POST_QUIZ_QUESTIONS.length) * 100)}%
-              </span>
             </div>
 
-            <div className="bg-slate-950 p-4 rounded-lg border border-slate-800">
-              <span className="text-xs text-emerald-400 block mb-1">Measured Knowledge Gain</span>
-              <span className="text-2xl font-mono font-bold text-emerald-400">
-                +{currentScore - profile.preQuizResult.score} pts
+            <div className="py-3 md:pl-5">
+              <span className="font-mono text-mono-sm text-light-secondary dark:text-pastel-mint block">
+                Measured Gain
               </span>
-              <span className="text-[11px] text-emerald-500 block mt-0.5">
-                {currentScore >= profile.preQuizResult.score ? 'Positive Learning Outcome' : 'Review needed'}
+              <span className="font-headline text-headline-md text-light-primary dark:text-pastel-mint tabular-nums">
+                +{currentScore - profile.preQuizResult.score} pts
               </span>
             </div>
           </div>
 
-          {/* Concept mastery breakdown */}
-          <div className="pt-2 border-t border-slate-800/80">
-            <span className="text-xs font-semibold text-slate-300 block mb-2">
-              Concept Breakdown (Class 10 Learning Map):
+          <div className="pt-3 border-t border-light-outline-variant dark:border-dark-outline-variant">
+            <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block mb-2">
+              Concept Breakdown
             </span>
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
               {conceptGroups.map((concept) => {
                 const questionsForConcept = PRE_POST_QUIZ_QUESTIONS.filter((q) => q.concept === concept);
                 const correctCount = questionsForConcept.filter((q) => answers[q.id] === q.correctIndex).length;
                 return (
-                  <div key={concept} className="bg-slate-950 p-2.5 rounded border border-slate-800">
-                    <span className="text-[10px] text-slate-400 uppercase tracking-wider block capitalize font-mono">
+                  <div
+                    key={concept}
+                    className="p-2.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container"
+                  >
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant block">
                       {concept}
                     </span>
-                    <span className="text-sm font-mono font-bold text-white">
+                    <span className="font-mono text-mono-md font-bold text-light-on-surface dark:text-dark-on-surface">
                       {correctCount} / {questionsForConcept.length}
                     </span>
                   </div>
@@ -170,65 +163,65 @@ export const QuizView: React.FC<QuizViewProps> = ({
         </div>
       )}
 
-      {/* Part 1: 8 Concept Questions */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl space-y-6">
+      <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-bold text-white">
+          <h3 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
             Questions (1 to 8)
-          </h2>
+          </h3>
           {isSubmitted && (
-            <span className="text-xs font-mono font-bold text-cyan-400">
-              Total Score: {currentScore} / {PRE_POST_QUIZ_QUESTIONS.length}
+            <span className="font-mono text-mono-sm font-bold text-light-secondary dark:text-pastel-mint">
+              Score: {currentScore} / {PRE_POST_QUIZ_QUESTIONS.length}
             </span>
           )}
         </div>
 
-        <div className="space-y-6">
+        <div className="divide-y divide-light-outline-variant dark:divide-dark-outline-variant border-y border-light-outline-variant dark:border-dark-outline-variant">
           {PRE_POST_QUIZ_QUESTIONS.map((q, idx) => {
-            const isAnswered = answers[q.id] !== undefined;
             const chosen = answers[q.id];
             const isCorrect = chosen === q.correctIndex;
 
             return (
-              <div key={q.id} className="border-t border-slate-800/80 pt-4">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-bold text-slate-200">
+              <div key={q.id} className="py-5 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
                     Question {idx + 1}
                   </span>
-                  <span className="text-[10px] font-mono text-slate-500 uppercase">
-                    Concept: {q.concept}
+                  <span className="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-pastel-sky text-on-pastel uppercase">
+                    {q.concept}
                   </span>
                 </div>
 
-                <p className="text-xs font-medium text-slate-300 mb-3 leading-relaxed">
+                <p className="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
                   {q.question}
                 </p>
 
                 <div className="space-y-2">
                   {q.options.map((opt: string, optIdx: number) => {
                     const isChosen = chosen === optIdx;
-                    let style = 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700';
+                    let style =
+                      'bg-light-surface-container-lowest dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-pastel-mint';
 
                     if (isSubmitted) {
                       if (optIdx === q.correctIndex) {
-                        style = 'bg-emerald-950/70 border-emerald-500 text-emerald-200 font-medium';
+                        style = 'bg-pastel-mint border-pastel-mint text-on-pastel font-label';
                       } else if (isChosen) {
-                        style = 'bg-rose-950/70 border-rose-500 text-rose-200';
+                        style = 'bg-pastel-coral border-pastel-coral text-on-pastel';
                       } else {
-                        style = 'bg-slate-950/50 border-slate-850 text-slate-500 opacity-60';
+                        style = 'opacity-50 border-light-outline-variant dark:border-dark-outline-variant';
                       }
                     } else if (isChosen) {
-                      style = 'bg-cyan-950 border-cyan-500 text-cyan-200 font-medium';
+                      style = 'bg-pastel-sky border-pastel-sky text-on-pastel font-label';
                     }
 
                     return (
                       <button
                         key={optIdx}
+                        type="button"
                         disabled={isSubmitted}
                         onClick={() => handleSelect(q.id, optIdx)}
-                        className={`w-full text-left text-xs p-3 rounded-lg border transition-all cursor-pointer ${style}`}
+                        className={`w-full text-left px-4 py-2.5 rounded-md border text-body-md transition-colors cursor-pointer ${style}`}
                       >
-                        <span className="font-mono text-slate-400 mr-2">
+                        <span className="font-mono text-mono-sm mr-2 opacity-75">
                           {String.fromCharCode(65 + optIdx)}.
                         </span>
                         <span>{opt}</span>
@@ -238,15 +231,15 @@ export const QuizView: React.FC<QuizViewProps> = ({
                 </div>
 
                 {isSubmitted && (
-                  <div className="mt-2.5 text-xs flex items-start gap-1.5 text-slate-400 bg-slate-950/80 p-2.5 rounded border border-slate-800/80">
+                  <div className="mt-2 text-body-sm flex items-start gap-2 border-l-2 border-pastel-mint pl-3 py-1 text-light-on-surface-variant dark:text-dark-on-surface-variant">
                     {isCorrect ? (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-4 h-4 text-light-secondary dark:text-pastel-mint shrink-0 mt-0.5" />
                     ) : (
-                      <XCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                      <XCircle className="w-4 h-4 text-red-600 dark:text-pastel-coral shrink-0 mt-0.5" />
                     )}
                     <div>
-                      <span className="font-semibold text-slate-300 block mb-0.5">
-                        {isCorrect ? 'Correct!' : 'Explanation:'}
+                      <span className="font-semibold text-light-on-surface dark:text-dark-on-surface block">
+                        {isCorrect ? 'Correct' : 'Explanation'}
                       </span>
                       <span>{q.explanation}</span>
                     </div>
@@ -258,120 +251,55 @@ export const QuizView: React.FC<QuizViewProps> = ({
         </div>
       </div>
 
-      {/* Part 2: Confidence Survey (Rendered during Post-Quiz) */}
       {phase === 'post' && (
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl space-y-5">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-base font-bold text-white">
-                3-Question Student Confidence Survey
-              </h2>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Rate how confident you feel now compared to before the session (1 = Not yet, 5 = Extremely confident).
-              </p>
-            </div>
-            <span className="text-xs font-mono text-slate-500">Pilot Metric</span>
-          </div>
+        <div className="border-b border-light-outline-variant dark:border-dark-outline-variant pb-6 space-y-4">
+          <h3 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
+            Confidence Reflection
+          </h3>
 
-          <div className="space-y-4">
-            {/* Q1: Qubit explanation */}
-            <div className="bg-slate-950 p-4 rounded-lg border border-slate-800 space-y-2">
-              <span className="text-xs font-medium text-slate-200 block">
-                1. I can explain what a qubit is to a friend.
+          {[
+            { label: '1. I can explain what a qubit is to a friend.', val: qubitConfidence, setVal: setQubitConfidence },
+            { label: '2. I can explain what superposition means in my own words.', val: superpositionConfidence, setVal: setSuperpositionConfidence },
+            { label: '3. I understand why running more shots reveals true probability.', val: shotsConfidence, setVal: setShotsConfidence },
+          ].map((item) => (
+            <div key={item.label} className="space-y-2">
+              <span className="font-body text-body-md text-light-on-surface dark:text-dark-on-surface block">
+                {item.label}
               </span>
-              <div className="flex items-center gap-3">
-                {[1, 2, 3, 4, 5].map((val) => (
+              <div className="flex items-center gap-2">
+                {[1, 2, 3, 4, 5].map((v) => (
                   <button
-                    key={val}
+                    key={v}
                     type="button"
                     disabled={isSubmitted}
-                    onClick={() => setQubitConfidence(val)}
-                    className={`flex items-center gap-1 px-3 py-1.5 rounded-lg border text-xs font-mono cursor-pointer transition-colors ${
-                      qubitConfidence === val
-                        ? 'bg-cyan-600 border-cyan-400 text-white font-bold'
-                        : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+                    onClick={() => item.setVal(v)}
+                    className={`flex items-center gap-1 px-3 py-1.5 rounded-full border font-mono text-mono-sm cursor-pointer transition-colors ${
+                      item.val === v
+                        ? 'bg-pastel-butter border-pastel-butter text-on-pastel font-bold'
+                        : 'border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant'
                     }`}
                   >
-                    <Star className={`w-3.5 h-3.5 ${qubitConfidence >= val ? 'fill-current' : ''}`} />
-                    <span>{val}</span>
+                    <Star className={`w-3.5 h-3.5 ${item.val >= v ? 'fill-current' : ''}`} />
+                    <span>{v}</span>
                   </button>
                 ))}
-                <span className="text-[11px] text-slate-500 ml-2">
-                  {qubitConfidence <= 2 ? 'Developing' : qubitConfidence === 3 ? 'Moderate' : 'High Confidence'}
-                </span>
               </div>
             </div>
-
-            {/* Q2: Superposition explanation */}
-            <div className="bg-slate-950 p-4 rounded-lg border border-slate-800 space-y-2">
-              <span className="text-xs font-medium text-slate-200 block">
-                2. I can explain what superposition means in my own words.
-              </span>
-              <div className="flex items-center gap-3">
-                {[1, 2, 3, 4, 5].map((val) => (
-                  <button
-                    key={val}
-                    type="button"
-                    disabled={isSubmitted}
-                    onClick={() => setSuperpositionConfidence(val)}
-                    className={`flex items-center gap-1 px-3 py-1.5 rounded-lg border text-xs font-mono cursor-pointer transition-colors ${
-                      superpositionConfidence === val
-                        ? 'bg-cyan-600 border-cyan-400 text-white font-bold'
-                        : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    <Star className={`w-3.5 h-3.5 ${superpositionConfidence >= val ? 'fill-current' : ''}`} />
-                    <span>{val}</span>
-                  </button>
-                ))}
-                <span className="text-[11px] text-slate-500 ml-2">
-                  {superpositionConfidence <= 2 ? 'Still fuzzy' : superpositionConfidence === 3 ? 'Clear' : 'Crystal clear'}
-                </span>
-              </div>
-            </div>
-
-            {/* Q3: Shots / Repeat-Run explanation */}
-            <div className="bg-slate-950 p-4 rounded-lg border border-slate-800 space-y-2">
-              <span className="text-xs font-medium text-slate-200 block">
-                3. I understand why running more shots (10 vs 1,000) reveals the true probability.
-              </span>
-              <div className="flex items-center gap-3">
-                {[1, 2, 3, 4, 5].map((val) => (
-                  <button
-                    key={val}
-                    type="button"
-                    disabled={isSubmitted}
-                    onClick={() => setShotsConfidence(val)}
-                    className={`flex items-center gap-1 px-3 py-1.5 rounded-lg border text-xs font-mono cursor-pointer transition-colors ${
-                      shotsConfidence === val
-                        ? 'bg-cyan-600 border-cyan-400 text-white font-bold'
-                        : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    <Star className={`w-3.5 h-3.5 ${shotsConfidence >= val ? 'fill-current' : ''}`} />
-                    <span>{val}</span>
-                  </button>
-                ))}
-                <span className="text-[11px] text-slate-500 ml-2">
-                  {shotsConfidence <= 2 ? 'Developing' : 'Understood Law of Large Numbers'}
-                </span>
-              </div>
-            </div>
-          </div>
+          ))}
         </div>
       )}
 
-      {/* Submission Actions */}
-      <div className="pt-4 border-t border-slate-800 flex items-center justify-between">
-        <span className="text-xs text-slate-400">
+      <div className="flex items-center justify-between pt-2">
+        <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
           {!isSubmitted && `${Object.keys(answers).length}/8 questions answered`}
         </span>
 
         <div className="flex items-center gap-3">
           {isSubmitted && (
             <button
+              type="button"
               onClick={handleRetake}
-              className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 rounded-lg cursor-pointer"
+              className="px-4 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-on-surface dark:text-dark-on-surface cursor-pointer"
             >
               Change Answers
             </button>
@@ -379,18 +307,20 @@ export const QuizView: React.FC<QuizViewProps> = ({
 
           {!isSubmitted ? (
             <button
+              type="button"
               disabled={Object.keys(answers).length < 8}
               onClick={handleSubmit}
-              className="px-6 py-2.5 bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 disabled:cursor-not-allowed font-semibold text-white text-xs rounded-lg transition-colors cursor-pointer"
+              className="px-5 py-2 rounded-full bg-pastel-mint text-on-pastel disabled:opacity-40 disabled:cursor-not-allowed font-label text-label-md cursor-pointer"
             >
               Submit {phase === 'pre' ? 'Pre-Quiz' : 'Post-Quiz & Survey'}
             </button>
           ) : phase === 'pre' ? (
             <button
+              type="button"
               onClick={onStartLevel1}
-              className="flex items-center gap-2 px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 font-semibold text-white text-xs rounded-lg transition-colors cursor-pointer"
+              className="flex items-center gap-2 px-5 py-2 rounded-full bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-md cursor-pointer"
             >
-              <span>Begin Level 1: Bit vs Qubit</span>
+              <span>Begin Level 1</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           ) : null}

@@ -9,7 +9,6 @@ import {
   Cpu,
   Download,
   Edit3,
-  Flame,
   Moon,
   Palette,
   RotateCcw,
@@ -19,11 +18,11 @@ import {
   Target,
   Type,
   User,
+  Verified,
   Volume2,
   VolumeX,
 } from 'lucide-react';
 import { BreadcrumbItem } from '../lib/routes';
-import { PageShell } from './PageShell';
 import { COURSE_LEVELS } from '../lib/courseCurriculum';
 import { BOOTCAMP_MODULES, BootcampModule } from '../lib/quantumEngine';
 import {
@@ -42,6 +41,7 @@ import {
   formatCertificateHolderName,
   getInitialsFromName,
 } from '../lib/deviceCredential';
+import { Breadcrumbs } from './Breadcrumbs';
 
 interface ProfilePageViewProps {
   breadcrumbs: BreadcrumbItem[];
@@ -75,33 +75,33 @@ const AVATAR_STYLE_OPTIONS: {
 }[] = [
   {
     id: 'navy',
-    label: 'Midnight Navy',
-    bgClass: 'bg-[#123A57] dark:bg-[#2F6F95] text-white',
-    ringClass: 'ring-[#457B9D] dark:ring-[#7FD1D8]',
+    label: 'Mint & Sky',
+    bgClass: 'bg-pastel-mint text-on-pastel',
+    ringClass: 'ring-pastel-sky',
   },
   {
     id: 'cyan',
-    label: 'Quantum Teal',
-    bgClass: 'bg-[#457B9D] dark:bg-[#7FD1D8] text-white dark:text-[#08131E]',
-    ringClass: 'ring-[#A8DADC] dark:ring-[#7FD1D8]',
+    label: 'Sky Blue',
+    bgClass: 'bg-pastel-sky text-on-pastel',
+    ringClass: 'ring-pastel-mint',
   },
   {
     id: 'gold',
-    label: 'Amber Gold',
-    bgClass: 'bg-[#B38A47] dark:bg-[#FFE7A8] text-white dark:text-[#08131E]',
-    ringClass: 'ring-[#C7A66A] dark:ring-[#FFE7A8]',
+    label: 'Warm Butter',
+    bgClass: 'bg-pastel-butter text-on-pastel',
+    ringClass: 'ring-pastel-peach',
   },
   {
     id: 'violet',
-    label: 'Superposition Violet',
-    bgClass: 'bg-[#6455A6] dark:bg-[#C4B5FD] text-white dark:text-[#08131E]',
-    ringClass: 'ring-[#8B7CD4] dark:ring-[#C4B5FD]',
+    label: 'Soft Lilac',
+    bgClass: 'bg-pastel-lilac text-on-pastel',
+    ringClass: 'ring-pastel-sky',
   },
   {
     id: 'emerald',
-    label: 'Coherence Emerald',
-    bgClass: 'bg-[#1B7A5C] dark:bg-[#6EE7B7] text-white dark:text-[#08131E]',
-    ringClass: 'ring-[#34D399] dark:ring-[#6EE7B7]',
+    label: 'Soft Peach',
+    bgClass: 'bg-pastel-peach text-on-pastel',
+    ringClass: 'ring-pastel-butter',
   },
 ];
 
@@ -111,10 +111,10 @@ const ACCENT_PALETTES: {
   swatchHex: string;
   desc: string;
 }[] = [
-  { id: 'ocean', label: 'Ocean Teal', swatchHex: '#457B9D', desc: 'Calm scientific default' },
-  { id: 'gold', label: 'Solar Gold', swatchHex: '#C7A66A', desc: 'Warm academic highlight' },
-  { id: 'cobalt', label: 'Cobalt Wave', swatchHex: '#3B5BDB', desc: 'Crisp high-focus blue' },
-  { id: 'emerald', label: 'Sage Emerald', swatchHex: '#1B7A5C', desc: 'Balanced botanical green' },
+  { id: 'ocean', label: 'Ocean Mint', swatchHex: '#A8DADC', desc: 'Calm scientific default' },
+  { id: 'gold', label: 'Solar Butter', swatchHex: '#FFE7A8', desc: 'Warm academic highlight' },
+  { id: 'cobalt', label: 'Sky Blue', swatchHex: '#CDEBFF', desc: 'Crisp high-focus pastel' },
+  { id: 'emerald', label: 'Lilac Prism', swatchHex: '#DCCBFF', desc: 'Gentle violet highlight' },
 ];
 
 const FONT_SCALE_OPTIONS: { id: FontScale; label: string; sample: string }[] = [
@@ -130,6 +130,12 @@ const EXPERIENCE_OPTIONS: { id: ExperienceLevel; label: string; desc: string }[]
   { id: 'level1', label: 'Level 1 · Basic Bits', desc: 'Guided lessons & video notes' },
   { id: 'level2', label: 'Level 2 · Gate Explorer', desc: 'Circuit Studio & Foundations' },
   { id: 'level3', label: 'Level 3 · Advanced', desc: 'Oracles & error syndromes' },
+];
+
+const SAVED_SNAPSHOTS = [
+  { title: 'Bell State Pair', meta: '2 Qubits · H → CNOT', modId: 3 },
+  { title: 'Hadamard Coin Toss', meta: '1 Qubit · H', modId: 2 },
+  { title: 'Phase Flip Check', meta: '1 Qubit · H → Z → H', modId: 6 },
 ];
 
 function formatShortDateLabel(iso: string): string {
@@ -168,10 +174,10 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
   onResetAllData,
 }) => {
   const [activeTab, setActiveTab] = useState<ProfileTab>('stats');
+  const [inlineEditOpen, setInlineEditOpen] = useState<boolean>(false);
 
-  // Local draft form state for Edit Profile
   const [draftName, setDraftName] = useState<string>(
-    deviceRecord.holderName === 'Quantum Explorer' ? '' : deviceRecord.holderName
+    deviceRecord.holderName === 'Quantum Explorer' ? 'B P K Siddharth' : deviceRecord.holderName
   );
   const [draftRole, setDraftRole] = useState<ProfileRole>(profilePrefs.roleLabel);
   const [draftOrg, setDraftOrg] = useState<string>(profilePrefs.gradeOrOrg);
@@ -180,7 +186,6 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
   const [draftWeeklyGoal, setDraftWeeklyGoal] = useState<number>(profilePrefs.weeklyGoalLabs);
   const [profileSavedBanner, setProfileSavedBanner] = useState<boolean>(false);
 
-  // Interactive chart inspection state
   const [hoveredRadarIdx, setHoveredRadarIdx] = useState<number | null>(null);
   const [hoveredBarIdx, setHoveredBarIdx] = useState<number | null>(null);
   const [confirmResetStep, setConfirmResetStep] = useState<boolean>(false);
@@ -208,10 +213,6 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
 
   const foundationsCount = useMemo(
     () => [1, 2, 3, 4, 5].filter((id) => deviceRecord.completedModules.includes(id)).length,
-    [deviceRecord.completedModules]
-  );
-  const advancedCount = useMemo(
-    () => [6, 7, 8, 9, 10].filter((id) => deviceRecord.completedModules.includes(id)).length,
     [deviceRecord.completedModules]
   );
 
@@ -282,15 +283,31 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
   const displayName =
     deviceRecord.holderName && deviceRecord.holderName !== 'Quantum Explorer'
       ? deviceRecord.holderName
-      : 'Quantum Explorer';
+      : 'B P K Siddharth';
 
-  const initials = getInitialsFromName(deviceRecord.holderName);
+  const initials = getInitialsFromName(displayName);
   const avatarCfg =
     AVATAR_STYLE_OPTIONS.find((a) => a.id === profilePrefs.avatarStyle) || AVATAR_STYLE_OPTIONS[0];
 
+  const handleCycleAvatar = () => {
+    const idx = AVATAR_STYLE_OPTIONS.findIndex((a) => a.id === profilePrefs.avatarStyle);
+    const next = AVATAR_STYLE_OPTIONS[(idx + 1) % AVATAR_STYLE_OPTIONS.length];
+    setDraftAvatarStyle(next.id);
+    onUpdateProfilePrefs({ avatarStyle: next.id });
+  };
+
+  const handleSaveInlineName = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = draftName.trim() || 'B P K Siddharth';
+    onUpdateHolderName(cleaned);
+    setInlineEditOpen(false);
+    setProfileSavedBanner(true);
+    window.setTimeout(() => setProfileSavedBanner(false), 2400);
+  };
+
   const handleSaveProfileForm = (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanedName = draftName.trim() || 'Quantum Explorer';
+    const cleanedName = draftName.trim() || 'B P K Siddharth';
     onUpdateHolderName(cleanedName);
     onUpdateProfilePrefs({
       roleLabel: draftRole,
@@ -339,7 +356,6 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
     }
   };
 
-  // Next unfinished lab recommendation
   const nextPendingLab = useMemo(
     () => BOOTCAMP_MODULES.find((m) => !deviceRecord.completedModules.includes(m.id)) || BOOTCAMP_MODULES[0],
     [deviceRecord.completedModules]
@@ -357,8 +373,7 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
   const radarCenter = 120;
   const radarMaxR = 78;
   const radarPoints = radarDomains.map((d, i) => {
-    const angle = (-Math.PI / 2) + (i * 2 * Math.PI) / radarDomains.length;
-    // Give minimum 12% visual radius so zero-progress still displays clean center geometry cleanly
+    const angle = -Math.PI / 2 + (i * 2 * Math.PI) / radarDomains.length;
     const ratio = Math.max(0.1, d.pct / 100);
     return {
       x: radarCenter + Math.cos(angle) * radarMaxR * ratio,
@@ -367,52 +382,54 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
       labelY: radarCenter + Math.sin(angle) * (radarMaxR + 18),
       axisX: radarCenter + Math.cos(angle) * radarMaxR,
       axisY: radarCenter + Math.sin(angle) * radarMaxR,
-      angle,
       domain: d,
     };
   });
-  const radarPolygonString = radarPoints.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  const radarPolygonString = radarPoints
+    .map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`)
+    .join(' ');
 
   return (
-    <PageShell
-      breadcrumbs={breadcrumbs}
-      showBreadcrumb
-      onNavigate={onNavigate}
-      eyebrow="Personal Workspace"
-      heading="Learner Profile & Preferences"
-      subtitle="Track your quantum mastery with visual charts, customize your learner name for certificates, and tailor QSandbox’s look and reading comfort."
-    >
-      <div className="space-y-8">
-        {/* Identity Header Banner & KPI Strip */}
-        <section className="qsb-glass rounded-[26px] p-6 sm:p-8 space-y-6">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div className="flex items-start sm:items-center gap-4">
+    <div className="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface">
+      {/* =====================================================================
+          1. LEARNER IDENTITY & DEVICE RECORD HEADER
+          ===================================================================== */}
+      <section
+        aria-labelledby="profile-heading"
+        className="border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/50 dark:bg-dark-surface-container-low/50"
+      >
+        <div className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-8 space-y-6">
+          <Breadcrumbs items={breadcrumbs} onNavigate={onNavigate} />
+
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-lg">
+            <div className="flex items-start sm:items-center gap-5">
               <div
-                className={`w-16 h-16 sm:w-18 sm:h-18 rounded-2xl flex items-center justify-center font-display text-2xl font-bold shrink-0 ring-2 ring-offset-2 ring-offset-[#F6FBF8] dark:ring-offset-[#08131E] ${avatarCfg.bgClass} ${avatarCfg.ringClass}`}
+                className={`w-16 h-16 rounded-full font-headline text-headline-md flex items-center justify-center shrink-0 ring-2 ${avatarCfg.bgClass} ${avatarCfg.ringClass}`}
               >
                 {initials}
               </div>
-              <div className="space-y-1 min-w-0">
-                <div className="flex flex-wrap items-center gap-2 text-xs text-[#457B9D] dark:text-[#9CC3D5]">
-                  <span className="font-semibold text-[#123A57] dark:text-[#7FD1D8]">
-                    {profilePrefs.roleLabel}
+              <div className="space-y-1.5 min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-pastel-peach text-on-pastel">
+                    DEVICE RECORD
                   </span>
-                  {profilePrefs.gradeOrOrg && (
-                    <>
-                      <span aria-hidden="true">·</span>
-                      <span>{profilePrefs.gradeOrOrg}</span>
-                    </>
-                  )}
-                  <span aria-hidden="true">·</span>
-                  <span className="font-mono text-[11px]">{deviceRecord.deviceId}</span>
+                  <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-pastel-sky">
+                    ID: {deviceRecord.deviceId}
+                  </span>
+                  <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    · {profilePrefs.roleLabel}
+                    {profilePrefs.gradeOrOrg ? ` · ${profilePrefs.gradeOrOrg}` : ''}
+                  </span>
                 </div>
-                <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#123A57] dark:text-[#EBF5F7] tracking-tight truncate">
+                <h1
+                  id="profile-heading"
+                  className="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface truncate"
+                >
                   {displayName}
-                </h2>
-                <p className="text-xs sm:text-sm text-[#457B9D] dark:text-[#9CC3D5] max-w-xl">
-                  {profilePrefs.bio
-                    ? profilePrefs.bio
-                    : 'Progress, circuit snapshots, and website preferences are saved automatically in your browser.'}
+                </h1>
+                <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-balance max-w-xl">
+                  {profilePrefs.bio ||
+                    'Progress, circuit snapshots, and website preferences are saved automatically in your browser.'}
                 </p>
               </div>
             </div>
@@ -420,598 +437,839 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
             <div className="flex flex-wrap items-center gap-2.5 shrink-0">
               <button
                 type="button"
-                onClick={() => setActiveTab('edit')}
-                className="qsb-btn-press min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#13283B] hover:border-[#457B9D] dark:hover:border-[#7FD1D8] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer whitespace-nowrap"
+                onClick={() => setInlineEditOpen((v) => !v)}
+                className="min-h-10 inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-md hover:border-pastel-sky transition-colors cursor-pointer whitespace-nowrap"
               >
-                <Edit3 className="w-3.5 h-3.5 text-[#457B9D] dark:text-[#7FD1D8]" />
+                <Edit3 className="w-4 h-4" />
                 <span>Edit Name &amp; Info</span>
               </button>
               <button
                 type="button"
-                onClick={() => setActiveTab('personalize')}
-                className="qsb-btn-press min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#13283B] hover:border-[#C7A66A] dark:hover:border-[#DFBF84] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer whitespace-nowrap"
+                onClick={handleCycleAvatar}
+                className="min-h-10 inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-md hover:border-pastel-butter transition-colors cursor-pointer whitespace-nowrap"
               >
-                <Palette className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#DFBF84]" />
-                <span>Personalize Site</span>
+                <Palette className="w-4 h-4" />
+                <span>Avatar Color</span>
               </button>
               <button
                 type="button"
                 onClick={onOpenCertificate}
-                className="qsb-btn-press min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] hover:bg-[#457B9D] dark:hover:bg-[#3B82AC] text-white text-xs font-bold cursor-pointer whitespace-nowrap"
+                className="min-h-10 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-md hover:opacity-90 transition-opacity cursor-pointer whitespace-nowrap"
               >
-                <Award className="w-3.5 h-3.5 text-[#FFE7A8]" />
-                <span>Certificate</span>
+                <Award className="w-4 h-4" />
+                <span>Device Credentials</span>
               </button>
             </div>
           </div>
 
-          {/* 4-Column Flat KPI Strip */}
-          <div className="pt-5 border-t border-[#CFE3E2] dark:border-[#233D54] grid grid-cols-2 lg:grid-cols-4 gap-5">
-            <div className="space-y-0.5">
-              <span className="text-xs text-[#457B9D] dark:text-[#9CC3D5]">Total Quantum XP</span>
-              <div className="font-mono tabular-nums text-2xl font-bold text-[#123A57] dark:text-[#EBF5F7]">
-                {totalXp.toLocaleString()} XP
-              </div>
-              <span className="text-[11px] text-[#457B9D] dark:text-[#7FD1D8]">
-                {combinedMasteryPct}% overall track completion
-              </span>
+          {/* Inline Quick Name Editor */}
+          {inlineEditOpen && (
+            <form
+              onSubmit={handleSaveInlineName}
+              className="pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col sm:flex-row items-stretch sm:items-center gap-3 max-w-xl animate-panel-enter"
+            >
+              <label htmlFor="holder-name-input" className="sr-only">
+                Certificate Holder Name
+              </label>
+              <input
+                id="holder-name-input"
+                type="text"
+                maxLength={48}
+                value={draftName}
+                onChange={(e) => setDraftName(e.target.value)}
+                placeholder="Enter your name for credentials"
+                className="flex-1 min-h-10 px-4 py-2 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:border-pastel-mint focus:outline-none"
+              />
+              <button
+                type="submit"
+                className="min-h-10 px-5 py-2 rounded-full bg-pastel-mint text-on-pastel font-label text-label-md hover:opacity-90 cursor-pointer"
+              >
+                Save Name
+              </button>
+            </form>
+          )}
+
+          {/* Segmented Hairline Profile Sub-Tabs */}
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-light-outline-variant dark:border-dark-outline-variant">
+            <div className="flex flex-wrap items-center gap-6" role="tablist">
+              {(
+                [
+                  { id: 'stats', label: 'Overview & Charts', icon: BarChart3 },
+                  { id: 'edit', label: 'Edit Profile', icon: User },
+                  { id: 'personalize', label: 'Personalize Website', icon: Sliders },
+                ] as const
+              ).map((tab) => {
+                const Icon = tab.icon;
+                const active = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`inline-flex items-center gap-1.5 py-2 border-b-2 font-label text-label-md cursor-pointer transition-colors whitespace-nowrap ${
+                      active
+                        ? 'border-light-primary dark:border-pastel-mint text-light-on-surface dark:text-dark-on-surface'
+                        : 'border-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4" />
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
             </div>
 
-            <div className="space-y-0.5 sm:border-l sm:border-[#CFE3E2]/70 dark:sm:border-[#233D54] sm:pl-5">
-              <span className="text-xs text-[#457B9D] dark:text-[#9CC3D5]">Bootcamp Labs</span>
-              <div className="font-mono tabular-nums text-2xl font-bold text-[#123A57] dark:text-[#EBF5F7]">
-                {completedLabsCount} / {totalLabsCount}
-              </div>
-              <span className="text-[11px] text-[#457B9D] dark:text-[#9CC3D5]">
-                {foundationsCount}/5 Foundations · {advancedCount}/5 Advanced
+            {profileSavedBanner && (
+              <span className="font-mono text-mono-sm text-light-secondary dark:text-pastel-mint inline-flex items-center gap-1">
+                <Check className="w-3.5 h-3.5" />
+                <span>Saved locally</span>
               </span>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          2. OPEN EDITORIAL STATS STRIP (4 Hairline-Divided Metrics)
+          ===================================================================== */}
+      <section
+        aria-label="Learning Statistics"
+        className="border-b border-light-outline-variant dark:border-dark-outline-variant"
+      >
+        <div className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl">
+          <div className="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-light-outline-variant dark:divide-dark-outline-variant">
+            <div className="py-6 pr-6 space-y-1">
+              <span className="font-mono text-mono-sm uppercase tracking-wider text-light-on-surface-variant dark:text-pastel-butter">
+                Daily Streak
+              </span>
+              <div className="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">
+                {String(streakState.currentDays).padStart(2, '0')} Days
+              </div>
+              <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                {weeklyAutograderRuns} verifier runs this week
+              </p>
             </div>
 
-            <div className="space-y-0.5 lg:border-l lg:border-[#CFE3E2]/70 dark:lg:border-[#233D54] lg:pl-5">
-              <span className="text-xs text-[#457B9D] dark:text-[#9CC3D5]">Video Chapters</span>
-              <div className="font-mono tabular-nums text-2xl font-bold text-[#123A57] dark:text-[#EBF5F7]">
+            <div className="py-6 sm:px-6 space-y-1">
+              <span className="font-mono text-mono-sm uppercase tracking-wider text-light-on-surface-variant dark:text-pastel-sky">
+                Lessons Completed
+              </span>
+              <div className="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">
                 {completedChaptersCount} / {totalChaptersCount}
               </div>
-              <span className="text-[11px] text-[#457B9D] dark:text-[#9CC3D5]">
-                Certificate readiness: {certPct}%
+              <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                Video Masterclass
+              </p>
+            </div>
+
+            <div className="py-6 sm:px-6 space-y-1">
+              <span className="font-mono text-mono-sm uppercase tracking-wider text-light-on-surface-variant dark:text-pastel-mint">
+                Labs Verified
               </span>
+              <div className="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">
+                {completedLabsCount} / {totalLabsCount}
+              </div>
+              <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                10-Lab Bootcamp
+              </p>
             </div>
 
-            <div className="space-y-0.5 sm:border-l sm:border-[#CFE3E2]/70 dark:sm:border-[#233D54] sm:pl-5">
-              <span className="text-xs text-[#457B9D] dark:text-[#9CC3D5]">Study Streak</span>
-              <div className="font-mono tabular-nums text-2xl font-bold text-[#123A57] dark:text-[#EBF5F7] inline-flex items-center gap-2">
-                <span>{streakState.currentDays}d</span>
-                <Flame className="w-5 h-5 text-[#C7A66A] dark:text-[#FFE7A8]" />
+            <div className="py-6 sm:pl-6 space-y-1">
+              <span className="font-mono text-mono-sm uppercase tracking-wider text-light-on-surface-variant dark:text-pastel-lilac">
+                Overall Mastery
+              </span>
+              <div className="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">
+                {combinedMasteryPct}%
               </div>
-              <div className="text-[11px] text-[#457B9D] dark:text-[#9CC3D5]">
-                {weeklyAutograderRuns} verifier runs this week
-              </div>
+              <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                {totalXp.toLocaleString()} XP · Cert {certPct}%
+              </p>
             </div>
           </div>
-        </section>
-
-        {/* Clean Segmented Profile Navigation Tabs */}
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div
-            role="tablist"
-            aria-label="Profile workspace sections"
-            className="inline-flex items-center gap-1 p-1 rounded-xl bg-white/85 dark:bg-[#0F2030] border border-[#CFE3E2] dark:border-[#233D54]"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'stats'}
-              onClick={() => setActiveTab('stats')}
-              className={`min-h-[40px] inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                activeTab === 'stats'
-                  ? 'bg-[#123A57] dark:bg-[#2F6F95] text-white shadow-2xs'
-                  : 'text-[#457B9D] dark:text-[#9CC3D5] hover:text-[#123A57] dark:hover:text-[#EBF5F7]'
-              }`}
-            >
-              <BarChart3 className="w-3.5 h-3.5" />
-              <span>Progress &amp; Charts</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'edit'}
-              onClick={() => setActiveTab('edit')}
-              className={`min-h-[40px] inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                activeTab === 'edit'
-                  ? 'bg-[#123A57] dark:bg-[#2F6F95] text-white shadow-2xs'
-                  : 'text-[#457B9D] dark:text-[#9CC3D5] hover:text-[#123A57] dark:hover:text-[#EBF5F7]'
-              }`}
-            >
-              <User className="w-3.5 h-3.5" />
-              <span>Edit Profile</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'personalize'}
-              onClick={() => setActiveTab('personalize')}
-              className={`min-h-[40px] inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                activeTab === 'personalize'
-                  ? 'bg-[#123A57] dark:bg-[#2F6F95] text-white shadow-2xs'
-                  : 'text-[#457B9D] dark:text-[#9CC3D5] hover:text-[#123A57] dark:hover:text-[#EBF5F7]'
-              }`}
-            >
-              <Sliders className="w-3.5 h-3.5" />
-              <span>Personalize Website</span>
-            </button>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => onStartModuleTest(nextPendingLab)}
-            className="min-h-[40px] inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0F2030] hover:border-[#457B9D] dark:hover:border-[#7FD1D8] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer whitespace-nowrap"
-          >
-            <Cpu className="w-3.5 h-3.5 text-[#457B9D] dark:text-[#7FD1D8]" />
-            <span>
-              {completedLabsCount === totalLabsCount
-                ? `Revisit Lab ${nextPendingLab.id}`
-                : `Next Lab: #${nextPendingLab.id} ${nextPendingLab.skillTag}`}
-            </span>
-          </button>
         </div>
+      </section>
 
-        {/* TAB 1: VISUAL PROGRESS & CHARTS */}
-        {activeTab === 'stats' && (
-          <div className="space-y-8 animate-panel-enter">
-            {/* Row 1: Mastery Donut + 5-Axis Radar Chart */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              {/* Chart 1: Dual-Ring Mastery Donut */}
-              <div className="lg:col-span-5 qsb-glass rounded-[24px] p-6 space-y-5">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h3 className="font-display text-lg font-bold text-[#123A57] dark:text-[#EBF5F7]">
-                      Curriculum Mastery
-                    </h3>
-                    <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5]">
-                      Labs (outer ring) and guided chapters (inner ring)
-                    </p>
-                  </div>
-                  <span className="font-mono tabular-nums text-xs font-semibold text-[#123A57] dark:text-[#7FD1D8]">
-                    {combinedMasteryPct}%
-                  </span>
-                </div>
-
-                <div className="flex flex-col sm:flex-row items-center gap-6 py-2">
-                  <div className="relative w-40 h-40 shrink-0 flex items-center justify-center">
-                    <svg viewBox="0 0 160 160" className="w-full h-full -rotate-90" role="img" aria-label={`Curriculum mastery ${combinedMasteryPct}%`}>
-                      {/* Outer track */}
-                      <circle
-                        cx="80"
-                        cy="80"
-                        r={outerR}
-                        fill="none"
-                        strokeWidth="12"
-                        className="stroke-[#E3F0EF] dark:stroke-[#1B344B]"
-                      />
-                      {/* Outer progress (Labs) */}
-                      <circle
-                        cx="80"
-                        cy="80"
-                        r={outerR}
-                        fill="none"
-                        strokeWidth="12"
-                        strokeLinecap="round"
-                        strokeDasharray={outerC}
-                        strokeDashoffset={outerOffset}
-                        className="stroke-[#457B9D] dark:stroke-[#7FD1D8] transition-all duration-500"
-                      />
-                      {/* Inner track */}
-                      <circle
-                        cx="80"
-                        cy="80"
-                        r={innerR}
-                        fill="none"
-                        strokeWidth="10"
-                        className="stroke-[#E3F0EF] dark:stroke-[#1B344B]"
-                      />
-                      {/* Inner progress (Chapters) */}
-                      <circle
-                        cx="80"
-                        cy="80"
-                        r={innerR}
-                        fill="none"
-                        strokeWidth="10"
-                        strokeLinecap="round"
-                        strokeDasharray={innerC}
-                        strokeDashoffset={innerOffset}
-                        className="stroke-[#C7A66A] dark:stroke-[#FFE7A8] transition-all duration-500"
-                      />
-                    </svg>
-                    <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                      <span className="font-mono tabular-nums text-2xl font-bold text-[#123A57] dark:text-[#EBF5F7]">
-                        {combinedMasteryPct}%
-                      </span>
-                      <span className="text-[11px] font-mono text-[#457B9D] dark:text-[#9CC3D5]">
-                        Mastery
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex-1 w-full space-y-3.5 text-xs">
-                    <div className="space-y-1">
-                      <div className="flex items-center justify-between">
-                        <span className="inline-flex items-center gap-2 font-semibold text-[#123A57] dark:text-[#EBF5F7]">
-                          <span className="w-2.5 h-2.5 rounded-xs bg-[#457B9D] dark:bg-[#7FD1D8]" />
-                          Bootcamp Labs
-                        </span>
-                        <span className="font-mono tabular-nums text-[#123A57] dark:text-[#EBF5F7]">
-                          {completedLabsCount}/{totalLabsCount}
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-[#457B9D] dark:text-[#9CC3D5] pl-4">
-                        5/5 unlocks Core Credential · 10/10 unlocks Honors
-                      </p>
-                    </div>
-
-                    <div className="space-y-1">
-                      <div className="flex items-center justify-between">
-                        <span className="inline-flex items-center gap-2 font-semibold text-[#123A57] dark:text-[#EBF5F7]">
-                          <span className="w-2.5 h-2.5 rounded-xs bg-[#C7A66A] dark:bg-[#FFE7A8]" />
-                          Video Chapters
-                        </span>
-                        <span className="font-mono tabular-nums text-[#123A57] dark:text-[#EBF5F7]">
-                          {completedChaptersCount}/{totalChaptersCount}
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-[#457B9D] dark:text-[#9CC3D5] pl-4">
-                        Ruled notes &amp; video lessons completed
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Chart 2: 5-Axis Quantum Skill Radar Graph */}
-              <div className="lg:col-span-7 qsb-glass rounded-[24px] p-6 space-y-4">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <h3 className="font-display text-lg font-bold text-[#123A57] dark:text-[#EBF5F7]">
-                      Quantum Skill Profile
-                    </h3>
-                    <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5]">
-                      Live balance across quantum computing pillars (hover or tap points)
-                    </p>
-                  </div>
-                  {hoveredRadarIdx !== null && (
-                    <span className="text-xs font-mono tabular-nums text-[#123A57] dark:text-[#FFE7A8]">
-                      {radarDomains[hoveredRadarIdx].label}: {radarDomains[hoveredRadarIdx].done}/
-                      {radarDomains[hoveredRadarIdx].total} ({radarDomains[hoveredRadarIdx].pct}%)
+      {/* =====================================================================
+          3. TAB 1: STITCH ASYMMETRIC WORKSPACE + VISUAL CHARTS & GRAPHS
+          ===================================================================== */}
+      {activeTab === 'stats' && (
+        <>
+          <section className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-10">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+              {/* Left 5 Cols: Experience Level & Saved Circuits */}
+              <div className="lg:col-span-5 space-y-8">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
+                      Experience Level
+                    </h2>
+                    <span className="font-mono text-mono-sm text-light-secondary dark:text-pastel-mint">
+                      {(experienceLevel || 'level2').replace('level', 'Level ')}
                     </span>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-                  <div className="md:col-span-6 flex items-center justify-center">
-                    <svg viewBox="0 0 240 240" className="w-full max-w-[250px] overflow-visible" role="img" aria-label="Quantum skill radar chart">
-                      {/* Concentric guide pentagons */}
-                      {[0.25, 0.5, 0.75, 1].map((scale) => {
-                        const ringPts = radarDomains
-                          .map((_, idx) => {
-                            const angle = (-Math.PI / 2) + (idx * 2 * Math.PI) / radarDomains.length;
-                            return `${(radarCenter + Math.cos(angle) * radarMaxR * scale).toFixed(1)},${(
-                              radarCenter +
-                              Math.sin(angle) * radarMaxR * scale
-                            ).toFixed(1)}`;
-                          })
-                          .join(' ');
-                        return (
-                          <polygon
-                            key={scale}
-                            points={ringPts}
-                            fill="none"
-                            strokeWidth="1"
-                            strokeDasharray={scale < 1 ? '3 3' : undefined}
-                            className="stroke-[#CFE3E2] dark:stroke-[#233D54]"
-                          />
-                        );
-                      })}
-
-                      {/* Axis spokes */}
-                      {radarPoints.map((pt, i) => (
-                        <line
-                          key={`axis-${i}`}
-                          x1={radarCenter}
-                          y1={radarCenter}
-                          x2={pt.axisX}
-                          y2={pt.axisY}
-                          strokeWidth="1"
-                          className="stroke-[#CFE3E2] dark:stroke-[#233D54]"
-                        />
-                      ))}
-
-                      {/* Data polygon */}
-                      <polygon
-                        points={radarPolygonString}
-                        strokeWidth="2"
-                        className="fill-[#457B9D]/25 dark:fill-[#7FD1D8]/25 stroke-[#123A57] dark:stroke-[#7FD1D8] transition-all duration-500"
-                      />
-
-                      {/* Vertex nodes + labels */}
-                      {radarPoints.map((pt, i) => (
-                        <g
-                          key={`node-${pt.domain.label}`}
-                          onMouseEnter={() => setHoveredRadarIdx(i)}
-                          onMouseLeave={() => setHoveredRadarIdx(null)}
-                          className="cursor-pointer"
-                        >
-                          <circle
-                            cx={pt.x}
-                            cy={pt.y}
-                            r={hoveredRadarIdx === i ? 6 : 4.5}
-                            className="fill-[#C7A66A] dark:fill-[#FFE7A8] stroke-white dark:stroke-[#08131E] stroke-2 transition-all"
-                          />
-                          <text
-                            x={pt.labelX}
-                            y={pt.labelY}
-                            textAnchor="middle"
-                            dominantBaseline="middle"
-                            className="text-[10px] font-sans font-semibold fill-[#123A57] dark:fill-[#EBF5F7]"
-                          >
-                            {pt.domain.label}
-                          </text>
-                        </g>
-                      ))}
-                    </svg>
                   </div>
 
-                  {/* Clean tabular bar readout next to radar */}
-                  <div className="md:col-span-6 space-y-3">
-                    {radarDomains.map((d, idx) => (
+                  <div className="divide-y divide-light-outline-variant dark:divide-dark-outline-variant border-y border-light-outline-variant dark:border-dark-outline-variant">
+                    {EXPERIENCE_OPTIONS.map((opt) => {
+                      const active = (experienceLevel || 'level2') === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => onChangeExperienceLevel(opt.id)}
+                          className={`w-full text-left py-3 px-2.5 flex items-center justify-between gap-3 transition-colors cursor-pointer ${
+                            active
+                              ? 'bg-light-surface-container-low dark:bg-dark-surface-container'
+                              : 'hover:bg-light-surface-container-low/50 dark:hover:bg-dark-surface-container/50'
+                          }`}
+                        >
+                          <div>
+                            <div className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+                              {opt.label}
+                            </div>
+                            <div className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                              {opt.desc}
+                            </div>
+                          </div>
+                          <span
+                            className={`font-mono text-mono-sm ${
+                              active
+                                ? 'text-light-primary dark:text-pastel-mint'
+                                : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'
+                            }`}
+                          >
+                            {active ? '✓' : '○'}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Saved Circuit Snapshots */}
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
+                      Saved Circuit Snapshots
+                    </h2>
+                    <a
+                      href="/studio"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate('/studio');
+                      }}
+                      className="font-mono text-mono-sm text-light-secondary dark:text-pastel-sky hover:underline"
+                    >
+                      New Circuit →
+                    </a>
+                  </div>
+
+                  <div className="divide-y divide-light-outline-variant dark:divide-dark-outline-variant border-y border-light-outline-variant dark:border-dark-outline-variant">
+                    {SAVED_SNAPSHOTS.map((snap) => (
                       <div
-                        key={d.label}
-                        onMouseEnter={() => setHoveredRadarIdx(idx)}
-                        onMouseLeave={() => setHoveredRadarIdx(null)}
-                        className="space-y-1 cursor-default"
+                        key={snap.title}
+                        className="py-3 flex items-center justify-between gap-3"
                       >
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="font-medium text-[#123A57] dark:text-[#EBF5F7]">
-                            {d.label}
-                          </span>
-                          <span className="font-mono tabular-nums text-[11px] text-[#457B9D] dark:text-[#9CC3D5]">
-                            {d.done}/{d.total} · {d.pct}%
-                          </span>
+                        <div>
+                          <div className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+                            {snap.title}
+                          </div>
+                          <div className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                            {snap.meta}
+                          </div>
                         </div>
-                        <div className="h-2 rounded-full bg-[#E3F0EF] dark:bg-[#193349] overflow-hidden">
-                          <div
-                            className="h-full rounded-full bg-[#457B9D] dark:bg-[#7FD1D8] transition-all duration-500"
-                            style={{ width: `${Math.max(d.pct > 0 ? 6 : 0, d.pct)}%` }}
-                          />
-                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const mod =
+                              BOOTCAMP_MODULES.find((m) => m.id === snap.modId) ||
+                              BOOTCAMP_MODULES[0];
+                            onStartModuleTest(mod);
+                          }}
+                          className="font-mono text-mono-sm text-light-secondary dark:text-pastel-mint hover:underline cursor-pointer"
+                        >
+                          Open →
+                        </button>
                       </div>
                     ))}
                   </div>
                 </div>
               </div>
-            </div>
 
-            {/* Row 2: 14-Day Learning Activity Bar Chart */}
-            <div className="qsb-glass rounded-[24px] p-6 space-y-5">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <Activity className="w-4 h-4 text-[#457B9D] dark:text-[#7FD1D8]" />
-                    <h3 className="font-display text-lg font-bold text-[#123A57] dark:text-[#EBF5F7]">
-                      14-Day Learning Activity
-                    </h3>
-                  </div>
-                  <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5] mt-0.5">
-                    Chapters completed, verifier runs, and circuit practice over the past two weeks
+              {/* Right 7 Cols: Device Credentials & Certificate Preview */}
+              <div
+                id="credentials-section"
+                className="lg:col-span-7 lg:border-l lg:border-light-outline-variant lg:dark:border-dark-outline-variant lg:pl-8 space-y-6"
+              >
+                <div className="space-y-1">
+                  <span className="font-mono text-mono-sm uppercase tracking-wider text-light-secondary dark:text-pastel-peach">
+                    Verified in Browser
+                  </span>
+                  <h2 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
+                    Device Credentials
+                  </h2>
+                  <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    Complete verified labs and video lessons to unlock printable browser-signed
+                    credentials under your name.
                   </p>
                 </div>
 
-                <div className="flex items-center gap-4 text-xs font-mono tabular-nums text-[#457B9D] dark:text-[#9CC3D5]">
-                  <span>14-day total: <strong className="text-[#123A57] dark:text-[#EBF5F7]">{total14DayActions}</strong></span>
-                  <span aria-hidden="true">·</span>
-                  <span>
-                    Target line: <strong className="text-[#C7A66A] dark:text-[#FFE7A8]">{profilePrefs.weeklyGoalLabs}</strong>/day
+                {/* Credential Tracks (Hairline-divided) */}
+                <div className="divide-y divide-light-outline-variant dark:divide-dark-outline-variant border-y border-light-outline-variant dark:border-dark-outline-variant">
+                  <div className="py-5 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5">
+                        <span className="w-8 h-8 rounded-full bg-pastel-mint text-on-pastel flex items-center justify-center">
+                          <Verified className="w-4 h-4" />
+                        </span>
+                        <div>
+                          <div className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
+                            Foundations Quantum Credential
+                          </div>
+                          <div className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                            Requires Labs 1–5 + Core Lessons
+                          </div>
+                        </div>
+                      </div>
+                      <span className="font-mono text-mono-sm px-3 py-1 rounded-full bg-pastel-butter text-on-pastel tabular-nums">
+                        {foundationsCount} / 5 Labs
+                      </span>
+                    </div>
+                    <div className="w-full h-2 rounded-full bg-light-surface-container dark:bg-dark-surface-container-high overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-pastel-mint transition-all duration-300"
+                        style={{ width: `${(foundationsCount / 5) * 100}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="py-5 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5">
+                        <span className="w-8 h-8 rounded-full bg-pastel-lilac text-on-pastel flex items-center justify-center">
+                          <Award className="w-4 h-4" />
+                        </span>
+                        <div>
+                          <div className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
+                            Advanced Engineering Credential
+                          </div>
+                          <div className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                            Requires All 10 Labs + Full Path
+                          </div>
+                        </div>
+                      </div>
+                      <span className="font-mono text-mono-sm px-3 py-1 rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+                        {completedLabsCount} / {totalLabsCount} Labs
+                      </span>
+                    </div>
+                    <div className="w-full h-2 rounded-full bg-light-surface-container dark:bg-dark-surface-container-high overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-pastel-lilac transition-all duration-300"
+                        style={{ width: `${(completedLabsCount / totalLabsCount) * 100}%` }}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Credential Preview Strip */}
+                <div className="border-l-4 border-pastel-mint pl-5 py-2 space-y-2">
+                  <span className="font-mono text-mono-sm uppercase tracking-wider text-light-secondary dark:text-pastel-mint">
+                    Certificate Preview
                   </span>
+                  <div className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
+                    Issued to: {displayName}
+                  </div>
+                  <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    Device ID {deviceRecord.deviceId} · Verified locally in browser · Continue in the
+                    10-Lab Bootcamp to unlock your printable credential.
+                  </p>
+                  <div className="pt-1 flex flex-wrap items-center gap-4">
+                    <button
+                      type="button"
+                      onClick={() => onStartModuleTest(nextPendingLab)}
+                      className="inline-flex items-center gap-1.5 font-label text-label-md text-light-primary dark:text-pastel-mint hover:underline cursor-pointer"
+                    >
+                      <span>Continue Lab {String(nextPendingLab.id).padStart(2, '0')} →</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={onOpenCertificate}
+                      className="inline-flex items-center gap-1.5 font-label text-label-md text-light-secondary dark:text-pastel-sky hover:underline cursor-pointer"
+                    >
+                      <span>Open Full Certificate →</span>
+                    </button>
+                  </div>
                 </div>
               </div>
+            </div>
+          </section>
 
-              <div className="relative pt-2">
-                <svg
-                  viewBox="0 0 700 180"
-                  className="w-full h-44 sm:h-48 overflow-visible"
-                  role="img"
-                  aria-label="14-day learning activity bar chart"
-                >
-                  {/* Y-axis horizontal reference lines */}
-                  {[0, 0.5, 1].map((frac) => {
-                    const y = 142 - frac * 116;
-                    const val = Math.round(maxDailyCount * frac);
-                    return (
-                      <g key={frac}>
-                        <line
-                          x1="28"
-                          y1={y}
-                          x2="692"
-                          y2={y}
-                          strokeWidth="1"
-                          strokeDasharray={frac > 0 ? '4 4' : undefined}
-                          className="stroke-[#CFE3E2] dark:stroke-[#233D54]"
-                        />
-                        <text
-                          x="20"
-                          y={y + 3}
-                          textAnchor="end"
-                          className="text-[10px] font-mono fill-[#457B9D] dark:fill-[#9CC3D5]"
-                        >
-                          {val}
-                        </text>
-                      </g>
-                    );
-                  })}
+          {/* VISUAL PROGRESS CHARTS & GRAPHS BAND */}
+          <section className="border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/40 dark:bg-dark-surface-container-low/40 py-10">
+            <div className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl space-y-10">
+              {/* Row 1: Mastery Donut + 5-Axis Radar Chart */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+                {/* Chart 1: Dual-Ring Mastery Donut */}
+                <div className="lg:col-span-5 space-y-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <h3 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
+                        Curriculum Mastery
+                      </h3>
+                      <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                        Labs (outer) &amp; guided chapters (inner)
+                      </p>
+                    </div>
+                    <span className="font-mono tabular-nums text-mono-sm font-bold text-light-secondary dark:text-pastel-mint">
+                      {combinedMasteryPct}%
+                    </span>
+                  </div>
 
-                  {/* Target reference line */}
-                  {(() => {
-                    const goalRatio = Math.min(1, profilePrefs.weeklyGoalLabs / maxDailyCount);
-                    const goalY = 142 - goalRatio * 116;
-                    return (
-                      <line
-                        x1="28"
-                        y1={goalY}
-                        x2="692"
-                        y2={goalY}
-                        strokeWidth="1.25"
-                        strokeDasharray="6 4"
-                        className="stroke-[#C7A66A] dark:stroke-[#DFBF84]"
-                      />
-                    );
-                  })()}
-
-                  {/* Bars */}
-                  {activitySeries.map((day, idx) => {
-                    const colWidth = 656 / 14;
-                    const barW = 28;
-                    const barX = 34 + idx * colWidth + (colWidth - barW) / 2;
-                    const rawH = (day.count / maxDailyCount) * 116;
-                    const barH = day.count > 0 ? Math.max(8, rawH) : 3;
-                    const barY = 142 - barH;
-                    const isHovered = hoveredBarIdx === idx;
-
-                    return (
-                      <g
-                        key={day.iso}
-                        onMouseEnter={() => setHoveredBarIdx(idx)}
-                        onMouseLeave={() => setHoveredBarIdx(null)}
-                        className="cursor-pointer"
+                  <div className="flex flex-col sm:flex-row items-center gap-6 py-2">
+                    <div className="relative w-40 h-40 shrink-0 flex items-center justify-center">
+                      <svg
+                        viewBox="0 0 160 160"
+                        className="w-full h-full -rotate-90"
+                        role="img"
+                        aria-label={`Curriculum mastery ${combinedMasteryPct}%`}
                       >
-                        <rect
-                          x={barX}
-                          y={barY}
-                          width={barW}
-                          height={barH}
-                          rx={5}
-                          className={`transition-all duration-200 ${
-                            day.count === 0
-                              ? 'fill-[#CFE3E2]/60 dark:fill-[#1D3549]'
-                              : day.isToday
-                              ? 'fill-[#C7A66A] dark:fill-[#FFE7A8]'
-                              : isHovered
-                              ? 'fill-[#123A57] dark:fill-[#7FD1D8]'
-                              : 'fill-[#457B9D] dark:fill-[#3B82AC]'
-                          }`}
+                        <circle
+                          cx="80"
+                          cy="80"
+                          r={outerR}
+                          fill="none"
+                          strokeWidth="12"
+                          className="stroke-light-outline-variant dark:stroke-dark-surface-container-high"
                         />
-                        {(idx % 2 === 0 || day.isToday || isHovered) && (
-                          <text
-                            x={barX + barW / 2}
-                            y="162"
-                            textAnchor="middle"
-                            className={`text-[10px] font-mono ${
-                              day.isToday
-                                ? 'font-bold fill-[#123A57] dark:fill-[#FFE7A8]'
-                                : 'fill-[#457B9D] dark:fill-[#9CC3D5]'
-                            }`}
+                        <circle
+                          cx="80"
+                          cy="80"
+                          r={outerR}
+                          fill="none"
+                          strokeWidth="12"
+                          strokeLinecap="round"
+                          strokeDasharray={outerC}
+                          strokeDashoffset={outerOffset}
+                          className="stroke-pastel-mint transition-all duration-500"
+                        />
+                        <circle
+                          cx="80"
+                          cy="80"
+                          r={innerR}
+                          fill="none"
+                          strokeWidth="10"
+                          className="stroke-light-outline-variant dark:stroke-dark-surface-container-high"
+                        />
+                        <circle
+                          cx="80"
+                          cy="80"
+                          r={innerR}
+                          fill="none"
+                          strokeWidth="10"
+                          strokeLinecap="round"
+                          strokeDasharray={innerC}
+                          strokeDashoffset={innerOffset}
+                          className="stroke-pastel-butter transition-all duration-500"
+                        />
+                      </svg>
+                      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                        <span className="font-mono tabular-nums text-2xl font-bold text-light-on-surface dark:text-dark-on-surface">
+                          {combinedMasteryPct}%
+                        </span>
+                        <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                          Mastery
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex-1 w-full space-y-3 text-xs">
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between">
+                          <span className="inline-flex items-center gap-2 font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+                            <span className="w-2.5 h-2.5 rounded-full bg-pastel-mint" />
+                            Bootcamp Labs
+                          </span>
+                          <span className="font-mono tabular-nums">
+                            {completedLabsCount}/{totalLabsCount}
+                          </span>
+                        </div>
+                        <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant pl-4">
+                          5/5 Core · 10/10 Honors
+                        </p>
+                      </div>
+
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between">
+                          <span className="inline-flex items-center gap-2 font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+                            <span className="w-2.5 h-2.5 rounded-full bg-pastel-butter" />
+                            Video Chapters
+                          </span>
+                          <span className="font-mono tabular-nums">
+                            {completedChaptersCount}/{totalChaptersCount}
+                          </span>
+                        </div>
+                        <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant pl-4">
+                          Video lessons &amp; ruled notes
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Chart 2: 5-Axis Quantum Skill Radar Graph */}
+                <div className="lg:col-span-7 lg:border-l lg:border-light-outline-variant lg:dark:border-dark-outline-variant lg:pl-8 space-y-4">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <h3 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
+                        Quantum Skill Profile
+                      </h3>
+                      <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                        Live balance across quantum pillars
+                      </p>
+                    </div>
+                    {hoveredRadarIdx !== null && (
+                      <span className="font-mono tabular-nums text-mono-sm text-light-secondary dark:text-pastel-butter">
+                        {radarDomains[hoveredRadarIdx].label}: {radarDomains[hoveredRadarIdx].done}/
+                        {radarDomains[hoveredRadarIdx].total} ({radarDomains[hoveredRadarIdx].pct}%)
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                    <div className="md:col-span-6 flex items-center justify-center">
+                      <svg
+                        viewBox="0 0 240 240"
+                        className="w-full max-w-[240px] overflow-visible"
+                        role="img"
+                        aria-label="Quantum skill radar chart"
+                      >
+                        {[0.25, 0.5, 0.75, 1].map((scale) => {
+                          const ringPts = radarDomains
+                            .map((_, idx) => {
+                              const angle =
+                                -Math.PI / 2 + (idx * 2 * Math.PI) / radarDomains.length;
+                              return `${(radarCenter + Math.cos(angle) * radarMaxR * scale).toFixed(1)},${(
+                                radarCenter +
+                                Math.sin(angle) * radarMaxR * scale
+                              ).toFixed(1)}`;
+                            })
+                            .join(' ');
+                          return (
+                            <polygon
+                              key={scale}
+                              points={ringPts}
+                              fill="none"
+                              strokeWidth="1"
+                              strokeDasharray={scale < 1 ? '3 3' : undefined}
+                              className="stroke-light-outline-variant dark:stroke-dark-outline-variant"
+                            />
+                          );
+                        })}
+
+                        {radarPoints.map((pt, i) => (
+                          <line
+                            key={`axis-${i}`}
+                            x1={radarCenter}
+                            y1={radarCenter}
+                            x2={pt.axisX}
+                            y2={pt.axisY}
+                            strokeWidth="1"
+                            className="stroke-light-outline-variant dark:stroke-dark-outline-variant"
+                          />
+                        ))}
+
+                        <polygon
+                          points={radarPolygonString}
+                          strokeWidth="2"
+                          className="fill-pastel-sky/30 stroke-pastel-mint transition-all duration-500"
+                        />
+
+                        {radarPoints.map((pt, i) => (
+                          <g
+                            key={`node-${pt.domain.label}`}
+                            onMouseEnter={() => setHoveredRadarIdx(i)}
+                            onMouseLeave={() => setHoveredRadarIdx(null)}
+                            className="cursor-pointer"
                           >
-                            {day.isToday ? 'Today' : day.label}
-                          </text>
-                        )}
-                        {isHovered && (
-                          <g>
-                            <rect
-                              x={Math.min(620, Math.max(30, barX - 24))}
-                              y={Math.max(4, barY - 28)}
-                              width="84"
-                              height="22"
-                              rx="6"
-                              className="fill-[#123A57] dark:fill-[#EBF5F7]"
+                            <circle
+                              cx={pt.x}
+                              cy={pt.y}
+                              r={hoveredRadarIdx === i ? 6 : 4.5}
+                              className="fill-pastel-butter stroke-light-surface dark:stroke-dark-surface stroke-2 transition-all"
                             />
                             <text
-                              x={Math.min(662, Math.max(72, barX + 18))}
-                              y={Math.max(18, barY - 14)}
+                              x={pt.labelX}
+                              y={pt.labelY}
                               textAnchor="middle"
-                              className="text-[10px] font-mono font-bold fill-white dark:fill-[#08131E]"
+                              dominantBaseline="middle"
+                              className="text-[10px] font-label font-semibold fill-light-on-surface dark:fill-dark-on-surface"
                             >
-                              {day.label}: {day.count}
+                              {pt.domain.label}
                             </text>
                           </g>
-                        )}
-                      </g>
+                        ))}
+                      </svg>
+                    </div>
+
+                    <div className="md:col-span-6 space-y-3">
+                      {radarDomains.map((d, idx) => (
+                        <div
+                          key={d.label}
+                          onMouseEnter={() => setHoveredRadarIdx(idx)}
+                          onMouseLeave={() => setHoveredRadarIdx(null)}
+                          className="space-y-1 cursor-default"
+                        >
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+                              {d.label}
+                            </span>
+                            <span className="font-mono tabular-nums text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                              {d.done}/{d.total} · {d.pct}%
+                            </span>
+                          </div>
+                          <div className="h-2 rounded-full bg-light-surface-container dark:bg-dark-surface-container-high overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-pastel-sky transition-all duration-500"
+                              style={{ width: `${Math.max(d.pct > 0 ? 6 : 0, d.pct)}%` }}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 2: 14-Day Learning Activity Bar Chart */}
+              <div className="pt-8 border-t border-light-outline-variant dark:border-dark-outline-variant space-y-5">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <Activity className="w-4 h-4 text-light-secondary dark:text-pastel-mint" />
+                      <h3 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
+                        14-Day Learning Activity
+                      </h3>
+                    </div>
+                    <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">
+                      Chapters completed, verifier runs, and circuit practice over two weeks
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-4 font-mono text-mono-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    <span>
+                      14-day total:{' '}
+                      <strong className="text-light-on-surface dark:text-dark-on-surface">
+                        {total14DayActions}
+                      </strong>
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>
+                      Target: <strong className="text-pastel-butter">{profilePrefs.weeklyGoalLabs}</strong>/day
+                    </span>
+                  </div>
+                </div>
+
+                <div className="relative pt-2">
+                  <svg
+                    viewBox="0 0 700 180"
+                    className="w-full h-44 sm:h-48 overflow-visible"
+                    role="img"
+                    aria-label="14-day learning activity bar chart"
+                  >
+                    {[0, 0.5, 1].map((frac) => {
+                      const y = 142 - frac * 116;
+                      const val = Math.round(maxDailyCount * frac);
+                      return (
+                        <g key={frac}>
+                          <line
+                            x1="28"
+                            y1={y}
+                            x2="692"
+                            y2={y}
+                            strokeWidth="1"
+                            strokeDasharray={frac > 0 ? '4 4' : undefined}
+                            className="stroke-light-outline-variant dark:stroke-dark-outline-variant"
+                          />
+                          <text
+                            x="20"
+                            y={y + 3}
+                            textAnchor="end"
+                            className="text-[10px] font-mono fill-light-on-surface-variant dark:fill-dark-on-surface-variant"
+                          >
+                            {val}
+                          </text>
+                        </g>
+                      );
+                    })}
+
+                    {(() => {
+                      const goalRatio = Math.min(1, profilePrefs.weeklyGoalLabs / maxDailyCount);
+                      const goalY = 142 - goalRatio * 116;
+                      return (
+                        <line
+                          x1="28"
+                          y1={goalY}
+                          x2="692"
+                          y2={goalY}
+                          strokeWidth="1.25"
+                          strokeDasharray="6 4"
+                          className="stroke-pastel-butter"
+                        />
+                      );
+                    })()}
+
+                    {activitySeries.map((day, idx) => {
+                      const colWidth = 656 / 14;
+                      const barW = 28;
+                      const barX = 34 + idx * colWidth + (colWidth - barW) / 2;
+                      const rawH = (day.count / maxDailyCount) * 116;
+                      const barH = day.count > 0 ? Math.max(8, rawH) : 3;
+                      const barY = 142 - barH;
+                      const isHovered = hoveredBarIdx === idx;
+
+                      return (
+                        <g
+                          key={day.iso}
+                          onMouseEnter={() => setHoveredBarIdx(idx)}
+                          onMouseLeave={() => setHoveredBarIdx(null)}
+                          className="cursor-pointer"
+                        >
+                          <rect
+                            x={barX}
+                            y={barY}
+                            width={barW}
+                            height={barH}
+                            rx={5}
+                            className={`transition-all duration-200 ${
+                              day.count === 0
+                                ? 'fill-light-outline-variant/60 dark:fill-dark-surface-container-high'
+                                : day.isToday
+                                ? 'fill-pastel-butter'
+                                : isHovered
+                                ? 'fill-pastel-mint'
+                                : 'fill-pastel-sky'
+                            }`}
+                          />
+                          {(idx % 2 === 0 || day.isToday || isHovered) && (
+                            <text
+                              x={barX + barW / 2}
+                              y="162"
+                              textAnchor="middle"
+                              className={`text-[10px] font-mono ${
+                                day.isToday
+                                  ? 'font-bold fill-light-primary dark:fill-pastel-butter'
+                                  : 'fill-light-on-surface-variant dark:fill-dark-on-surface-variant'
+                              }`}
+                            >
+                              {day.isToday ? 'Today' : day.label}
+                            </text>
+                          )}
+                          {isHovered && (
+                            <g>
+                              <rect
+                                x={Math.min(620, Math.max(30, barX - 24))}
+                                y={Math.max(4, barY - 28)}
+                                width="84"
+                                height="22"
+                                rx="6"
+                                className="fill-light-primary dark:fill-pastel-mint"
+                              />
+                              <text
+                                x={Math.min(662, Math.max(72, barX + 18))}
+                                y={Math.max(18, barY - 14)}
+                                textAnchor="middle"
+                                className="text-[10px] font-mono font-bold fill-white dark:fill-on-pastel"
+                              >
+                                {day.label}: {day.count}
+                              </text>
+                            </g>
+                          )}
+                        </g>
+                      );
+                    })}
+                  </svg>
+                </div>
+              </div>
+
+              {/* Row 3: 10-Lab Milestone Completion Grid */}
+              <div className="pt-8 border-t border-light-outline-variant dark:border-dark-outline-variant space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h3 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
+                      Milestone Completion Map
+                    </h3>
+                    <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      Click any bootcamp lab to open and verify it inside Circuit Studio
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('/labs')}
+                    className="font-mono text-mono-sm text-light-secondary dark:text-pastel-mint hover:underline cursor-pointer"
+                  >
+                    View Full Bootcamp →
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                  {BOOTCAMP_MODULES.map((mod) => {
+                    const passed = deviceRecord.completedModules.includes(mod.id);
+                    return (
+                      <button
+                        key={mod.id}
+                        type="button"
+                        onClick={() => onStartModuleTest(mod)}
+                        className={`text-left p-3.5 rounded-xl border transition-all cursor-pointer ${
+                          passed
+                            ? 'bg-pastel-mint/20 border-pastel-mint'
+                            : 'bg-light-surface-container-lowest dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant hover:border-pastel-sky'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between font-mono text-mono-sm mb-1">
+                          <span className="text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                            Lab {String(mod.id).padStart(2, '0')}
+                          </span>
+                          {passed ? (
+                            <span className="inline-flex items-center gap-1 font-bold text-light-secondary dark:text-pastel-mint">
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              Done
+                            </span>
+                          ) : (
+                            <span className="text-light-secondary dark:text-pastel-sky">Open</span>
+                          )}
+                        </div>
+                        <div className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface line-clamp-1">
+                          {mod.skillTag}
+                        </div>
+                      </button>
                     );
                   })}
-                </svg>
-              </div>
-            </div>
-
-            {/* Row 3: Track Breakdown & Milestone Matrix */}
-            <div className="qsb-glass rounded-[24px] p-6 space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h3 className="font-display text-lg font-bold text-[#123A57] dark:text-[#EBF5F7]">
-                    Milestone Completion Map
-                  </h3>
-                  <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5]">
-                    Click any bootcamp lab below to open and verify it inside Circuit Studio
-                  </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('/labs')}
-                  className="text-xs font-semibold text-[#457B9D] dark:text-[#7FD1D8] hover:underline cursor-pointer"
-                >
-                  View Full Bootcamp &rarr;
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-                {BOOTCAMP_MODULES.map((mod) => {
-                  const passed = deviceRecord.completedModules.includes(mod.id);
-                  return (
-                    <button
-                      key={mod.id}
-                      type="button"
-                      onClick={() => onStartModuleTest(mod)}
-                      className={`text-left p-3.5 rounded-xl border transition-all cursor-pointer ${
-                        passed
-                          ? 'bg-[#A8DADC]/20 dark:bg-[#16364D] border-[#457B9D]/45 dark:border-[#7FD1D8]/50'
-                          : 'bg-white/80 dark:bg-[#0B1826] border-[#CFE3E2] dark:border-[#233D54] hover:border-[#457B9D] dark:hover:border-[#7FD1D8]'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between text-[11px] font-mono mb-1">
-                        <span className="text-[#457B9D] dark:text-[#9CC3D5]">Lab {mod.id}</span>
-                        {passed ? (
-                          <span className="inline-flex items-center gap-1 font-bold text-[#123A57] dark:text-[#7FD1D8]">
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                            Done
-                          </span>
-                        ) : (
-                          <span className="text-[#457B9D]/80 dark:text-[#9CC3D5]/70">Open</span>
-                        )}
-                      </div>
-                      <div className="text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] line-clamp-1">
-                        {mod.skillTag}
-                      </div>
-                    </button>
-                  );
-                })}
               </div>
             </div>
-          </div>
-        )}
+          </section>
+        </>
+      )}
 
-        {/* TAB 2: EDIT PROFILE */}
-        {activeTab === 'edit' && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start animate-panel-enter">
-            <form
-              onSubmit={handleSaveProfileForm}
-              className="lg:col-span-7 qsb-glass rounded-[24px] p-6 sm:p-8 space-y-5"
-            >
+      {/* =====================================================================
+          TAB 2: EDIT PROFILE
+          ===================================================================== */}
+      {activeTab === 'edit' && (
+        <section className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start animate-panel-enter">
+            <form onSubmit={handleSaveProfileForm} className="lg:col-span-7 space-y-6">
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <h3 className="font-display text-xl font-bold text-[#123A57] dark:text-[#EBF5F7]">
+                  <h2 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
                     Learner Identity Details
-                  </h3>
-                  <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5] mt-0.5">
-                    Your name updates across your Profile, top navigation badge, and printable Device Certificates.
+                  </h2>
+                  <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">
+                    Updates across your Profile, top bar, and printable Device Certificates.
                   </p>
                 </div>
                 {profileSavedBanner && (
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#1B7A5C] dark:text-[#6EE7B7] animate-success-pop">
+                  <span className="inline-flex items-center gap-1 font-mono text-mono-sm text-light-secondary dark:text-pastel-mint">
                     <Check className="w-4 h-4" />
                     <span>Saved</span>
                   </span>
@@ -1022,7 +1280,7 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
                 <div className="space-y-1.5">
                   <label
                     htmlFor="qsb-profile-name"
-                    className="block text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]"
+                    className="block font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface"
                   >
                     Display &amp; Certificate Name
                   </label>
@@ -1032,15 +1290,15 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
                     maxLength={48}
                     value={draftName}
                     onChange={(e) => setDraftName(e.target.value)}
-                    placeholder="Enter your name..."
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] text-sm text-[#123A57] dark:text-[#EBF5F7] placeholder:text-[#457B9D]/60 dark:placeholder:text-[#9CC3D5]/60 focus:outline-none focus:border-[#457B9D] dark:focus:border-[#7FD1D8]"
+                    placeholder="B P K Siddharth"
+                    className="w-full px-3.5 py-2.5 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:border-pastel-mint"
                   />
                 </div>
 
                 <div className="space-y-1.5">
                   <label
                     htmlFor="qsb-profile-org"
-                    className="block text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]"
+                    className="block font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface"
                   >
                     School / Class / Organization
                   </label>
@@ -1051,13 +1309,13 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
                     value={draftOrg}
                     onChange={(e) => setDraftOrg(e.target.value)}
                     placeholder="e.g. Class 11 Science · Independent"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] text-sm text-[#123A57] dark:text-[#EBF5F7] placeholder:text-[#457B9D]/60 dark:placeholder:text-[#9CC3D5]/60 focus:outline-none focus:border-[#457B9D] dark:focus:border-[#7FD1D8]"
+                    className="w-full px-3.5 py-2.5 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:border-pastel-mint"
                   />
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <span className="block text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]">
+              <div className="space-y-2">
+                <span className="block font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface">
                   Learning Role
                 </span>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -1066,10 +1324,10 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
                       key={role}
                       type="button"
                       onClick={() => setDraftRole(role)}
-                      className={`py-2 px-3 rounded-xl border text-xs font-semibold cursor-pointer transition-colors ${
+                      className={`py-2 px-3 rounded-full border font-label text-label-md cursor-pointer transition-colors ${
                         draftRole === role
-                          ? 'bg-[#123A57] dark:bg-[#2F6F95] border-[#123A57] dark:border-[#7FD1D8] text-white'
-                          : 'bg-white dark:bg-[#0B1826] border-[#CFE3E2] dark:border-[#233D54] text-[#123A57] dark:text-[#EBF5F7] hover:border-[#457B9D]'
+                          ? 'bg-pastel-mint border-pastel-mint text-on-pastel'
+                          : 'bg-light-surface-container-lowest dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-pastel-sky'
                       }`}
                     >
                       {role}
@@ -1081,9 +1339,9 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
               <div className="space-y-1.5">
                 <label
                   htmlFor="qsb-profile-bio"
-                  className="block text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]"
+                  className="block font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface"
                 >
-                  Personal Learning Goal / Note
+                  Personal Learning Goal / Bio
                 </label>
                 <textarea
                   id="qsb-profile-bio"
@@ -1092,40 +1350,40 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
                   value={draftBio}
                   onChange={(e) => setDraftBio(e.target.value)}
                   placeholder="e.g. Exploring Bell pairs and quantum algorithms before university..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] text-sm text-[#123A57] dark:text-[#EBF5F7] placeholder:text-[#457B9D]/60 dark:placeholder:text-[#9CC3D5]/60 focus:outline-none focus:border-[#457B9D] dark:focus:border-[#7FD1D8]"
+                  className="w-full px-3.5 py-2.5 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:border-pastel-mint"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
                 <div className="space-y-2">
-                  <span className="block text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]">
-                    Avatar Badge Color
+                  <span className="block font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface">
+                    Avatar Pastel Badge
                   </span>
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2.5">
                     {AVATAR_STYLE_OPTIONS.map((opt) => (
                       <button
                         key={opt.id}
                         type="button"
                         onClick={() => setDraftAvatarStyle(opt.id)}
                         title={opt.label}
-                        className={`w-9 h-9 rounded-xl font-display text-xs font-bold flex items-center justify-center cursor-pointer transition-transform ${
+                        className={`w-10 h-10 rounded-full font-headline text-xs font-bold flex items-center justify-center cursor-pointer transition-transform ${
                           opt.bgClass
                         } ${
                           draftAvatarStyle === opt.id
-                            ? 'ring-2 ring-offset-2 ring-[#123A57] dark:ring-[#7FD1D8] dark:ring-offset-[#0B1826] scale-105'
+                            ? 'ring-2 ring-offset-2 ring-light-primary dark:ring-pastel-mint dark:ring-offset-dark-surface scale-105'
                             : 'opacity-80 hover:opacity-100'
                         }`}
                       >
-                        {getInitialsFromName(draftName || 'Quantum Explorer')}
+                        {getInitialsFromName(draftName || 'B P K Siddharth')}
                       </button>
                     ))}
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]">
+                  <div className="flex items-center justify-between font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface">
                     <span className="inline-flex items-center gap-1.5">
-                      <Target className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#FFE7A8]" />
+                      <Target className="w-3.5 h-3.5 text-pastel-butter" />
                       <span>Daily Target Events</span>
                     </span>
                     <span className="font-bold tabular-nums">{draftWeeklyGoal} / day</span>
@@ -1136,15 +1394,15 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
                     max={10}
                     value={draftWeeklyGoal}
                     onChange={(e) => setDraftWeeklyGoal(Number(e.target.value))}
-                    className="w-full accent-[#457B9D] dark:accent-[#7FD1D8] cursor-pointer"
+                    className="w-full accent-pastel-mint cursor-pointer"
                   />
                 </div>
               </div>
 
-              <div className="pt-2 flex flex-wrap items-center gap-3">
+              <div className="pt-2">
                 <button
                   type="submit"
-                  className="qsb-btn-press min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] hover:bg-[#457B9D] dark:hover:bg-[#3B82AC] text-white text-sm font-bold cursor-pointer"
+                  className="min-h-10 inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-md hover:opacity-90 cursor-pointer"
                 >
                   <Check className="w-4 h-4" />
                   <span>Save Profile Changes</span>
@@ -1152,60 +1410,64 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
               </div>
             </form>
 
-            {/* Right: Live Certificate & Transcript Preview */}
-            <aside className="lg:col-span-5 qsb-glass rounded-[24px] p-6 space-y-5">
+            {/* Right 5 Cols: Live Certificate Preview */}
+            <aside className="lg:col-span-5 lg:border-l lg:border-light-outline-variant lg:dark:border-dark-outline-variant lg:pl-8 space-y-5">
               <div className="space-y-1">
-                <span className="text-xs font-mono text-[#457B9D] dark:text-[#7FD1D8]">
+                <span className="font-mono text-mono-sm uppercase tracking-wider text-light-secondary dark:text-pastel-sky">
                   Live Credential Preview
                 </span>
-                <h3 className="font-display text-lg font-bold text-[#123A57] dark:text-[#EBF5F7]">
+                <h3 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
                   How Your Name Appears
                 </h3>
               </div>
 
-              <div className="rounded-2xl border-2 border-dashed border-[#CFE3E2] dark:border-[#2A4964] bg-white/85 dark:bg-[#0B1826] p-6 text-center space-y-3">
-                <p className="text-[11px] font-mono uppercase tracking-wider text-[#457B9D] dark:text-[#9CC3D5]">
+              <div className="border-l-4 border-pastel-mint pl-5 py-3 space-y-2.5 bg-light-surface-container-low/50 dark:bg-dark-surface-container-low/50 rounded-r-xl">
+                <p className="font-mono text-mono-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
                   Certificate of Quantum Mastery
                 </p>
-                <div className="font-display text-2xl font-bold text-[#123A57] dark:text-[#EBF5F7] border-b border-[#A8DADC] dark:border-[#233D54] pb-2">
+                <div className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface border-b border-light-outline-variant dark:border-dark-outline-variant pb-2">
                   {formatCertificateHolderName(draftName)}
                 </div>
-                <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5]">
+                <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
                   {completedLabsCount >= 5
                     ? `Verified Credential ID: ${deviceRecord.credentialId}`
-                    : `${Math.max(0, 5 - completedLabsCount)} more core labs to unlock credential`}
+                    : `${Math.max(0, 5 - completedLabsCount)} more core labs to unlock Foundations credential`}
                 </p>
               </div>
 
               <button
                 type="button"
                 onClick={onOpenCertificate}
-                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#13283B] hover:border-[#457B9D] dark:hover:border-[#7FD1D8] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
+                className="w-full min-h-10 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant hover:border-pastel-mint font-label text-label-md text-light-on-surface dark:text-dark-on-surface cursor-pointer"
               >
-                <Award className="w-4 h-4 text-[#C7A66A] dark:text-[#FFE7A8]" />
+                <Award className="w-4 h-4 text-pastel-butter" />
                 <span>Open Full Certificate Modal</span>
               </button>
             </aside>
           </div>
-        )}
+        </section>
+      )}
 
-        {/* TAB 3: PERSONALIZE WEBSITE */}
-        {activeTab === 'personalize' && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start animate-panel-enter">
+      {/* =====================================================================
+          TAB 3: PERSONALIZE WEBSITE
+          ===================================================================== */}
+      {activeTab === 'personalize' && (
+        <section className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start animate-panel-enter">
             {/* Left 7 Cols: Visual Appearance Controls */}
-            <div className="lg:col-span-7 qsb-glass rounded-[24px] p-6 sm:p-8 space-y-6">
+            <div className="lg:col-span-7 space-y-6">
               <div>
-                <h3 className="font-display text-xl font-bold text-[#123A57] dark:text-[#EBF5F7]">
+                <h2 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
                   Appearance &amp; Reading Comfort
-                </h3>
-                <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5] mt-0.5">
-                  Personalize colors, dark mode, text scaling, and studio motion across the entire website.
+                </h2>
+                <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">
+                  Personalize theme, pastel highlight, reading size, and studio motion across QSandbox.
                 </p>
               </div>
 
-              {/* Theme Selector */}
+              {/* Theme Mode */}
               <div className="space-y-2.5">
-                <span className="block text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]">
+                <span className="block font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface">
                   Website Theme Mode
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1214,20 +1476,20 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
                     onClick={() => {
                       if (themeMode !== 'light') onToggleTheme();
                     }}
-                    className={`p-4 rounded-2xl border text-left flex items-center gap-3 cursor-pointer transition-all ${
+                    className={`p-4 rounded-xl border text-left flex items-center gap-3 cursor-pointer transition-all ${
                       themeMode === 'light'
-                        ? 'border-[#123A57] bg-[#F6FBF8] ring-2 ring-[#A8DADC]'
-                        : 'border-[#CFE3E2] dark:border-[#233D54] bg-white/70 dark:bg-[#0B1826] hover:border-[#457B9D]'
+                        ? 'border-light-primary bg-light-surface-container-low ring-2 ring-pastel-mint'
+                        : 'border-light-outline-variant dark:border-dark-outline-variant hover:border-pastel-sky'
                     }`}
                   >
-                    <div className="w-10 h-10 rounded-xl bg-[#FFE7A8] text-[#123A57] flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-full bg-pastel-butter text-on-pastel flex items-center justify-center shrink-0">
                       <Sun className="w-5 h-5" />
                     </div>
                     <div>
-                      <div className="text-sm font-bold text-[#123A57] dark:text-[#EBF5F7]">
+                      <div className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
                         Daylight Canvas
                       </div>
-                      <div className="text-xs text-[#457B9D] dark:text-[#9CC3D5]">
+                      <div className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
                         Crisp sage-white for bright rooms
                       </div>
                     </div>
@@ -1238,20 +1500,20 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
                     onClick={() => {
                       if (themeMode !== 'dark') onToggleTheme();
                     }}
-                    className={`p-4 rounded-2xl border text-left flex items-center gap-3 cursor-pointer transition-all ${
+                    className={`p-4 rounded-xl border text-left flex items-center gap-3 cursor-pointer transition-all ${
                       themeMode === 'dark'
-                        ? 'border-[#7FD1D8] bg-[#13283B] ring-2 ring-[#7FD1D8]/40'
-                        : 'border-[#CFE3E2] dark:border-[#233D54] bg-white/70 dark:bg-[#0B1826] hover:border-[#457B9D]'
+                        ? 'border-pastel-mint bg-dark-surface-container ring-2 ring-pastel-mint/40'
+                        : 'border-light-outline-variant dark:border-dark-outline-variant hover:border-pastel-sky'
                     }`}
                   >
-                    <div className="w-10 h-10 rounded-xl bg-[#123A57] text-[#FFE7A8] flex items-center justify-center shrink-0">
-                      <Moon className="w-5 h-5 fill-[#FFE7A8]/30" />
+                    <div className="w-10 h-10 rounded-full bg-light-primary text-pastel-butter flex items-center justify-center shrink-0">
+                      <Moon className="w-5 h-5" />
                     </div>
                     <div>
-                      <div className="text-sm font-bold text-[#123A57] dark:text-[#EBF5F7]">
+                      <div className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
                         Night Observatory
                       </div>
-                      <div className="text-xs text-[#457B9D] dark:text-[#9CC3D5]">
+                      <div className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
                         Deep midnight navy for low glare
                       </div>
                     </div>
@@ -1259,9 +1521,9 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
                 </div>
               </div>
 
-              {/* Accent Palette Selector */}
+              {/* Accent Palette */}
               <div className="space-y-2.5">
-                <span className="block text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]">
+                <span className="block font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface">
                   Accent Highlights Palette
                 </span>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -1274,23 +1536,21 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
                         onClick={() => onUpdateProfilePrefs({ accentPalette: p.id })}
                         className={`p-3 rounded-xl border text-left space-y-1.5 cursor-pointer transition-all ${
                           selected
-                            ? 'border-[#123A57] dark:border-[#7FD1D8] bg-[#A8DADC]/20 dark:bg-[#193A52]'
-                            : 'border-[#CFE3E2] dark:border-[#233D54] bg-white/80 dark:bg-[#0B1826] hover:border-[#457B9D]'
+                            ? 'border-pastel-mint bg-pastel-mint/15'
+                            : 'border-light-outline-variant dark:border-dark-outline-variant hover:border-pastel-sky'
                         }`}
                       >
                         <div className="flex items-center justify-between">
                           <span
-                            className="w-5 h-5 rounded-full border border-white/60 shadow-2xs"
+                            className="w-5 h-5 rounded-full border border-white/60"
                             style={{ backgroundColor: p.swatchHex }}
                           />
-                          {selected && (
-                            <Check className="w-3.5 h-3.5 text-[#123A57] dark:text-[#7FD1D8]" />
-                          )}
+                          {selected && <Check className="w-3.5 h-3.5 text-light-secondary dark:text-pastel-mint" />}
                         </div>
-                        <div className="text-xs font-bold text-[#123A57] dark:text-[#EBF5F7]">
+                        <div className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
                           {p.label}
                         </div>
-                        <div className="text-[11px] text-[#457B9D] dark:text-[#9CC3D5] leading-tight">
+                        <div className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant leading-tight">
                           {p.desc}
                         </div>
                       </button>
@@ -1299,10 +1559,10 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
                 </div>
               </div>
 
-              {/* Typography Reading Size */}
+              {/* Font Scale */}
               <div className="space-y-2.5">
-                <span className="inline-flex items-center gap-1.5 text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]">
-                  <Type className="w-3.5 h-3.5 text-[#457B9D] dark:text-[#7FD1D8]" />
+                <span className="inline-flex items-center gap-1.5 font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface">
+                  <Type className="w-3.5 h-3.5 text-light-secondary dark:text-pastel-sky" />
                   <span>Text Reading Size</span>
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -1315,28 +1575,22 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
                         onClick={() => onUpdateProfilePrefs({ fontScale: opt.id })}
                         className={`p-3 rounded-xl border text-left cursor-pointer transition-colors ${
                           selected
-                            ? 'bg-[#123A57] dark:bg-[#2F6F95] border-[#123A57] dark:border-[#7FD1D8] text-white'
-                            : 'bg-white/80 dark:bg-[#0B1826] border-[#CFE3E2] dark:border-[#233D54] text-[#123A57] dark:text-[#EBF5F7] hover:border-[#457B9D]'
+                            ? 'bg-pastel-mint border-pastel-mint text-on-pastel'
+                            : 'border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-pastel-sky'
                         }`}
                       >
-                        <div className="text-xs font-bold">{opt.label}</div>
-                        <div
-                          className={`text-[11px] mt-0.5 ${
-                            selected ? 'text-white/85' : 'text-[#457B9D] dark:text-[#9CC3D5]'
-                          }`}
-                        >
-                          {opt.sample}
-                        </div>
+                        <div className="font-label text-label-md">{opt.label}</div>
+                        <div className="font-body text-body-sm opacity-80 mt-0.5">{opt.sample}</div>
                       </button>
                     );
                   })}
                 </div>
               </div>
 
-              {/* Experience Track Selector */}
+              {/* Starting Comfort Track */}
               <div className="space-y-2.5">
-                <span className="inline-flex items-center gap-1.5 text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]">
-                  <BookOpen className="w-3.5 h-3.5 text-[#457B9D] dark:text-[#7FD1D8]" />
+                <span className="inline-flex items-center gap-1.5 font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface">
+                  <BookOpen className="w-3.5 h-3.5 text-light-secondary dark:text-pastel-sky" />
                   <span>Starting Comfort Track</span>
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1349,14 +1603,14 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
                         onClick={() => onChangeExperienceLevel(opt.id)}
                         className={`p-3 rounded-xl border text-left cursor-pointer transition-colors ${
                           active
-                            ? 'border-[#457B9D] dark:border-[#7FD1D8] bg-[#A8DADC]/25 dark:bg-[#193A52]'
-                            : 'border-[#CFE3E2] dark:border-[#233D54] bg-white/80 dark:bg-[#0B1826] hover:border-[#457B9D]'
+                            ? 'border-pastel-mint bg-pastel-mint/15'
+                            : 'border-light-outline-variant dark:border-dark-outline-variant hover:border-pastel-sky'
                         }`}
                       >
-                        <div className="text-xs font-bold text-[#123A57] dark:text-[#EBF5F7]">
+                        <div className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
                           {opt.label}
                         </div>
-                        <div className="text-[11px] text-[#457B9D] dark:text-[#9CC3D5]">
+                        <div className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
                           {opt.desc}
                         </div>
                       </button>
@@ -1367,16 +1621,16 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
             </div>
 
             {/* Right 5 Cols: Motion, Sound, Math & Local Data Portability */}
-            <div className="lg:col-span-5 space-y-6">
-              <div className="qsb-glass rounded-[24px] p-6 space-y-5">
-                <h3 className="font-display text-lg font-bold text-[#123A57] dark:text-[#EBF5F7]">
+            <div className="lg:col-span-5 lg:border-l lg:border-light-outline-variant lg:dark:border-dark-outline-variant lg:pl-8 space-y-6">
+              <div className="space-y-5">
+                <h3 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
                   Studio &amp; Sensory Controls
                 </h3>
 
-                {/* Motion Intensity */}
+                {/* Animation Intensity */}
                 <div className="space-y-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]">
-                    <Sparkles className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#FFE7A8]" />
+                  <span className="inline-flex items-center gap-1.5 font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface">
+                    <Sparkles className="w-3.5 h-3.5 text-pastel-butter" />
                     <span>Animation Intensity</span>
                   </span>
                   <div className="grid grid-cols-3 gap-2">
@@ -1385,10 +1639,10 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
                         key={mode}
                         type="button"
                         onClick={() => onUpdateUxPrefs({ motionIntensity: mode })}
-                        className={`py-2 px-3 rounded-xl border text-xs font-semibold capitalize cursor-pointer ${
+                        className={`py-2 px-3 rounded-full border font-label text-label-md capitalize cursor-pointer ${
                           uxPrefs.motionIntensity === mode
-                            ? 'bg-[#123A57] dark:bg-[#2F6F95] border-[#123A57] dark:border-[#7FD1D8] text-white'
-                            : 'bg-white dark:bg-[#0B1826] border-[#CFE3E2] dark:border-[#233D54] text-[#123A57] dark:text-[#EBF5F7]'
+                            ? 'bg-pastel-mint border-pastel-mint text-on-pastel'
+                            : 'border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface'
                         }`}
                       >
                         {mode}
@@ -1398,17 +1652,17 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
                 </div>
 
                 {/* Toggle: Sound Effects */}
-                <div className="flex items-center justify-between gap-3 pt-2 border-t border-[#CFE3E2] dark:border-[#233D54]">
+                <div className="flex items-center justify-between gap-3 pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant">
                   <div className="space-y-0.5">
-                    <div className="text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] inline-flex items-center gap-1.5">
+                    <div className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface inline-flex items-center gap-1.5">
                       {uxPrefs.soundEnabled ? (
-                        <Volume2 className="w-3.5 h-3.5 text-[#457B9D] dark:text-[#7FD1D8]" />
+                        <Volume2 className="w-4 h-4 text-light-secondary dark:text-pastel-mint" />
                       ) : (
-                        <VolumeX className="w-3.5 h-3.5 text-[#457B9D] dark:text-[#9CC3D5]" />
+                        <VolumeX className="w-4 h-4 text-light-on-surface-variant dark:text-dark-on-surface-variant" />
                       )}
                       <span>Studio Sound Chimes</span>
                     </div>
-                    <p className="text-[11px] text-[#457B9D] dark:text-[#9CC3D5]">
+                    <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
                       Gentle audio feedback on gate drops &amp; lab verification
                     </p>
                   </div>
@@ -1417,10 +1671,10 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
                     role="switch"
                     aria-checked={uxPrefs.soundEnabled}
                     onClick={() => onUpdateUxPrefs({ soundEnabled: !uxPrefs.soundEnabled })}
-                    className={`min-h-[36px] px-3.5 rounded-xl border text-xs font-bold cursor-pointer transition-colors ${
+                    className={`min-h-9 px-4 rounded-full border font-label text-label-md cursor-pointer transition-colors ${
                       uxPrefs.soundEnabled
-                        ? 'bg-[#123A57] dark:bg-[#2F6F95] border-[#123A57] dark:border-[#7FD1D8] text-white'
-                        : 'bg-white dark:bg-[#0B1826] border-[#CFE3E2] dark:border-[#233D54] text-[#457B9D] dark:text-[#9CC3D5]'
+                        ? 'bg-pastel-mint border-pastel-mint text-on-pastel'
+                        : 'border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant'
                     }`}
                   >
                     {uxPrefs.soundEnabled ? 'On' : 'Off'}
@@ -1428,12 +1682,12 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
                 </div>
 
                 {/* Toggle: Show Math */}
-                <div className="flex items-center justify-between gap-3 pt-2 border-t border-[#CFE3E2] dark:border-[#233D54]">
+                <div className="flex items-center justify-between gap-3 pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant">
                   <div className="space-y-0.5">
-                    <div className="text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7]">
+                    <div className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
                       Show Equations by Default
                     </div>
-                    <p className="text-[11px] text-[#457B9D] dark:text-[#9CC3D5]">
+                    <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
                       Display Dirac notation &amp; Bloch angles automatically
                     </p>
                   </div>
@@ -1442,10 +1696,10 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
                     role="switch"
                     aria-checked={uxPrefs.showMath}
                     onClick={() => onUpdateUxPrefs({ showMath: !uxPrefs.showMath })}
-                    className={`min-h-[36px] px-3.5 rounded-xl border text-xs font-bold cursor-pointer transition-colors ${
+                    className={`min-h-9 px-4 rounded-full border font-label text-label-md cursor-pointer transition-colors ${
                       uxPrefs.showMath
-                        ? 'bg-[#123A57] dark:bg-[#2F6F95] border-[#123A57] dark:border-[#7FD1D8] text-white'
-                        : 'bg-white dark:bg-[#0B1826] border-[#CFE3E2] dark:border-[#233D54] text-[#457B9D] dark:text-[#9CC3D5]'
+                        ? 'bg-pastel-mint border-pastel-mint text-on-pastel'
+                        : 'border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant'
                     }`}
                   >
                     {uxPrefs.showMath ? 'Shown' : 'Hidden'}
@@ -1454,12 +1708,12 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
               </div>
 
               {/* Local Data Export & Safe Reset */}
-              <div className="qsb-glass rounded-[24px] p-6 space-y-4">
+              <div className="pt-5 border-t border-light-outline-variant dark:border-dark-outline-variant space-y-4">
                 <div className="space-y-1">
-                  <h3 className="font-display text-base font-bold text-[#123A57] dark:text-[#EBF5F7]">
+                  <h3 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
                     Your Browser Data
                   </h3>
-                  <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5]">
+                  <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
                     All progress stays strictly on your device. Export a JSON snapshot anytime.
                   </p>
                 </div>
@@ -1468,9 +1722,9 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
                   <button
                     type="button"
                     onClick={handleDownloadBackup}
-                    className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#13283B] hover:border-[#457B9D] dark:hover:border-[#7FD1D8] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer whitespace-nowrap"
+                    className="flex-1 min-h-10 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant hover:border-pastel-sky font-label text-label-md text-light-on-surface dark:text-dark-on-surface cursor-pointer whitespace-nowrap"
                   >
-                    <Download className="w-3.5 h-3.5" />
+                    <Download className="w-4 h-4" />
                     <span>Export Progress JSON</span>
                   </button>
 
@@ -1478,9 +1732,9 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setConfirmResetStep(true)}
-                      className="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#E63946]/35 dark:border-[#F26D78]/40 bg-white dark:bg-[#0B1826] hover:bg-[#FFF5F5] dark:hover:bg-[#3A171C] text-xs font-semibold text-[#E63946] dark:text-[#FFBCC2] cursor-pointer whitespace-nowrap"
+                      className="min-h-10 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full border border-pastel-coral text-red-600 dark:text-pastel-coral font-label text-label-md cursor-pointer whitespace-nowrap hover:bg-pastel-coral/15"
                     >
-                      <RotateCcw className="w-3.5 h-3.5" />
+                      <RotateCcw className="w-4 h-4" />
                       <span>Reset Progress</span>
                     </button>
                   ) : (
@@ -1491,14 +1745,14 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
                           onResetAllData();
                           setConfirmResetStep(false);
                         }}
-                        className="flex-1 min-h-[38px] px-3 py-1.5 rounded-xl bg-[#E63946] dark:bg-[#F26D78] text-white dark:text-[#08131E] text-xs font-bold cursor-pointer"
+                        className="flex-1 min-h-9 px-3 py-1.5 rounded-full bg-pastel-coral text-on-pastel font-label text-label-md cursor-pointer"
                       >
                         Confirm Clear All Progress
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmResetStep(false)}
-                        className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
+                        className="min-h-9 px-4 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md cursor-pointer"
                       >
                         Cancel
                       </button>
@@ -1508,8 +1762,8 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
               </div>
             </div>
           </div>
-        )}
-      </div>
-    </PageShell>
+        </section>
+      )}
+    </div>
   );
 };

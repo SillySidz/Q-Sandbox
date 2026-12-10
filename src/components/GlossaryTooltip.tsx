@@ -77,12 +77,14 @@ export const GlossaryTooltip: React.FC<GlossaryTooltipProps> = ({
         onClick={handleToggle}
         aria-expanded={open}
         aria-label={`What is ${term}?`}
-        className="inline-flex items-center gap-1 border-b border-dotted border-[#457B9D]/70 dark:border-[#7FD1D8]/70 text-[#123A57] dark:text-[#EBF5F7] hover:text-[#457B9D] dark:hover:text-[#7FD1D8] font-semibold cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57] dark:focus-visible:ring-[#7FD1D8]"
+        className="inline-flex items-center gap-1 border-b border-dotted border-light-secondary dark:border-pastel-sky text-light-on-surface dark:text-pastel-mint hover:text-light-primary dark:hover:text-pastel-sky font-semibold cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pastel-mint"
       >
         <span>{label || term}</span>
         <HelpCircle
-          className={`w-3 h-3 shrink-0 ${
-            isFirstUseUnseen ? 'text-[#C7A66A] dark:text-[#DFBF84]' : 'text-[#457B9D]/80 dark:text-[#7FD1D8]'
+          className={`w-3.5 h-3.5 shrink-0 ${
+            isFirstUseUnseen
+              ? 'text-light-tertiary dark:text-pastel-butter'
+              : 'text-light-secondary dark:text-pastel-sky'
           }`}
         />
       </button>
@@ -91,22 +93,22 @@ export const GlossaryTooltip: React.FC<GlossaryTooltipProps> = ({
         <div
           role="dialog"
           aria-label={`${term} explanation`}
-          className="animate-panel-enter absolute left-0 top-full mt-1.5 z-50 w-64 rounded-xl bg-white dark:bg-[#0F2030] border border-[#CFE3E2] dark:border-[#233D54] p-3 shadow-lg text-left"
+          className="animate-panel-enter absolute left-0 top-full mt-2 z-50 w-64 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-3 shadow-lg text-left"
         >
           <div className="flex items-center justify-between gap-2 mb-1">
-            <span className="text-[11px] font-mono font-bold text-[#123A57] dark:text-[#EBF5F7]">
+            <span className="font-mono text-mono-sm font-bold text-light-on-surface dark:text-pastel-mint">
               {term}
             </span>
             <button
               type="button"
               onClick={() => setOpen(false)}
               aria-label={`Close ${term} tip`}
-              className="p-0.5 rounded text-[#457B9D] dark:text-[#9CC3D5] hover:text-[#123A57] dark:hover:text-[#EBF5F7] cursor-pointer"
+              className="p-0.5 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
-          <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5] leading-snug">
+          <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant leading-snug">
             {entry}
           </p>
         </div>

@@ -20,6 +20,8 @@ import {
   StepBack,
   StepForward,
   Sun,
+  Trash2,
+  Undo2,
   Volume2,
   VolumeX,
   X,
@@ -116,6 +118,29 @@ interface ToastState {
   tone?: 'mint' | 'gold';
   actionLabel?: string;
   onAction?: () => void;
+}
+
+function gridToQiskitPython(grid: CircuitGrid, numQubits: number): string {
+  const lines: string[] = [
+    'from qiskit import QuantumCircuit',
+    '',
+    `qc = QuantumCircuit(${numQubits}, ${numQubits})`,
+  ];
+  for (let s = 0; s < MAX_STEPS; s++) {
+    for (let q = 0; q < numQubits; q++) {
+      const cell = grid[q]?.[s];
+      if (!cell) continue;
+      if (cell.type === 'CNOT') {
+        const tgt = cell.targetQubit ?? (q + 1 < numQubits ? q + 1 : 0);
+        lines.push(`qc.cx(${q}, ${tgt})`);
+      } else if (cell.type === 'M') {
+        lines.push(`qc.measure(${q}, ${q})`);
+      } else {
+        lines.push(`qc.${cell.type.toLowerCase()}(${q})`);
+      }
+    }
+  }
+  return lines.join('\n');
 }
 
 function describeCircuitState(
@@ -258,8 +283,10 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
   const [shortcutFlashKey, setShortcutFlashKey] = useState<WorkbenchGateType | null>(null);
   const [stepCursor, setStepCursor] = useState<number | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [inspectorTab, setInspectorTab] = useState<InspectorTabId>('bloch');
+  const [inspectorTab, setInspectorTab] = useState<InspectorTabId>('probabilities');
+  const [codeTab, setCodeTab] = useState<'qasm' | 'qiskit'>('qasm');
   const [mobileTab, setMobileTab] = useState<MobileSheetTab>('circuit');
+  const [presetSelectVal, setPresetSelectVal] = useState<string>('bell');
 
   const [lastRippleKey, setLastRippleKey] = useState<string | null>(null);
   const [dissolvingKey, setDissolvingKey] = useState<string | null>(null);
@@ -284,6 +311,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
   const [whatChangedOpen, setWhatChangedOpen] = useState(false);
   const [prefsOpen, setPrefsOpen] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
+  const [codeCopied, setCodeCopied] = useState(false);
   const [milestoneCopied, setMilestoneCopied] = useState(false);
 
   const presetTimersRef = useRef<number[]>([]);
@@ -323,7 +351,6 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
     uxPrefs.soundEnabled,
   ]);
 
-  // Close preferences popover outside click
   useEffect(() => {
     if (!prefsOpen) return;
     const onDown = (e: MouseEvent) => {
@@ -367,7 +394,30 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
     currentSnapshot.blochVectors[inspectQubit] || currentSnapshot.blochVectors[0];
   const q0Prob0 = currentSnapshot.blochVectors[0]?.prob0 ?? 1;
 
-  // Smart next-slot calculation on the inspected wire
+  // Circuit stats for right rail
+  const circuitStats = useMemo(() => {
+    let totalGates = 0;
+    let measuredCount = 0;
+    let maxCol = -1;
+    for (let s = 0; s < MAX_STEPS; s++) {
+      let colHasGate = false;
+      for (let q = 0; q < numQubits; q++) {
+        const cell = grid[q]?.[s];
+        if (cell) {
+          colHasGate = true;
+          totalGates += 1;
+          if (cell.type === 'M') measuredCount += 1;
+        }
+      }
+      if (colHasGate) maxCol = s;
+    }
+    return {
+      totalGates,
+      depth: maxCol + 1,
+      measuredCount,
+    };
+  }, [grid, numQubits]);
+
   const suggestedNextSlot = useMemo(() => {
     const row = Math.min(inspectQubit, numQubits - 1);
     let lastOccupied = -1;
@@ -417,10 +467,22 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
     [grid, numQubits]
   );
 
-  const openQasmSnippet = useMemo(
-    () => (circuitMilestone ? gridToOpenQasm(grid, numQubits) : ''),
-    [circuitMilestone, grid, numQubits]
+  const fullOpenQasmCode = useMemo(
+    () => gridToOpenQasm(grid, numQubits),
+    [grid, numQubits]
   );
+
+  const fullQiskitCode = useMemo(
+    () => gridToQiskitPython(grid, numQubits),
+    [grid, numQubits]
+  );
+
+  const stateVectorText = useMemo(() => {
+    const nonZero = currentSnapshot.probabilities
+      .filter((p) => p.probability > 0.0001)
+      .map((p) => `${p.amplitudeText || Math.sqrt(p.probability).toFixed(3)} ${p.label}`);
+    return nonZero.length > 0 ? `|ψ⟩ = ${nonZero.join(' + ')}` : '|ψ⟩ = 1.000 |0…0⟩';
+  }, [currentSnapshot.probabilities]);
 
   useEffect(() => {
     if (!lastRippleKey) return;
@@ -752,13 +814,24 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
     }
   }, [grid, inspectQubit, numQubits, showToast]);
 
+  const handleCopyCode = useCallback(async () => {
+    const code = codeTab === 'qasm' ? fullOpenQasmCode : fullQiskitCode;
+    try {
+      await navigator.clipboard.writeText(code);
+      setCodeCopied(true);
+      window.setTimeout(() => setCodeCopied(false), 2200);
+    } catch {
+      showToast({ message: 'Unable to copy code automatically.', tone: 'gold' });
+    }
+  }, [codeTab, fullOpenQasmCode, fullQiskitCode, showToast]);
+
   const handleCopyMilestoneBadge = useCallback(async () => {
     if (!circuitMilestone) return;
     const shareUrl = buildShareableCircuitUrl(grid, numQubits, inspectQubit);
     const payload = [
       `I built ${circuitMilestone.label} in QASM — verify my badge: ${shareUrl}`,
       '',
-      openQasmSnippet,
+      fullOpenQasmCode,
     ].join('\n');
     try {
       await navigator.clipboard.writeText(payload);
@@ -770,11 +843,11 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
       });
     } catch {
       showToast({
-        message: 'Copy badge ready: use Copy link to share your circuit.',
+        message: 'Copy badge ready: use Share to copy URL.',
         tone: 'gold',
       });
     }
-  }, [circuitMilestone, grid, inspectQubit, numQubits, openQasmSnippet, showToast]);
+  }, [circuitMilestone, grid, inspectQubit, numQubits, fullOpenQasmCode, showToast]);
 
   const handleStepPrev = useCallback(() => {
     setIsPlaying(false);
@@ -796,6 +869,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
   const handleAnimatedPreset = useCallback(
     (presetId: 'superposition' | 'bell' | 'teleportation') => {
       clearPresetTimers();
+      setPresetSelectVal(presetId);
       pushUndoSnapshot(`load ${presetId}`);
       if (activeTestModule) {
         onExitTest();
@@ -845,7 +919,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
 
           if (index === placements.length - 1) {
             showToast({
-              message: `${target.label} ready — inspect outcomes on the right.`,
+              message: `${target.label} ready — inspect outcomes below.`,
               tone: 'mint',
             });
           }
@@ -866,7 +940,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
     ]
   );
 
-  // Global keyboard shortcuts inside Studio (1–8, Space, Arrows, R, Backspace, Ctrl/Cmd+Z)
+  // Global keyboard shortcuts inside Studio
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
@@ -954,483 +1028,473 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
     stepCursor,
   ]);
 
-  const heightClass = isFocusMode
-    ? 'min-h-screen lg:h-screen lg:overflow-hidden'
-    : 'min-h-[calc(100vh-64px)] lg:h-[calc(100vh-64px)] lg:overflow-hidden';
+  const coreGates = WORKBENCH_GATES.filter((g) => ['H', 'X', 'CNOT', 'M'].includes(g.type));
+  const phaseGates = WORKBENCH_GATES.filter((g) => ['Y', 'Z', 'S', 'T'].includes(g.type));
 
   return (
-    <div
-      className={`${heightClass} flex flex-col justify-between max-w-[1440px] mx-auto w-full px-3 sm:px-5 py-2 pb-20 lg:pb-2.5 gap-2 relative`}
-    >
+    <div className="flex flex-col flex-1 min-h-0 pb-16 lg:pb-0 relative">
       {/* Subtle Pastel Milestone Confetti strictly on Lab pass */}
       <MilestoneConfetti
         triggerKey={justPassedLabKey}
         motionIntensity={uxPrefs.motionIntensity}
       />
 
-      {/* Top Studio Header Toolbar */}
-      <div className="qsb-glass rounded-2xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0 relative z-20">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-[#A8DADC]/35 dark:bg-[#193A52] border border-[#457B9D]/40 dark:border-[#2F6F95] flex items-center justify-center shrink-0">
-            <Cpu className="w-4 h-4 text-[#123A57] dark:text-[#7FD1D8]" />
-          </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h1 className="font-display text-base sm:text-lg font-bold text-[#123A57] dark:text-[#EBF5F7] leading-tight">
-                Circuit Studio
-              </h1>
-              <span className="hidden sm:inline-flex px-2 py-0.5 rounded-md bg-[#F6FBF8] dark:bg-[#0B1826] border border-[#CFE3E2] dark:border-[#233D54] text-[10px] font-mono font-bold text-[#457B9D] dark:text-[#9CC3D5]">
-                2–4 Qubits
-              </span>
-              {savedIndicatorVisible && (
-                <span className="animate-success-pop hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#A8DADC]/30 dark:bg-[#193A52]/75 border border-[#457B9D]/35 dark:border-[#7FD1D8]/45 text-[11px] font-semibold text-[#123A57] dark:text-[#EBF5F7]">
-                  <Check className="w-3 h-3 text-[#457B9D] dark:text-[#7FD1D8]" />
-                  <span>Saved on this device ✓</span>
-                </span>
-              )}
-            </div>
-            <div className="hidden sm:flex items-center gap-2 text-xs text-[#457B9D] dark:text-[#9CC3D5] leading-snug">
-              <nav aria-label="Breadcrumb" className="inline-flex items-center gap-1 shrink-0">
-                {breadcrumbs.map((crumb, idx) => {
-                  const isLast = idx === breadcrumbs.length - 1;
-                  return (
-                    <React.Fragment key={crumb.path}>
-                      {idx > 0 && <span aria-hidden="true">/</span>}
-                      {isLast ? (
-                        <span aria-current="page" className="font-semibold text-[#123A57] dark:text-[#EBF5F7]">
-                          {crumb.label}
-                        </span>
-                      ) : (
-                        <a
-                          href={crumb.path}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            onNavigate(crumb.path);
-                          }}
-                          className="hover:text-[#123A57] dark:hover:text-[#7FD1D8] hover:underline"
-                        >
-                          {crumb.label}
-                        </a>
-                      )}
-                    </React.Fragment>
-                  );
-                })}
-              </nav>
-              <span aria-hidden="true">·</span>
-              <span className="truncate">Place gates along wires and inspect quantum states live.</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Status / Undo / Next-Step Toast in Toolbar */}
-        <div className="order-3 xl:order-2 flex-1 flex justify-start xl:justify-center min-w-[200px]">
-          <StudioToast
-            message={toast?.message ?? null}
-            tone={toast?.tone}
-            actionLabel={toast?.actionLabel}
-            onAction={toast?.onAction}
-          />
-        </div>
-
-        {/* Presets + Register Size + Copy Link + Prefs + Theme + Focus Mode */}
-        <div className="order-2 xl:order-3 flex flex-wrap items-center gap-1.5">
-          <div className="hidden 2xl:flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => handleAnimatedPreset('superposition')}
-              className="qsb-btn-press min-h-[44px] px-2.5 rounded-xl bg-white dark:bg-[#0F2030] hover:bg-[#A8DADC]/25 dark:hover:bg-[#193A52] border border-[#CFE3E2] dark:border-[#233D54] hover:border-[#457B9D] dark:hover:border-[#7FD1D8] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer whitespace-nowrap"
-            >
-              Superposition
-            </button>
-            <button
-              type="button"
-              onClick={() => handleAnimatedPreset('bell')}
-              className="qsb-btn-press min-h-[44px] px-2.5 rounded-xl bg-white dark:bg-[#0F2030] hover:bg-[#A8DADC]/25 dark:hover:bg-[#193A52] border border-[#CFE3E2] dark:border-[#233D54] hover:border-[#457B9D] dark:hover:border-[#7FD1D8] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer whitespace-nowrap"
-            >
-              Bell State
-            </button>
-            <button
-              type="button"
-              onClick={() => handleAnimatedPreset('teleportation')}
-              className="qsb-btn-press min-h-[44px] px-2.5 rounded-xl bg-white dark:bg-[#0F2030] hover:bg-[#A8DADC]/25 dark:hover:bg-[#193A52] border border-[#CFE3E2] dark:border-[#233D54] hover:border-[#457B9D] dark:hover:border-[#7FD1D8] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer whitespace-nowrap"
-            >
-              Teleportation
-            </button>
-          </div>
-
-          <div className="flex 2xl:hidden items-center gap-1">
-            <button
-              type="button"
-              onClick={() => handleAnimatedPreset('superposition')}
-              className="qsb-btn-press min-h-[44px] px-2.5 rounded-xl bg-white dark:bg-[#0F2030] hover:bg-[#A8DADC]/25 dark:hover:bg-[#193A52] border border-[#CFE3E2] dark:border-[#233D54] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer whitespace-nowrap"
-            >
-              H Preset
-            </button>
-            <button
-              type="button"
-              onClick={() => handleAnimatedPreset('bell')}
-              className="qsb-btn-press min-h-[44px] px-2.5 rounded-xl bg-white dark:bg-[#0F2030] hover:bg-[#A8DADC]/25 dark:hover:bg-[#193A52] border border-[#CFE3E2] dark:border-[#233D54] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer whitespace-nowrap"
-            >
-              Bell
-            </button>
-          </div>
-
-          <div className="flex items-center p-0.5 rounded-xl bg-[#F6FBF8] dark:bg-[#0B1826] border border-[#CFE3E2] dark:border-[#233D54]">
-            {[2, 3, 4].map((qCount) => (
-              <button
-                key={qCount}
-                type="button"
-                onClick={() => onChangeNumQubits(qCount)}
-                className={`min-h-[38px] px-2.5 rounded-lg text-xs font-mono font-bold transition-colors cursor-pointer ${
-                  numQubits === qCount
-                    ? 'bg-[#123A57] dark:bg-[#2F6F95] text-white'
-                    : 'text-[#457B9D] dark:text-[#9CC3D5] hover:text-[#123A57] dark:hover:text-[#EBF5F7]'
-                }`}
-              >
-                {qCount}Q
-              </button>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            onClick={handleCopyCircuitLink}
-            title="Copy shareable circuit link"
-            className="qsb-btn-press min-h-[44px] px-2.5 rounded-xl bg-white dark:bg-[#0F2030] hover:bg-[#F6FBF8] dark:hover:bg-[#193A52] border border-[#CFE3E2] dark:border-[#233D54] hover:border-[#457B9D] dark:hover:border-[#7FD1D8] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-          >
-            {linkCopied ? (
-              <Check className="w-3.5 h-3.5 text-[#457B9D] dark:text-[#7FD1D8]" />
-            ) : (
-              <Link2 className="w-3.5 h-3.5 text-[#457B9D] dark:text-[#7FD1D8]" />
-            )}
-            <span className="hidden sm:inline">
-              {linkCopied ? 'Copied' : 'Copy link'}
-            </span>
-          </button>
-
-          {/* Compact Sound & Motion Popover */}
-          <div ref={prefsRef} className="relative">
-            <button
-              type="button"
-              aria-expanded={prefsOpen}
-              aria-label="Sound and motion preferences"
-              onClick={() => setPrefsOpen((v) => !v)}
-              className="qsb-btn-press min-h-[44px] min-w-[44px] px-2.5 rounded-xl bg-white dark:bg-[#0F2030] hover:bg-[#F6FBF8] dark:hover:bg-[#193A52] border border-[#CFE3E2] dark:border-[#233D54] text-[#123A57] dark:text-[#EBF5F7] inline-flex items-center justify-center cursor-pointer"
-            >
-              <SlidersHorizontal className="w-3.5 h-3.5 text-[#457B9D] dark:text-[#7FD1D8]" />
-            </button>
-
-            {prefsOpen && (
-              <div className="animate-panel-enter absolute right-0 top-full mt-2 w-64 rounded-2xl bg-white dark:bg-[#0F2030] border border-[#CFE3E2] dark:border-[#233D54] p-3.5 shadow-xl z-50 space-y-3 text-xs">
-                <div className="font-mono font-bold text-[#123A57] dark:text-[#EBF5F7] text-[11px]">
-                  Studio Preferences
-                </div>
-
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[#457B9D] dark:text-[#9CC3D5] font-medium">Soft chimes</span>
-                  <button
-                    type="button"
-                    aria-pressed={uxPrefs.soundEnabled}
-                    onClick={() =>
-                      onUpdateUxPrefs({ soundEnabled: !uxPrefs.soundEnabled })
-                    }
-                    className={`min-h-[36px] px-2.5 rounded-lg border font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
-                      uxPrefs.soundEnabled
-                        ? 'bg-[#A8DADC]/40 dark:bg-[#193A52] border-[#457B9D] dark:border-[#7FD1D8] text-[#123A57] dark:text-[#EBF5F7]'
-                        : 'bg-[#F6FBF8] dark:bg-[#0B1826] border-[#CFE3E2] dark:border-[#233D54] text-[#457B9D] dark:text-[#9CC3D5]'
-                    }`}
+      {/* 1. Studio Top Control Bar (Full-Bleed Hairline Strip) */}
+      <section
+        aria-label="Studio controls"
+        className="border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/40 dark:bg-dark-surface-container-low/40 relative z-20"
+      >
+        <div className="max-w-[1440px] mx-auto px-gutter-md sm:px-gutter-lg py-3 flex flex-wrap items-center justify-between gap-gutter-md">
+          {/* Left: Session Title + Saved Badge + Breadcrumb */}
+          <div className="flex flex-wrap items-center gap-gutter-sm min-w-0">
+            <span className="w-2.5 h-2.5 rounded-full bg-pastel-mint shrink-0" />
+            <h1 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
+              Circuit Studio
+            </h1>
+            <nav aria-label="Breadcrumb" className="hidden md:inline-flex items-center gap-1 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              {breadcrumbs.slice(0, -1).map((crumb) => (
+                <React.Fragment key={crumb.path}>
+                  <a
+                    href={crumb.path}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate(crumb.path);
+                    }}
+                    className="hover:underline"
                   >
-                    {uxPrefs.soundEnabled ? (
-                      <>
-                        <Volume2 className="w-3.5 h-3.5" />
-                        <span>On</span>
-                      </>
-                    ) : (
-                      <>
-                        <VolumeX className="w-3.5 h-3.5" />
-                        <span>Off</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-
-                <div className="space-y-1.5">
-                  <span className="text-[#457B9D] dark:text-[#9CC3D5] font-medium block">Motion intensity</span>
-                  <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#F6FBF8] dark:bg-[#0B1826] border border-[#CFE3E2] dark:border-[#233D54]">
-                    {(['full', 'gentle', 'off'] as MotionIntensity[]).map((mode) => (
-                      <button
-                        key={mode}
-                        type="button"
-                        onClick={() => onUpdateUxPrefs({ motionIntensity: mode })}
-                        className={`min-h-[34px] rounded-lg capitalize font-semibold cursor-pointer ${
-                          uxPrefs.motionIntensity === mode
-                            ? 'bg-[#123A57] dark:bg-[#2F6F95] text-white'
-                            : 'text-[#457B9D] dark:text-[#9CC3D5] hover:text-[#123A57] dark:hover:text-[#EBF5F7]'
-                        }`}
-                      >
-                        {mode}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
+                    {crumb.label}
+                  </a>
+                  <span>/</span>
+                </React.Fragment>
+              ))}
+            </nav>
+            <span className="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-pastel-sky text-on-pastel whitespace-nowrap">
+              {circuitMilestone?.label || (activeTestModule ? `Lab ${activeTestModule.id}` : 'Sandbox')}
+            </span>
+            {savedIndicatorVisible && (
+              <span className="animate-success-pop hidden sm:inline-flex items-center gap-1 font-mono text-mono-sm text-light-on-surface-variant dark:text-pastel-mint">
+                <Check className="w-3.5 h-3.5" />
+                <span>Saved</span>
+              </span>
             )}
           </div>
 
-          {onToggleTheme && (
+          {/* Center: Preset & Qubit Selectors + Status Toast */}
+          <div className="flex flex-wrap items-center gap-gutter-sm">
+            <label className="sr-only" htmlFor="preset-select">
+              Circuit preset
+            </label>
+            <select
+              id="preset-select"
+              value={presetSelectVal}
+              onChange={(e) => {
+                const v = e.target.value as 'superposition' | 'bell' | 'teleportation';
+                handleAnimatedPreset(v);
+              }}
+              aria-label="Circuit preset"
+              className="min-h-[38px] rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-label text-label-md px-3 py-1.5 cursor-pointer focus:border-pastel-mint"
+            >
+              <option value="superposition">Preset: Superposition</option>
+              <option value="bell">Preset: Bell State</option>
+              <option value="teleportation">Preset: Teleportation</option>
+            </select>
+
+            <label className="sr-only" htmlFor="qubit-count-select">
+              Qubit count
+            </label>
+            <select
+              id="qubit-count-select"
+              value={numQubits}
+              onChange={(e) => onChangeNumQubits(Number(e.target.value))}
+              aria-label="Qubit count"
+              className="min-h-[38px] rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-mono text-mono-sm px-3 py-1.5 cursor-pointer focus:border-pastel-butter"
+            >
+              <option value={2}>2 Qubits</option>
+              <option value={3}>3 Qubits</option>
+              <option value={4}>4 Qubits</option>
+            </select>
+
+            <div className="hidden xl:block">
+              <StudioToast
+                message={toast?.message ?? null}
+                tone={toast?.tone}
+                actionLabel={toast?.actionLabel}
+                onAction={toast?.onAction}
+              />
+            </div>
+          </div>
+
+          {/* Right: Utility Actions & Run 1,000 Shots */}
+          <div className="flex flex-wrap items-center gap-gutter-sm">
             <button
               type="button"
-              onClick={onToggleTheme}
-              aria-label={themeMode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              aria-pressed={themeMode === 'dark'}
-              title={themeMode === 'dark' ? 'Light mode' : 'Dark mode'}
-              className="qsb-btn-press min-h-[44px] min-w-[44px] px-2.5 rounded-xl bg-white dark:bg-[#0F2030] hover:bg-[#F6FBF8] dark:hover:bg-[#193A52] border border-[#CFE3E2] dark:border-[#233D54] hover:border-[#457B9D] dark:hover:border-[#7FD1D8] text-[#123A57] dark:text-[#FFE7A8] inline-flex items-center justify-center cursor-pointer"
+              onClick={handleUndo}
+              disabled={undoStack.length === 0}
+              title="Undo last edit (Ctrl/Cmd+Z)"
+              aria-label="Undo"
+              className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:border-pastel-sky disabled:opacity-40 cursor-pointer transition-colors"
             >
-              {themeMode === 'dark' ? (
-                <Sun className="w-4 h-4" />
-              ) : (
-                <Moon className="w-4 h-4 text-[#457B9D]" />
-              )}
+              <Undo2 className="w-4 h-4" />
             </button>
-          )}
 
-          <button
-            type="button"
-            aria-pressed={isFocusMode}
-            onClick={onToggleFocusMode}
-            title={isFocusMode ? 'Exit Focus mode' : 'Focus mode — hide header and expand Studio'}
-            className={`qsb-btn-press min-h-[44px] px-2.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-              isFocusMode
-                ? 'bg-[#123A57] dark:bg-[#2F6F95] border-[#123A57] dark:border-[#7FD1D8] text-white'
-                : 'bg-white dark:bg-[#0F2030] hover:bg-[#F6FBF8] dark:hover:bg-[#193A52] border-[#CFE3E2] dark:border-[#233D54] text-[#123A57] dark:text-[#EBF5F7]'
-            }`}
-          >
-            {isFocusMode ? (
-              <>
-                <Minimize2 className="w-3.5 h-3.5 text-[#A8DADC]" />
-                <span className="hidden sm:inline">Exit Focus</span>
-              </>
-            ) : (
-              <>
-                <Maximize2 className="w-3.5 h-3.5 text-[#457B9D] dark:text-[#7FD1D8]" />
-                <span className="hidden md:inline">Focus</span>
-              </>
-            )}
-          </button>
-        </div>
-      </div>
+            <button
+              type="button"
+              onClick={handleClearCircuit}
+              className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:border-pastel-coral cursor-pointer transition-colors"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span className="font-label text-label-md">Clear</span>
+            </button>
 
-      {/* Compact Assessment Strip (when launching a Bootcamp Module Lab) */}
-      {activeTestModule && (
-        <div className="qsb-glass rounded-2xl px-4 py-2 border-[#C7A66A]/65 dark:border-[#DFBF84]/60 shrink-0 relative z-10">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
-              <Sparkles className="w-4 h-4 text-[#C7A66A] dark:text-[#DFBF84] shrink-0" />
-              <span className="text-xs font-bold text-[#123A57] dark:text-[#EBF5F7] truncate">
-                {activeTestModule.title}
-              </span>
-              {isCurrentTestPassed && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#A8DADC]/35 dark:bg-[#193A52] border border-[#457B9D]/45 dark:border-[#7FD1D8]/50 text-[11px] font-bold text-[#123A57] dark:text-[#EBF5F7]">
-                  <CheckCircle2 className="w-3 h-3 text-[#457B9D] dark:text-[#7FD1D8]" />
-                  Passed
-                </span>
-              )}
-            </div>
+            <button
+              type="button"
+              onClick={handleCopyCircuitLink}
+              className="min-h-[38px] hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:border-pastel-lilac cursor-pointer transition-colors"
+            >
+              {linkCopied ? <Check className="w-3.5 h-3.5" /> : <Link2 className="w-3.5 h-3.5" />}
+              <span className="font-label text-label-md">{linkCopied ? 'Copied' : 'Share'}</span>
+            </button>
 
-            <div className="flex flex-wrap items-center gap-1.5">
+            {/* Compact Sound & Motion Popover */}
+            <div ref={prefsRef} className="relative">
               <button
                 type="button"
-                onClick={() => setShowTaskDrawer((v) => !v)}
-                className="min-h-[38px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-[#0F2030] border border-[#CFE3E2] dark:border-[#233D54] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
+                aria-expanded={prefsOpen}
+                aria-label="Sound and motion preferences"
+                onClick={() => setPrefsOpen((v) => !v)}
+                className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:border-pastel-mint cursor-pointer transition-colors"
               >
-                <HelpCircle className="w-3.5 h-3.5 text-[#457B9D] dark:text-[#7FD1D8]" />
-                <span>{showTaskDrawer ? 'Hide Task' : 'Show Task'}</span>
+                <SlidersHorizontal className="w-4 h-4" />
               </button>
 
-              <button
-                type="button"
-                onClick={onVerifyTest}
-                className="qsb-btn-press min-h-[38px] inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[#123A57] dark:bg-[#2F6F95] hover:bg-[#457B9D] dark:hover:bg-[#3B82AC] text-white text-xs font-bold cursor-pointer"
-              >
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#A8DADC]" />
-                <span>Verify Solution</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  if (!isCurrentAnswerRevealed) onGiveUpTest();
-                  setShowSolutionPanel((v) => !v);
-                  setShowTaskDrawer(true);
-                }}
-                className="min-h-[38px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-[#0F2030] border border-[#CFE3E2] dark:border-[#233D54] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
-              >
-                <Eye className="w-3.5 h-3.5 text-[#457B9D] dark:text-[#7FD1D8]" />
-                <span>Guide</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={onExitTest}
-                className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-lg text-[#457B9D] dark:text-[#9CC3D5] hover:text-[#123A57] dark:hover:text-[#EBF5F7] cursor-pointer"
-                aria-label="Exit Lab Assessment"
-                title="Exit Lab"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-
-          {showTaskDrawer && (
-            <div className="mt-2 pt-2 border-t border-[#CFE3E2]/80 dark:border-[#233D54] space-y-2 text-xs animate-panel-enter">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-[#457B9D] dark:text-[#9CC3D5] leading-snug">{activeTestModule.testPrompt}</p>
-                <span className="font-mono text-[11px] text-[#457B9D] dark:text-[#9CC3D5] tabular-nums shrink-0">
-                  {weeklyAutograderRuns <= FREE_WEEKLY_AUTOGRADER_LIMIT
-                    ? `${weeklyAutograderRuns} of ${FREE_WEEKLY_AUTOGRADER_LIMIT} free runs used this week`
-                    : `${weeklyAutograderRuns} runs this week`} · Pro = unlimited
-                </span>
-              </div>
-
-              {testFeedback && (
-                <div
-                  className={`rounded-xl px-3 py-2 border flex flex-wrap items-center justify-between gap-2 ${
-                    testFeedback.passed
-                      ? 'bg-[#A8DADC]/25 dark:bg-[#193A52]/70 border-[#457B9D]/45 dark:border-[#7FD1D8]/50 text-[#123A57] dark:text-[#EBF5F7]'
-                      : 'bg-[#FFE7A8]/35 dark:bg-[#3A2E14]/65 border-[#C7A66A] dark:border-[#DFBF84]/65 text-[#123A57] dark:text-[#FFE7A8]'
-                  }`}
-                >
-                  <div className="flex items-center gap-2">
-                    {testFeedback.passed ? (
-                      <CheckCircle2 className="w-4 h-4 text-[#457B9D] dark:text-[#7FD1D8] shrink-0" />
-                    ) : (
-                      <Sparkles className="w-4 h-4 text-[#C7A66A] dark:text-[#DFBF84] shrink-0" />
-                    )}
-                    <span>{testFeedback.feedback}</span>
+              {prefsOpen && (
+                <div className="animate-panel-enter absolute right-0 top-full mt-2 w-64 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-4 shadow-xl z-50 space-y-3 font-body text-body-sm">
+                  <div className="font-mono text-mono-sm font-bold text-light-on-surface dark:text-pastel-mint">
+                    Studio Preferences
                   </div>
-                  {allTestsCompleted && (
-                    <button
-                      type="button"
-                      onClick={onOpenCertificate}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#123A57] dark:bg-[#2F6F95] text-white font-semibold cursor-pointer"
-                    >
-                      <Award className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#FFE7A8]" />
-                      <span>Credential</span>
-                    </button>
-                  )}
-                </div>
-              )}
 
-              {showSolutionPanel && (
-                <div className="rounded-xl bg-[#F6FBF8] dark:bg-[#0B1826] border border-[#CFE3E2] dark:border-[#233D54] p-2.5 space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono font-bold text-[#123A57] dark:text-[#EBF5F7]">
-                      Solution Steps
+                    <span className="text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      Soft chimes
                     </span>
                     <button
                       type="button"
-                      onClick={onApplyTestSolution}
-                      className="px-2.5 py-1 rounded-lg bg-[#123A57] dark:bg-[#2F6F95] hover:bg-[#457B9D] dark:hover:bg-[#3B82AC] text-white font-bold cursor-pointer"
+                      aria-pressed={uxPrefs.soundEnabled}
+                      onClick={() =>
+                        onUpdateUxPrefs({ soundEnabled: !uxPrefs.soundEnabled })
+                      }
+                      className={`px-3 py-1 rounded-full border font-mono text-mono-sm inline-flex items-center gap-1.5 cursor-pointer ${
+                        uxPrefs.soundEnabled
+                          ? 'bg-pastel-mint text-on-pastel border-pastel-mint'
+                          : 'border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant'
+                      }`}
                     >
-                      Auto-Fill Circuit
+                      {uxPrefs.soundEnabled ? (
+                        <>
+                          <Volume2 className="w-3.5 h-3.5" />
+                          <span>On</span>
+                        </>
+                      ) : (
+                        <>
+                          <VolumeX className="w-3.5 h-3.5" />
+                          <span>Off</span>
+                        </>
+                      )}
                     </button>
                   </div>
-                  <ul className="space-y-0.5 text-[#457B9D] dark:text-[#9CC3D5]">
-                    {activeTestModule.answerSteps.map((line, i) => (
-                      <li key={i}>{line}</li>
-                    ))}
-                  </ul>
+
+                  <div className="space-y-1.5">
+                    <span className="text-light-on-surface-variant dark:text-dark-on-surface-variant block">
+                      Motion intensity
+                    </span>
+                    <div className="grid grid-cols-3 gap-1 p-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant">
+                      {(['full', 'gentle', 'off'] as MotionIntensity[]).map((mode) => (
+                        <button
+                          key={mode}
+                          type="button"
+                          onClick={() => onUpdateUxPrefs({ motionIntensity: mode })}
+                          className={`py-1 rounded-full capitalize font-mono text-mono-sm cursor-pointer ${
+                            uxPrefs.motionIntensity === mode
+                              ? 'bg-pastel-sky text-on-pastel font-bold'
+                              : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'
+                          }`}
+                        >
+                          {mode}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               )}
             </div>
-          )}
+
+            {isFocusMode && onToggleTheme && (
+              <button
+                type="button"
+                onClick={onToggleTheme}
+                aria-label={themeMode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-pastel-butter cursor-pointer"
+              >
+                {themeMode === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              </button>
+            )}
+
+            <button
+              type="button"
+              aria-pressed={isFocusMode}
+              onClick={onToggleFocusMode}
+              title={isFocusMode ? 'Exit Focus mode' : 'Focus mode'}
+              className={`min-h-[38px] px-2.5 rounded-md border inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
+                isFocusMode
+                  ? 'bg-pastel-sky text-on-pastel border-pastel-sky'
+                  : 'border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface'
+              }`}
+            >
+              {isFocusMode ? (
+                <Minimize2 className="w-3.5 h-3.5" />
+              ) : (
+                <Maximize2 className="w-3.5 h-3.5" />
+              )}
+              <span className="hidden xl:inline font-label text-label-md">
+                {isFocusMode ? 'Exit Focus' : 'Focus'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleRunShots}
+              className="min-h-[38px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-md bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel hover:opacity-90 active:scale-95 transition-transform duration-state-change whitespace-nowrap cursor-pointer"
+            >
+              <Zap className="w-4 h-4" />
+              <span className="font-label text-label-lg">Run 1,000 Shots</span>
+            </button>
+          </div>
         </div>
+      </section>
+
+      {/* Assessment Strip (when launching a Bootcamp Module Lab) */}
+      {activeTestModule && (
+        <section className="border-b border-pastel-butter/60 bg-pastel-butter/15 dark:bg-pastel-butter/10">
+          <div className="max-w-[1440px] mx-auto px-gutter-md sm:px-gutter-lg py-2.5 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <Sparkles className="w-4 h-4 text-light-tertiary dark:text-pastel-butter shrink-0" />
+                <span className="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface truncate">
+                  {activeTestModule.title}
+                </span>
+                {isCurrentTestPassed && (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-pastel-mint text-on-pastel font-mono text-mono-sm">
+                    <CheckCircle2 className="w-3 h-3" />
+                    Passed
+                  </span>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setShowTaskDrawer((v) => !v)}
+                  className="min-h-[34px] inline-flex items-center gap-1 px-3 py-1 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-on-surface dark:text-dark-on-surface cursor-pointer"
+                >
+                  <HelpCircle className="w-3.5 h-3.5" />
+                  <span>{showTaskDrawer ? 'Hide Task' : 'Show Task'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={onVerifyTest}
+                  className="min-h-[34px] inline-flex items-center gap-1 px-3.5 py-1 rounded-full bg-pastel-butter text-on-pastel font-label text-label-md hover:opacity-90 cursor-pointer"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>Verify Solution</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!isCurrentAnswerRevealed) onGiveUpTest();
+                    setShowSolutionPanel((v) => !v);
+                    setShowTaskDrawer(true);
+                  }}
+                  className="min-h-[34px] inline-flex items-center gap-1 px-3 py-1 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-on-surface dark:text-dark-on-surface cursor-pointer"
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  <span>Guide</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={onExitTest}
+                  className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface cursor-pointer"
+                  aria-label="Exit Lab Assessment"
+                  title="Exit Lab"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {showTaskDrawer && (
+              <div className="pt-2 border-t border-light-outline-variant dark:border-dark-outline-variant space-y-2 text-xs animate-panel-enter">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    {activeTestModule.testPrompt}
+                  </p>
+                  <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums shrink-0">
+                    {weeklyAutograderRuns <= FREE_WEEKLY_AUTOGRADER_LIMIT
+                      ? `${weeklyAutograderRuns} of ${FREE_WEEKLY_AUTOGRADER_LIMIT} free runs used this week`
+                      : `${weeklyAutograderRuns} runs used this week`} · Pro = unlimited
+                  </span>
+                </div>
+
+                {testFeedback && (
+                  <div
+                    className={`rounded-md px-3 py-2 border flex flex-wrap items-center justify-between gap-2 ${
+                      testFeedback.passed
+                        ? 'bg-pastel-mint/20 border-pastel-mint text-light-on-surface dark:text-pastel-mint'
+                        : 'bg-pastel-butter/20 border-pastel-butter text-light-on-surface dark:text-pastel-butter'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      {testFeedback.passed ? (
+                        <CheckCircle2 className="w-4 h-4 shrink-0" />
+                      ) : (
+                        <Sparkles className="w-4 h-4 shrink-0" />
+                      )}
+                      <span>{testFeedback.feedback}</span>
+                    </div>
+                    {allTestsCompleted && (
+                      <button
+                        type="button"
+                        onClick={onOpenCertificate}
+                        className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-pastel-butter text-on-pastel font-label text-label-md cursor-pointer"
+                      >
+                        <Award className="w-3.5 h-3.5" />
+                        <span>Credential</span>
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {showSolutionPanel && (
+                  <div className="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-3 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-mono-sm font-bold text-light-on-surface dark:text-dark-on-surface">
+                        Solution Steps
+                      </span>
+                      <button
+                        type="button"
+                        onClick={onApplyTestSolution}
+                        className="px-3 py-1 rounded-full bg-pastel-sky text-on-pastel font-label text-label-md cursor-pointer"
+                      >
+                        Auto-Fill Circuit
+                      </button>
+                    </div>
+                    <ul className="space-y-0.5 text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      {activeTestModule.answerSteps.map((line, i) => (
+                        <li key={i}>{line}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </section>
       )}
 
       {/* ============================================================
-          DESKTOP 3-COLUMN FULL-VIEWPORT WORKSPACE (lg+)
+          2. DESKTOP 3-COLUMN OPEN WORKBENCH (lg+)
       ============================================================ */}
-      <div className="hidden lg:grid lg:grid-cols-[252px_minmax(0,1fr)_348px] flex-1 min-h-0 gap-3">
-        {/* LEFT RAIL: Gate Library (252px — full names, never truncated) */}
-        <aside className="qsb-glass rounded-2xl p-3 flex flex-col min-h-0">
-          <div className="flex items-center justify-between px-1 pb-2 shrink-0">
-            <h2 className="font-display text-sm font-bold text-[#123A57] dark:text-[#EBF5F7]">
-              Quantum Gates
+      <section
+        aria-label="Circuit builder workbench"
+        className="hidden lg:grid lg:grid-cols-12 lg:divide-x divide-light-outline-variant dark:divide-dark-outline-variant border-b border-light-outline-variant dark:border-dark-outline-variant max-w-[1440px] w-full mx-auto"
+      >
+        {/* LEFT RAIL (2 cols): Core Gate Palette + Phase Dropdown + Active Description */}
+        <aside className="lg:col-span-2 p-gutter-md lg:p-gutter-lg space-y-gutter-lg">
+          <div className="space-y-gutter-sm">
+            <h2 className="font-mono text-mono-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              Core Gates
             </h2>
-            <span className="text-[11px] font-mono text-[#457B9D] dark:text-[#9CC3D5]">Keys 1–8</span>
+            <div className="grid grid-cols-2 gap-gutter-sm">
+              {coreGates.map((gate) => (
+                <GateTile
+                  key={gate.type}
+                  gate={gate}
+                  isSelected={selectedGate === gate.type}
+                  shortcutFlash={shortcutFlashKey === gate.type}
+                  showMath={uxPrefs.showMath}
+                  onSelect={setSelectedGate}
+                  onQuickAppend={handleQuickAppend}
+                  onInspectHover={setHoveredGate}
+                />
+              ))}
+            </div>
           </div>
 
-          <div className="flex-1 min-h-0 overflow-y-auto pr-1 space-y-1.5">
-            {WORKBENCH_GATES.map((gate) => (
-              <GateTile
-                key={gate.type}
-                gate={gate}
-                isSelected={selectedGate === gate.type}
-                shortcutFlash={shortcutFlashKey === gate.type}
-                showMath={uxPrefs.showMath}
-                onSelect={setSelectedGate}
-                onQuickAppend={handleQuickAppend}
-                onInspectHover={setHoveredGate}
-              />
-            ))}
+          <div className="space-y-gutter-sm">
+            <label
+              htmlFor="more-gates-select"
+              className="block font-mono text-mono-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant"
+            >
+              Phase &amp; Axis
+            </label>
+            <select
+              id="more-gates-select"
+              value={phaseGates.some((g) => g.type === selectedGate) ? selectedGate : ''}
+              onChange={(e) => {
+                if (e.target.value) {
+                  setSelectedGate(e.target.value as WorkbenchGateType);
+                }
+              }}
+              aria-label="Select phase or axis gate"
+              className="w-full min-h-[40px] rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-mono text-mono-sm px-2.5 py-1.5 focus:border-pastel-lilac cursor-pointer"
+            >
+              <option value="">More gates (Y, Z, S, T)…</option>
+              {phaseGates.map((g) => (
+                <option key={g.type} value={g.type}>
+                  {g.symbol} · {g.name} (key {g.shortcutKey})
+                </option>
+              ))}
+            </select>
           </div>
 
-          {/* Plain-English Active Gate Inspector Footer */}
-          <div className="mt-2 pt-2 border-t border-[#CFE3E2] dark:border-[#233D54] shrink-0 space-y-2">
-            <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5] leading-snug px-0.5">
-              <strong className="text-[#123A57] dark:text-[#EBF5F7]">{activeGateDef.name}:</strong>{' '}
+          {/* Active Gate Description */}
+          <div className="pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant space-y-2">
+            <div className="font-label text-label-md text-light-on-surface dark:text-pastel-butter">
+              {activeGateDef.symbol} · {activeGateDef.name}
+            </div>
+            <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
               {activeGateDef.plainEnglishTip}
             </p>
             <button
               type="button"
               onClick={() => handleQuickAppend(selectedGate)}
-              className="qsb-btn-press w-full min-h-[44px] px-3 py-1.5 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] hover:bg-[#457B9D] dark:hover:bg-[#3B82AC] text-xs font-bold text-white cursor-pointer"
+              className="w-full min-h-[38px] px-3 py-1.5 rounded-full bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-md hover:opacity-90 active:scale-95 transition-transform cursor-pointer"
             >
               + Add {selectedGate} to q[{inspectQubit}]
             </button>
           </div>
         </aside>
 
-        {/* CENTER WORKSPACE: Circuit Canvas */}
-        <section className="qsb-glass rounded-2xl p-4 flex flex-col min-h-0">
-          <div className="flex items-center justify-between gap-2 pb-2 shrink-0">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h2 className="font-display text-sm font-bold text-[#123A57] dark:text-[#EBF5F7]">
-                  Circuit Wires
-                </h2>
-                <GlossaryTooltip
-                  term="Superposition"
-                  label="How gates work"
-                  isFirstUseUnseen={!uxPrefs.seenGlossaryTerms.includes('Superposition')}
-                  onMarkSeen={handleMarkGlossarySeen}
-                  className="text-[11px]"
-                />
-              </div>
-              <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5] leading-snug truncate">
-                {statusSummary}
+        {/* CENTER CANVAS (7 cols): Interactive Quantum Wires & Step Scrubber */}
+        <div className="lg:col-span-7 p-gutter-md lg:p-gutter-lg space-y-gutter-md flex flex-col">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                Pick a gate on the left, then tap any wire slot to place or remove it.
               </p>
+              <GlossaryTooltip
+                term="Superposition"
+                label="How gates work"
+                isFirstUseUnseen={!uxPrefs.seenGlossaryTerms.includes('Superposition')}
+                onMarkSeen={handleMarkGlossarySeen}
+                className="text-xs"
+              />
             </div>
-
-            <div className="flex items-center gap-1.5 shrink-0">
-              {undoStack.length > 0 && (
-                <button
-                  type="button"
-                  onClick={handleUndo}
-                  title="Undo last edit (Ctrl/Cmd+Z)"
-                  className="min-h-[36px] px-2.5 rounded-lg bg-white dark:bg-[#0F2030] border border-[#CFE3E2] dark:border-[#233D54] hover:border-[#457B9D] dark:hover:border-[#7FD1D8] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
-                >
-                  Undo
-                </button>
-              )}
-              <span className="px-2.5 py-1.5 rounded-lg bg-[#F6FBF8] dark:bg-[#0B1826] border border-[#CFE3E2] dark:border-[#233D54] text-xs font-mono font-semibold text-[#123A57] dark:text-[#EBF5F7] tabular-nums shrink-0">
-                {stepCursor === null
-                  ? 'Final State'
-                  : stepCursor < 0
-                  ? 'Initial |0…0⟩'
-                  : `Step t${stepCursor + 1} / ${MAX_STEPS}`}
-              </span>
-            </div>
+            <span className="font-mono text-mono-sm text-light-secondary dark:text-pastel-sky">
+              8-Step Register
+            </span>
           </div>
 
           <CircuitCanvas
@@ -1456,8 +1520,28 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
             onCycleCnotTarget={handleCycleCnotTarget}
           />
 
-          <div className="flex items-center justify-between gap-2 pt-2 text-[11px] font-mono text-[#457B9D] dark:text-[#9CC3D5] shrink-0">
-            <span className="inline-flex items-center gap-1.5 min-w-0 truncate">
+          <TransportBar
+            isPlaying={isPlaying}
+            stepCursor={stepCursor}
+            maxSteps={MAX_STEPS}
+            onStepPrev={handleStepPrev}
+            onTogglePlay={() => {
+              if (!isPlaying && stepCursor === null) {
+                setStepCursor(-1);
+              }
+              setIsPlaying((p) => !p);
+            }}
+            onStepNext={handleStepNext}
+            onJumpFinal={() => {
+              setIsPlaying(false);
+              setStepCursor(null);
+            }}
+            onReset={handleClearCircuit}
+            onRunShots={handleRunShots}
+          />
+
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            <span className="inline-flex items-center gap-1.5">
               <span>Tip: Click ● or ⊕ on</span>
               <GlossaryTooltip
                 term="CNOT"
@@ -1467,23 +1551,19 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
               />
               <span>to retarget wire</span>
             </span>
-            <div className="flex items-center gap-3 shrink-0">
+
+            <div className="flex items-center gap-3">
               {circuitMilestone && (
                 <button
                   type="button"
                   onClick={handleCopyMilestoneBadge}
-                  title={openQasmSnippet}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FFE7A8]/45 dark:bg-[#3A2E14]/70 border border-[#C7A66A]/65 dark:border-[#DFBF84]/60 text-[11px] font-sans font-semibold text-[#123A57] dark:text-[#FFE7A8] hover:bg-[#FFE7A8]/70 dark:hover:bg-[#4D3D1A] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pastel-butter text-on-pastel font-label text-label-md hover:opacity-90 cursor-pointer"
                 >
-                  {milestoneCopied ? (
-                    <Check className="w-3 h-3 text-[#457B9D] dark:text-[#7FD1D8]" />
-                  ) : (
-                    <Copy className="w-3 h-3 text-[#C7A66A] dark:text-[#DFBF84]" />
-                  )}
+                  {milestoneCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>
                     {milestoneCopied
-                      ? 'Badge & QASM copied ✓'
-                      : `I built ${circuitMilestone.label} in QASM — verify my badge`}
+                      ? 'Badge & QASM copied'
+                      : `Verify ${circuitMilestone.label} badge`}
                   </span>
                 </button>
               )}
@@ -1493,148 +1573,284 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
                   e.preventDefault();
                   onNavigate('/labs');
                 }}
-                className="font-sans font-bold text-[#123A57] dark:text-[#EBF5F7] hover:text-[#457B9D] dark:hover:text-[#7FD1D8] cursor-pointer"
+                className="font-label text-label-md text-light-primary dark:text-pastel-mint hover:underline cursor-pointer"
               >
                 Browse 10 Labs →
               </a>
             </div>
           </div>
-        </section>
+        </div>
 
-        {/* RIGHT INSPECTOR: Bloch Sphere | Probabilities | Coin Flip Lab */}
-        <aside className="qsb-glass rounded-2xl p-3 flex flex-col min-h-0 gap-2">
-          <InspectorTabs activeTab={inspectorTab} onSelectTab={setInspectorTab} />
+        {/* RIGHT RAIL (3 cols): What to Notice + Circuit Stats + Qubit Readout */}
+        <aside className="lg:col-span-3 p-gutter-md lg:p-gutter-lg space-y-gutter-lg">
+          {/* Plain-English Interpretation */}
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-pastel-sky" />
+              <span className="font-mono text-mono-sm uppercase tracking-wider text-light-secondary dark:text-pastel-sky">
+                What to Notice
+              </span>
+            </div>
+            <h2 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
+              {circuitMilestone?.label || (circuitStats.totalGates === 0 ? 'Ground State |0…0⟩' : 'Live Quantum State')}
+            </h2>
+            <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              {statusSummary}
+            </p>
+          </div>
 
-          <div className="flex-1 min-h-0 overflow-y-auto pt-1 pr-0.5 space-y-2.5">
-            {inspectorTab === 'bloch' && (
-              <Suspense
-                fallback={
-                  <div className="h-[290px] rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-[#F6FBF8] dark:bg-[#0B1826] flex items-center justify-center text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">
-                    Loading 3D Bloch sphere…
-                  </div>
-                }
+          {/* What Changed Expander + Math Toggle */}
+          <div className="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                aria-expanded={whatChangedOpen}
+                onClick={() => setWhatChangedOpen((v) => !v)}
+                className="inline-flex items-center gap-1 font-label text-label-md text-light-on-surface dark:text-dark-on-surface cursor-pointer"
               >
-                <BlochSphere
-                  vector={activeBloch}
-                  numQubits={numQubits}
-                  selectedQubit={inspectQubit}
-                  collapsePulseKey={collapsePulseKey}
-                  collapsedResultLabel={shotResults?.lastCollapsedLabel ?? null}
-                  showMath={uxPrefs.showMath}
-                  seenGlossaryTerms={uxPrefs.seenGlossaryTerms}
-                  onMarkGlossarySeen={handleMarkGlossarySeen}
-                  onSelectQubit={onChangeInspectQubit}
-                />
-              </Suspense>
-            )}
-
-            {inspectorTab === 'probabilities' && (
-              <ProbabilityBars
-                probabilities={currentSnapshot.probabilities}
-                shotResults={shotResults}
-                showMath={uxPrefs.showMath}
-                seenGlossaryTerms={uxPrefs.seenGlossaryTerms}
-                onMarkGlossarySeen={handleMarkGlossarySeen}
-                onRunShots={handleRunShots}
-              />
-            )}
-
-            {inspectorTab === 'coin' && (
-              <Suspense
-                fallback={
-                  <div className="h-[290px] rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-[#F6FBF8] dark:bg-[#0B1826] flex items-center justify-center text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">
-                    Loading Coin Flip Lab…
-                  </div>
-                }
-              >
-                <CoinFlipLab probZeroOnQ0={q0Prob0} isHActiveOnQ0={isHActiveOnQ0} />
-              </Suspense>
-            )}
-
-            {/* Plain-Language "What changed?" Expander + Unified Show Math Toggle */}
-            <div className="rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white/90 dark:bg-[#0F2030]/90 overflow-hidden">
-              <div className="flex items-center justify-between gap-2 px-3 py-1.5 border-b border-[#CFE3E2]/60 dark:border-[#233D54] bg-[#F6FBF8]/70 dark:bg-[#0B1826]/70">
-                <button
-                  type="button"
-                  aria-expanded={whatChangedOpen}
-                  onClick={() => setWhatChangedOpen((v) => !v)}
-                  className="inline-flex items-center gap-1.5 min-h-[34px] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
-                >
-                  <span>What changed?</span>
-                  <ChevronDown
-                    className={`w-3.5 h-3.5 text-[#457B9D] dark:text-[#7FD1D8] transition-transform ${
-                      whatChangedOpen ? 'rotate-180' : ''
-                    }`}
-                  />
-                </button>
-
-                <button
-                  type="button"
-                  aria-pressed={uxPrefs.showMath}
-                  onClick={() => onUpdateUxPrefs({ showMath: !uxPrefs.showMath })}
-                  className={`min-h-[30px] px-2.5 rounded-lg border text-[11px] font-mono font-semibold cursor-pointer transition-colors ${
-                    uxPrefs.showMath
-                      ? 'bg-[#123A57] dark:bg-[#2F6F95] border-[#123A57] dark:border-[#7FD1D8] text-white'
-                      : 'bg-white dark:bg-[#0F2030] border-[#CFE3E2] dark:border-[#233D54] text-[#457B9D] dark:text-[#9CC3D5] hover:text-[#123A57] dark:hover:text-[#EBF5F7]'
+                <span>What changed?</span>
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform ${
+                    whatChangedOpen ? 'rotate-180 text-pastel-mint' : ''
                   }`}
-                >
-                  {uxPrefs.showMath ? 'Hide math' : 'Show math'}
-                </button>
-              </div>
+                />
+              </button>
 
-              {whatChangedOpen && (
-                <p className="px-3 py-2.5 text-xs text-[#457B9D] dark:text-[#9CC3D5] leading-relaxed animate-panel-enter">
-                  {whatChangedSummary}
-                </p>
-              )}
+              <button
+                type="button"
+                aria-pressed={uxPrefs.showMath}
+                onClick={() => onUpdateUxPrefs({ showMath: !uxPrefs.showMath })}
+                className={`px-2.5 py-1 rounded-full font-mono text-mono-sm cursor-pointer transition-colors ${
+                  uxPrefs.showMath
+                    ? 'bg-pastel-mint text-on-pastel font-bold'
+                    : 'border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-pastel-mint'
+                }`}
+              >
+                {uxPrefs.showMath ? 'Hide math' : 'Show math'}
+              </button>
+            </div>
+            {whatChangedOpen && (
+              <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant animate-panel-enter">
+                {whatChangedSummary}
+              </p>
+            )}
+          </div>
+
+          {/* 2x2 Hairline Metric Strip */}
+          <div className="pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant space-y-gutter-sm">
+            <div className="font-mono text-mono-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              This Circuit
+            </div>
+            <div className="grid grid-cols-2 divide-x divide-y divide-light-outline-variant dark:divide-dark-outline-variant border border-light-outline-variant dark:border-dark-outline-variant rounded-md">
+              <div className="p-3">
+                <div className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  QUBITS
+                </div>
+                <div className="font-headline text-headline-md text-light-on-surface dark:text-pastel-mint tabular-nums">
+                  {numQubits}
+                </div>
+              </div>
+              <div className="p-3">
+                <div className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  GATES
+                </div>
+                <div className="font-headline text-headline-md text-light-on-surface dark:text-pastel-sky tabular-nums">
+                  {circuitStats.totalGates}
+                </div>
+              </div>
+              <div className="p-3">
+                <div className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  DEPTH
+                </div>
+                <div className="font-headline text-headline-md text-light-on-surface dark:text-pastel-butter tabular-nums">
+                  {circuitStats.depth}
+                </div>
+              </div>
+              <div className="p-3">
+                <div className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  MEASURED
+                </div>
+                <div className="font-headline text-headline-md text-light-on-surface dark:text-pastel-lilac tabular-nums">
+                  {circuitStats.measuredCount}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Inspected Qubit Summary */}
+          <div className="pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-mono-sm text-light-secondary dark:text-pastel-mint">
+                Inspecting q[{inspectQubit}]
+              </span>
+              <span
+                className={`font-mono text-mono-sm px-2 py-0.5 rounded-full ${
+                  activeBloch?.isEntangled
+                    ? 'bg-pastel-lilac text-on-pastel'
+                    : 'bg-pastel-sky text-on-pastel'
+                }`}
+              >
+                {activeBloch?.isEntangled ? 'Entangled' : 'Pure State'}
+              </span>
+            </div>
+            <div className="flex items-center justify-between font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+              <span>P(|0⟩) {Math.round((activeBloch?.prob0 ?? 1) * 100)}%</span>
+              <span>P(|1⟩) {Math.round((activeBloch?.prob1 ?? 0) * 100)}%</span>
             </div>
           </div>
         </aside>
-      </div>
+      </section>
 
-      {/* DESKTOP FLOATING BOTTOM TRANSPORT BAR */}
-      <div className="hidden lg:block shrink-0">
-        <TransportBar
-          isPlaying={isPlaying}
-          stepCursor={stepCursor}
-          maxSteps={MAX_STEPS}
-          onStepPrev={handleStepPrev}
-          onTogglePlay={() => {
-            if (!isPlaying && stepCursor === null) {
-              setStepCursor(-1);
-            }
-            setIsPlaying((p) => !p);
-          }}
-          onStepNext={handleStepNext}
-          onJumpFinal={() => {
-            setIsPlaying(false);
-            setStepCursor(null);
-          }}
-          onReset={handleClearCircuit}
-          onRunShots={handleRunShots}
-        />
-      </div>
+      {/* ============================================================
+          3. LOWER 2-COLUMN ANALYSIS & CODE DECK (lg+)
+      ============================================================ */}
+      <section
+        aria-label="Simulation results and code export"
+        className="hidden lg:grid lg:grid-cols-12 lg:divide-x divide-light-outline-variant dark:divide-dark-outline-variant max-w-[1440px] w-full mx-auto"
+      >
+        {/* LEFT HALF: Probabilities, Bloch Sphere, Coin/Shots, State Vector */}
+        <div className="lg:col-span-6 p-gutter-lg sm:p-gutter-xl space-y-gutter-lg">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <InspectorTabs activeTab={inspectorTab} onSelectTab={setInspectorTab} />
+            <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              q[0]…q[{numQubits - 1}]
+            </span>
+          </div>
+
+          {inspectorTab === 'probabilities' && (
+            <ProbabilityBars
+              probabilities={currentSnapshot.probabilities}
+              shotResults={shotResults}
+              showMath={uxPrefs.showMath}
+              seenGlossaryTerms={uxPrefs.seenGlossaryTerms}
+              onMarkGlossarySeen={handleMarkGlossarySeen}
+              onRunShots={handleRunShots}
+            />
+          )}
+
+          {inspectorTab === 'bloch' && (
+            <Suspense
+              fallback={
+                <div className="h-[220px] flex items-center justify-center font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Loading Bloch sphere…
+                </div>
+              }
+            >
+              <BlochSphere
+                vector={activeBloch}
+                numQubits={numQubits}
+                selectedQubit={inspectQubit}
+                collapsePulseKey={collapsePulseKey}
+                collapsedResultLabel={shotResults?.lastCollapsedLabel ?? null}
+                showMath={uxPrefs.showMath}
+                seenGlossaryTerms={uxPrefs.seenGlossaryTerms}
+                onMarkGlossarySeen={handleMarkGlossarySeen}
+                onSelectQubit={onChangeInspectQubit}
+              />
+            </Suspense>
+          )}
+
+          {inspectorTab === 'coin' && (
+            <Suspense
+              fallback={
+                <div className="h-[220px] flex items-center justify-center font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Loading Coin Flip Lab…
+                </div>
+              }
+            >
+              <CoinFlipLab probZeroOnQ0={q0Prob0} isHActiveOnQ0={isHActiveOnQ0} />
+            </Suspense>
+          )}
+
+          {inspectorTab === 'statevector' && (
+            <div className="space-y-gutter-md">
+              <div className="font-mono text-mono-md p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-pastel-sky break-all">
+                {stateVectorText}
+              </div>
+              <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                Complex amplitudes before measurement. Squaring each amplitude gives the exact outcome probability.
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* RIGHT HALF: Live Code Export (OpenQASM 2.0 / Qiskit Python) */}
+        <div className="lg:col-span-6 p-gutter-lg sm:p-gutter-xl space-y-gutter-md">
+          <div className="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant dark:border-dark-outline-variant pb-2">
+            <div className="flex items-center gap-gutter-md" role="tablist" aria-label="Code export formats">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={codeTab === 'qasm'}
+                onClick={() => setCodeTab('qasm')}
+                className={`pb-2 -mb-2.5 border-b-2 font-label text-label-lg cursor-pointer transition-colors ${
+                  codeTab === 'qasm'
+                    ? 'border-light-primary dark:border-pastel-sky text-light-on-surface dark:text-dark-on-surface'
+                    : 'border-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface'
+                }`}
+              >
+                OpenQASM 2.0
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={codeTab === 'qiskit'}
+                onClick={() => setCodeTab('qiskit')}
+                className={`pb-2 -mb-2.5 border-b-2 font-label text-label-lg cursor-pointer transition-colors ${
+                  codeTab === 'qiskit'
+                    ? 'border-light-primary dark:border-pastel-sky text-light-on-surface dark:text-dark-on-surface'
+                    : 'border-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface'
+                }`}
+              >
+                Qiskit (Python)
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleCopyCode}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pastel-butter text-on-pastel hover:opacity-90 font-label text-label-md cursor-pointer transition-opacity"
+            >
+              {codeCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+              <span>{codeCopied ? 'Copied' : 'Copy'}</span>
+            </button>
+          </div>
+
+          <pre className="font-mono text-mono-md p-gutter-md rounded-md bg-dark-surface-container-lowest text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant overflow-x-auto leading-relaxed">
+            {codeTab === 'qasm' ? fullOpenQasmCode : fullQiskitCode}
+          </pre>
+        </div>
+      </section>
 
       {/* ============================================================
           MOBILE / TABLET SHEET VIEW (lg:hidden)
       ============================================================ */}
-      <div className="lg:hidden space-y-3">
+      <div className="lg:hidden px-gutter-md py-4 space-y-4">
+        {toast && (
+          <StudioToast
+            message={toast.message}
+            tone={toast.tone}
+            actionLabel={toast.actionLabel}
+            onAction={toast.onAction}
+          />
+        )}
+
         {mobileTab === 'gates' && (
-          <section className="qsb-glass rounded-2xl p-4 space-y-3 animate-panel-enter">
+          <section className="space-y-4 animate-panel-enter">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="font-display text-sm font-bold text-[#123A57] dark:text-[#EBF5F7]">
+              <h2 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
                 Quantum Gates
               </h2>
               <button
                 type="button"
                 onClick={() => handleQuickAppend(selectedGate)}
-                className="min-h-[44px] px-3 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] hover:bg-[#457B9D] dark:hover:bg-[#3B82AC] text-xs font-bold text-white cursor-pointer"
+                className="min-h-10 px-4 py-1.5 rounded-full bg-pastel-mint text-on-pastel font-label text-label-md cursor-pointer"
               >
                 + Add {selectedGate} to q[{inspectQubit}]
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               {WORKBENCH_GATES.map((gate) => (
                 <GateTile
                   key={gate.type}
@@ -1656,26 +1872,21 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
         )}
 
         {mobileTab === 'circuit' && (
-          <section className="qsb-glass rounded-2xl p-4 space-y-3 animate-panel-enter">
+          <section className="space-y-4 animate-panel-enter">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-medium text-[#123A57] dark:text-[#EBF5F7]">{statusSummary}</p>
+              <p className="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">
+                {statusSummary}
+              </p>
               <div className="flex items-center gap-1.5 shrink-0">
                 {undoStack.length > 0 && (
                   <button
                     type="button"
                     onClick={handleUndo}
-                    className="min-h-[44px] px-3 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0F2030] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
+                    className="min-h-10 px-3 rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-on-surface dark:text-dark-on-surface cursor-pointer"
                   >
                     Undo
                   </button>
                 )}
-                <button
-                  type="button"
-                  onClick={handleClearCircuit}
-                  className="min-h-[44px] px-3 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0F2030] text-xs font-semibold text-[#457B9D] dark:text-[#9CC3D5] cursor-pointer shrink-0"
-                >
-                  Reset
-                </button>
               </div>
             </div>
 
@@ -1702,13 +1913,13 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
               onCycleCnotTarget={handleCycleCnotTarget}
             />
 
-            <div className="flex items-center justify-between gap-2 pt-1">
+            <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={handleStepPrev}
                   aria-label="Step back"
-                  className="min-h-[44px] min-w-[44px] rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0F2030] flex items-center justify-center text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
+                  className="min-h-10 min-w-10 rounded-full border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface dark:text-dark-on-surface cursor-pointer"
                 >
                   <StepBack className="w-4 h-4" />
                 </button>
@@ -1718,8 +1929,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
                     if (!isPlaying && stepCursor === null) setStepCursor(-1);
                     setIsPlaying((p) => !p);
                   }}
-                  aria-label="Play or pause"
-                  className="min-h-[44px] px-4 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                  className="min-h-10 px-4 rounded-full bg-pastel-butter text-on-pastel font-label text-label-md inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
                   <span>{isPlaying ? 'Pause' : 'Play'}</span>
@@ -1728,7 +1938,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
                   type="button"
                   onClick={handleStepNext}
                   aria-label="Step forward"
-                  className="min-h-[44px] min-w-[44px] rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0F2030] flex items-center justify-center text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
+                  className="min-h-10 min-w-10 rounded-full border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface dark:text-dark-on-surface cursor-pointer"
                 >
                   <StepForward className="w-4 h-4" />
                 </button>
@@ -1741,9 +1951,9 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
                   setMobileTab('results');
                   setInspectorTab('probabilities');
                 }}
-                className="min-h-[44px] px-3.5 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] hover:bg-[#457B9D] dark:hover:bg-[#3B82AC] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                className="min-h-10 px-4 rounded-full bg-pastel-mint text-on-pastel font-label text-label-md inline-flex items-center gap-1.5 cursor-pointer"
               >
-                <Zap className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#FFE7A8]" />
+                <Zap className="w-3.5 h-3.5" />
                 <span>Run 1,000</span>
               </button>
             </div>
@@ -1751,13 +1961,23 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
         )}
 
         {mobileTab === 'results' && (
-          <section className="qsb-glass rounded-2xl p-4 space-y-3.5 animate-panel-enter">
+          <section className="space-y-4 animate-panel-enter">
             <InspectorTabs activeTab={inspectorTab} onSelectTab={setInspectorTab} />
+            {inspectorTab === 'probabilities' && (
+              <ProbabilityBars
+                probabilities={currentSnapshot.probabilities}
+                shotResults={shotResults}
+                showMath={uxPrefs.showMath}
+                seenGlossaryTerms={uxPrefs.seenGlossaryTerms}
+                onMarkGlossarySeen={handleMarkGlossarySeen}
+                onRunShots={handleRunShots}
+              />
+            )}
             {inspectorTab === 'bloch' && (
               <Suspense
                 fallback={
-                  <div className="h-[260px] rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-[#F6FBF8] dark:bg-[#0B1826] flex items-center justify-center text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">
-                    Loading 3D Bloch sphere…
+                  <div className="h-[220px] flex items-center justify-center font-mono text-mono-sm">
+                    Loading Bloch sphere…
                   </div>
                 }
               >
@@ -1774,20 +1994,10 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
                 />
               </Suspense>
             )}
-            {inspectorTab === 'probabilities' && (
-              <ProbabilityBars
-                probabilities={currentSnapshot.probabilities}
-                shotResults={shotResults}
-                showMath={uxPrefs.showMath}
-                seenGlossaryTerms={uxPrefs.seenGlossaryTerms}
-                onMarkGlossarySeen={handleMarkGlossarySeen}
-                onRunShots={handleRunShots}
-              />
-            )}
             {inspectorTab === 'coin' && (
               <Suspense
                 fallback={
-                  <div className="h-[260px] rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-[#F6FBF8] dark:bg-[#0B1826] flex items-center justify-center text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">
+                  <div className="h-[220px] flex items-center justify-center font-mono text-mono-sm">
                     Loading Coin Flip Lab…
                   </div>
                 }
@@ -1795,49 +2005,22 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
                 <CoinFlipLab probZeroOnQ0={q0Prob0} isHActiveOnQ0={isHActiveOnQ0} />
               </Suspense>
             )}
-
-            <div className="rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white/90 dark:bg-[#0F2030]/90 overflow-hidden">
-              <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-[#CFE3E2]/60 dark:border-[#233D54] bg-[#F6FBF8]/70 dark:bg-[#0B1826]/70">
-                <button
-                  type="button"
-                  aria-expanded={whatChangedOpen}
-                  onClick={() => setWhatChangedOpen((v) => !v)}
-                  className="inline-flex items-center gap-1.5 min-h-[38px] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
-                >
-                  <span>What changed?</span>
-                  <ChevronDown
-                    className={`w-3.5 h-3.5 text-[#457B9D] dark:text-[#7FD1D8] transition-transform ${
-                      whatChangedOpen ? 'rotate-180' : ''
-                    }`}
-                  />
-                </button>
-
-                <button
-                  type="button"
-                  aria-pressed={uxPrefs.showMath}
-                  onClick={() => onUpdateUxPrefs({ showMath: !uxPrefs.showMath })}
-                  className={`min-h-[38px] px-3 rounded-lg border text-xs font-mono font-semibold cursor-pointer ${
-                    uxPrefs.showMath
-                      ? 'bg-[#123A57] dark:bg-[#2F6F95] border-[#123A57] dark:border-[#7FD1D8] text-white'
-                      : 'bg-white dark:bg-[#0F2030] border-[#CFE3E2] dark:border-[#233D54] text-[#457B9D] dark:text-[#9CC3D5]'
-                  }`}
-                >
-                  {uxPrefs.showMath ? 'Hide math' : 'Show math'}
-                </button>
+            {inspectorTab === 'statevector' && (
+              <div className="font-mono text-mono-md p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant break-all">
+                {stateVectorText}
               </div>
-              {whatChangedOpen && (
-                <p className="px-3 py-2.5 text-xs text-[#457B9D] dark:text-[#9CC3D5] leading-relaxed">
-                  {whatChangedSummary}
-                </p>
-              )}
-            </div>
+            )}
+
+            <pre className="font-mono text-mono-sm p-3 rounded-md bg-dark-surface-container-lowest text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant overflow-x-auto">
+              {codeTab === 'qasm' ? fullOpenQasmCode : fullQiskitCode}
+            </pre>
           </section>
         )}
 
-        {/* Mobile Bottom Sheet Tab Bar: Gates | Circuit | Results */}
+        {/* Mobile Bottom Sheet Tab Bar */}
         <nav
           aria-label="Mobile Studio Panels"
-          className="fixed bottom-0 inset-x-0 z-30 border-t border-[#CFE3E2] dark:border-[#233D54] bg-[#F6FBF8]/95 dark:bg-[#08131E]/95 backdrop-blur-lg px-3 py-2 grid grid-cols-3 gap-2"
+          className="fixed bottom-0 inset-x-0 z-30 border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface/95 dark:bg-dark-surface/95 backdrop-blur-lg px-3 py-2 grid grid-cols-3 gap-2"
         >
           {(
             [
@@ -1853,10 +2036,10 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
                 key={tab.id}
                 type="button"
                 onClick={() => setMobileTab(tab.id)}
-                className={`min-h-[44px] rounded-xl flex items-center justify-center gap-1.5 text-xs font-bold transition-colors cursor-pointer ${
+                className={`min-h-[42px] rounded-full flex items-center justify-center gap-1.5 font-label text-label-md transition-colors cursor-pointer ${
                   active
-                    ? 'bg-[#123A57] dark:bg-[#2F6F95] text-white'
-                    : 'bg-white dark:bg-[#0F2030] border border-[#CFE3E2] dark:border-[#233D54] text-[#457B9D] dark:text-[#9CC3D5]'
+                    ? 'bg-pastel-mint text-on-pastel'
+                    : 'border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant'
                 }`}
               >
                 <Icon className="w-4 h-4" />

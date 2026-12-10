@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, CheckCircle2, Clock, Cpu, Eye } from 'lucide-react';
+import { CheckCircle2, ChevronRight } from 'lucide-react';
 import { BootcampModule } from '../lib/quantumEngine';
 
 interface LabCardProps {
@@ -11,6 +11,14 @@ interface LabCardProps {
   delayMs?: number;
 }
 
+const PASTEL_RING = [
+  'bg-pastel-mint text-on-pastel',
+  'bg-pastel-sky text-on-pastel',
+  'bg-pastel-butter text-on-pastel',
+  'bg-pastel-lilac text-on-pastel',
+  'bg-pastel-peach text-on-pastel',
+];
+
 export const LabCard: React.FC<LabCardProps> = ({
   mod,
   isPassed,
@@ -19,74 +27,50 @@ export const LabCard: React.FC<LabCardProps> = ({
   onSelect,
   delayMs = 0,
 }) => {
-  const levelText = mod.track === 'advanced' ? 'Level 3 · Advanced' : 'Level 2 · Core';
-  const statusText = isPassed ? 'Completed' : isRevealed ? 'Hint viewed' : 'Ready';
+  const numStr = String(mod.id).padStart(2, '0');
+  const badgeColor = isPassed
+    ? 'bg-pastel-mint text-on-pastel'
+    : isSelected
+    ? 'bg-pastel-sky text-on-pastel'
+    : PASTEL_RING[(mod.id - 1) % PASTEL_RING.length];
 
   return (
     <button
       type="button"
       onClick={() => onSelect(mod)}
       style={{ transitionDelay: `${delayMs}ms` }}
-      className={`qsb-glass qsb-card-interactive text-left rounded-[22px] p-5 flex flex-col justify-between gap-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C7A66A] ${
-        isSelected ? 'border-[#C7A66A] dark:border-[#DFBF84] ring-2 ring-[#C7A66A]/20 dark:ring-[#DFBF84]/25' : ''
+      className={`w-full text-left py-4 px-3 flex items-center justify-between gap-3 transition-colors cursor-pointer ${
+        isSelected
+          ? 'bg-light-surface-container-low dark:bg-dark-surface-container border-l-2 border-l-pastel-mint'
+          : 'hover:bg-light-surface-container-low/60 dark:hover:bg-dark-surface-container/60'
       }`}
     >
-      <div className="space-y-2.5">
-        {/* Zero-pill quiet metadata */}
-        <div className="flex items-center justify-between gap-2 text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">
-          <span className="inline-flex items-center gap-1.5">
-            <span>
-              {levelText} · {mod.numQubits}Q
-            </span>
-            {mod.track === 'advanced' && (
-              <span
-                title="Included in your Pro track"
-                className="px-1.5 py-0.2 rounded bg-[#C7A66A]/20 dark:bg-[#3A2E14] border border-[#C7A66A]/55 dark:border-[#DFBF84]/55 text-[10px] font-bold text-[#123A57] dark:text-[#FFE7A8] leading-tight"
-              >
-                Pro
-              </span>
-            )}
-          </span>
-          <span
-            className={`inline-flex items-center gap-1 font-medium ${
-              isPassed
-                ? 'text-[#123A57] dark:text-[#EBF5F7]'
-                : isRevealed
-                ? 'text-[#E63946] dark:text-[#F26D78]'
-                : 'text-[#457B9D] dark:text-[#9CC3D5]'
-            }`}
-          >
-            {isPassed && <CheckCircle2 className="w-3.5 h-3.5 text-[#457B9D] dark:text-[#7FD1D8]" />}
-            {!isPassed && isRevealed && <Eye className="w-3.5 h-3.5 text-[#E63946] dark:text-[#F26D78]" />}
-            <span>{statusText}</span>
-          </span>
+      <div className="flex items-center gap-3 min-w-0">
+        <span
+          className={`w-8 h-8 rounded-full ${badgeColor} font-mono text-mono-sm font-bold flex items-center justify-center shrink-0 tabular-nums`}
+        >
+          {numStr}
+        </span>
+        <div className="min-w-0">
+          <div className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate">
+            {mod.title.replace(/^Module \d+:\s*/, '')}
+          </div>
+          <div className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+            {mod.skillTag} · {mod.numQubits}Q · {mod.duration}
+          </div>
         </div>
-
-        <h3 className="font-display text-base font-bold text-[#123A57] dark:text-[#EBF5F7] leading-snug">
-          {mod.title}
-        </h3>
-
-        <p className="text-xs sm:text-sm text-[#457B9D] dark:text-[#9CC3D5] leading-relaxed line-clamp-2">
-          {mod.summary}
-        </p>
       </div>
 
-      <div className="pt-3 border-t border-[#CFE3E2]/70 dark:border-[#233D54] flex items-center justify-between text-xs text-[#457B9D] dark:text-[#9CC3D5]">
-        <div className="flex items-center gap-3 font-mono tabular-nums">
-          <span className="inline-flex items-center gap-1">
-            <Clock className="w-3.5 h-3.5" />
-            <span>{mod.duration}</span>
+      <div className="flex items-center gap-2 shrink-0">
+        {isPassed ? (
+          <CheckCircle2 className="w-4 h-4 text-light-primary dark:text-pastel-mint" />
+        ) : isRevealed ? (
+          <span className="font-mono text-mono-sm text-light-tertiary dark:text-pastel-butter">
+            Hint
           </span>
-          <span className="inline-flex items-center gap-1">
-            <Cpu className="w-3.5 h-3.5" />
-            <span>{mod.numQubits} Qubits</span>
-          </span>
-        </div>
-
-        <span className="inline-flex items-center gap-1 font-semibold text-[#123A57] dark:text-[#EBF5F7]">
-          <span>Inspect</span>
-          <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#DFBF84]" />
-        </span>
+        ) : (
+          <ChevronRight className="w-4 h-4 text-light-on-surface-variant dark:text-dark-on-surface-variant" />
+        )}
       </div>
     </button>
   );

@@ -21,8 +21,8 @@ import {
   parseOpenQasmToGrid,
   runMonteCarloShots,
 } from '../lib/quantumEngine';
+import { Breadcrumbs } from './Breadcrumbs';
 import { CircuitCanvas } from './CircuitCanvas';
-import { PageShell } from './PageShell';
 import { ProbabilityBars } from './ProbabilityBars';
 
 function placeGateHelper(
@@ -121,7 +121,6 @@ export const OpenQasmVisualizerView: React.FC<OpenQasmVisualizerViewProps> = ({
   const [collapsePulseKey, setCollapsePulseKey] = useState<number>(0);
 
   const parsed = useMemo(() => parseOpenQasmToGrid(sourceCode), [sourceCode]);
-
   const safeInspectQubit = Math.min(inspectQubit, parsed.numQubits - 1);
 
   const snapshots = useMemo(
@@ -175,28 +174,55 @@ export const OpenQasmVisualizerView: React.FC<OpenQasmVisualizerViewProps> = ({
   };
 
   return (
-    <PageShell
-      breadcrumbs={breadcrumbs}
-      showBreadcrumb
-      onNavigate={onNavigate}
-      eyebrow="Live Code-to-Circuit Converter"
-      heading="OpenQASM 2.0 to Circuit Visualizer"
-      subtitle="Paste OpenQASM 2.0 quantum code from Qiskit or textbooks and instantly inspect the circuit diagram, 3D Bloch sphere, and 1,000 simulated measurement shots."
-      primaryAction={{
-        label: 'Open in Circuit Studio',
-        href: '/studio',
-        onClick: () => onOpenCircuitInStudio(parsed.grid, parsed.numQubits),
-      }}
-      secondaryAction={{
-        label: 'Explore All Quantum Tools',
-        href: '/tools',
-        onClick: () => onNavigate('/tools'),
-      }}
-    >
-      <div className="space-y-10">
-        {/* Preset Selector Strip */}
-        <section className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface">
+      {/* 1. Hero Strip */}
+      <section className="border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/50 dark:bg-dark-surface-container-low/50">
+        <div className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-8 sm:py-10 space-y-5">
+          <Breadcrumbs items={breadcrumbs} onNavigate={onNavigate} />
+
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-lg">
+            <div className="space-y-3 max-w-2xl">
+              <div className="inline-flex flex-wrap items-center gap-2">
+                <span className="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-pastel-sky text-on-pastel uppercase font-semibold">
+                  Live Code-to-Circuit Converter
+                </span>
+                <span className="font-mono text-mono-sm text-light-secondary dark:text-pastel-mint">
+                  OpenQASM 2.0 · Instant Parse
+                </span>
+              </div>
+              <h1 className="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface text-balance">
+                OpenQASM 2.0 to Circuit Visualizer
+              </h1>
+              <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-balance">
+                Paste OpenQASM 2.0 quantum code from Qiskit or textbooks and instantly inspect the
+                circuit diagram, 3D Bloch sphere, and 1,000 simulated measurement shots.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => onOpenCircuitInStudio(parsed.grid, parsed.numQubits)}
+                className="min-h-[42px] inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-pastel-mint text-on-pastel font-label text-label-md font-bold whitespace-nowrap shrink-0 cursor-pointer hover:brightness-95 transition"
+              >
+                <Cpu className="w-4 h-4 shrink-0" />
+                <span>Open in Circuit Studio</span>
+              </button>
+              <a
+                href="/tools"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate('/tools');
+                }}
+                className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface font-label text-label-md font-semibold hover:border-pastel-sky whitespace-nowrap shrink-0"
+              >
+                <span>All Quantum Tools</span>
+              </a>
+            </div>
+          </div>
+
+          {/* Preset Selector Row */}
+          <div className="pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               {OPENQASM_EXAMPLES.map((example) => {
                 const isSelected = sourceCode.trim() === example.code.trim();
@@ -205,10 +231,10 @@ export const OpenQasmVisualizerView: React.FC<OpenQasmVisualizerViewProps> = ({
                     key={example.id}
                     type="button"
                     onClick={() => handleLoadExample(example.code)}
-                    className={`qsb-btn-press px-3.5 py-2 rounded-xl border text-xs font-semibold cursor-pointer transition-colors ${
+                    className={`px-3.5 py-1.5 rounded-full font-label text-label-md font-semibold cursor-pointer transition-colors ${
                       isSelected
-                        ? 'border-[#123A57] dark:border-[#7FD1D8] bg-[#123A57] dark:bg-[#2F6F95] text-white'
-                        : 'border-[#CFE3E2] dark:border-[#233D54] bg-white/90 dark:bg-[#0F2030] hover:border-[#C7A66A] text-[#123A57] dark:text-[#EBF5F7]'
+                        ? 'bg-light-primary dark:bg-pastel-sky text-white dark:text-on-pastel'
+                        : 'border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:border-pastel-sky'
                     }`}
                   >
                     {example.label}
@@ -221,7 +247,7 @@ export const OpenQasmVisualizerView: React.FC<OpenQasmVisualizerViewProps> = ({
               <button
                 type="button"
                 onClick={handleCopyCode}
-                className="qsb-btn-press inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0F2030] hover:border-[#C7A66A] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low font-label text-label-md font-semibold text-light-on-surface dark:text-dark-on-surface cursor-pointer"
               >
                 {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copied ? 'Copied' : 'Copy QASM'}</span>
@@ -229,235 +255,242 @@ export const OpenQasmVisualizerView: React.FC<OpenQasmVisualizerViewProps> = ({
               <button
                 type="button"
                 onClick={() => handleLoadExample(OPENQASM_EXAMPLES[0].code)}
-                className="qsb-btn-press inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0F2030] hover:border-[#C7A66A] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low font-label text-label-md font-semibold text-light-on-surface dark:text-dark-on-surface cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Reset</span>
               </button>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* Split Editor + Live Circuit Workbench */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* OpenQASM Code Editor */}
-          <div className="lg:col-span-5 qsb-glass rounded-2xl p-5 space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Code2 className="w-4 h-4 text-[#457B9D] dark:text-[#7FD1D8]" />
-                <h2 className="font-display text-lg font-bold text-[#123A57] dark:text-[#EBF5F7]">
-                  OpenQASM 2.0 Code
-                </h2>
-              </div>
-              <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-lg bg-[#A8DADC]/40 dark:bg-[#142B3E] text-[#123A57] dark:text-[#7FD1D8] font-semibold">
-                {parsed.numQubits}Q · {parsed.gateCount} gates
-              </span>
-            </div>
-
-            <textarea
-              aria-label="OpenQASM 2.0 circuit code editor"
-              value={sourceCode}
-              onChange={(e) => setSourceCode(e.target.value)}
-              rows={11}
-              spellCheck={false}
-              className="w-full rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] p-3.5 font-mono text-xs sm:text-[13px] leading-relaxed text-[#123A57] dark:text-[#EBF5F7] focus:outline-none focus:ring-2 focus:ring-[#457B9D] dark:focus:ring-[#7FD1D8]"
-            />
-
-            <div className="space-y-2">
-              <p className="text-[11px] font-mono uppercase tracking-wider text-[#457B9D] dark:text-[#9CC3D5]">
-                Quick append line
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {['h q[0];', 'x q[1];', 'z q[0];', 'cx q[0],q[1];', 'measure q[0] -> c[0];'].map(
-                  (snippet) => (
-                    <button
-                      key={snippet}
-                      type="button"
-                      onClick={() => handleAppendSnippet(snippet)}
-                      className="px-2.5 py-1 rounded-lg border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] hover:border-[#C7A66A] font-mono text-[11px] text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
-                    >
-                      + {snippet}
-                    </button>
-                  )
-                )}
-              </div>
-            </div>
-
-            {parsed.warnings.length > 0 && (
-              <div className="rounded-xl border border-[#C7A66A] dark:border-[#DFBF84]/60 bg-[#FFF9EC] dark:bg-[#2F2411] p-3 space-y-1">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-[#7A5C22] dark:text-[#FFE7A8]">
-                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                  <span>Parser Notes</span>
-                </div>
-                <ul className="space-y-0.5 text-[11px] text-[#7A5C22] dark:text-[#FFE7A8]/90">
-                  {parsed.warnings.map((w, idx) => (
-                    <li key={idx}>{w}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            <button
-              type="button"
-              onClick={() => onOpenCircuitInStudio(parsed.grid, parsed.numQubits)}
-              className="qsb-btn-press w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] hover:bg-[#457B9D] dark:hover:bg-[#3B82AC] text-white text-sm font-bold cursor-pointer"
-            >
-              <Cpu className="w-4 h-4" />
-              <span>Open in Full Circuit Studio</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
-
-          {/* Visual Wire Diagram + Simulator Readouts */}
-          <div className="lg:col-span-7 space-y-5">
-            <div className="qsb-glass rounded-2xl p-5 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h2 className="font-display text-lg font-bold text-[#123A57] dark:text-[#EBF5F7]">
-                    Visual Circuit Diagram
+      {/* 2. Split Editor + Live Workbench */}
+      <section className="border-b border-light-outline-variant dark:border-dark-outline-variant">
+        <div className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+            {/* Left 5 cols: Code Editor */}
+            <div className="lg:col-span-5 space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Code2 className="w-4 h-4 text-light-secondary dark:text-pastel-sky" />
+                  <h2 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
+                    OpenQASM 2.0 Code
                   </h2>
-                  <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5]">
-                    Click any gate to remove it, or select a gate below and click an empty slot.
-                  </p>
                 </div>
-                <div className="flex flex-wrap items-center gap-1">
-                  {WORKBENCH_GATES.map((gate) => (
-                    <button
-                      key={gate.type}
-                      type="button"
-                      onClick={() => setSelectedGate(gate.type)}
-                      className={`px-2 py-1 rounded-lg border font-mono text-[11px] font-bold cursor-pointer transition-colors ${
-                        selectedGate === gate.type
-                          ? 'border-[#123A57] dark:border-[#7FD1D8] bg-[#123A57] dark:bg-[#2F6F95] text-white'
-                          : 'border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] text-[#123A57] dark:text-[#EBF5F7] hover:border-[#C7A66A]'
-                      }`}
-                    >
-                      {gate.symbol}
-                    </button>
-                  ))}
+                <span className="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-pastel-sky text-on-pastel font-semibold tabular-nums">
+                  {parsed.numQubits}Q · {parsed.gateCount} gates
+                </span>
+              </div>
+
+              <textarea
+                aria-label="OpenQASM 2.0 circuit code editor"
+                value={sourceCode}
+                onChange={(e) => setSourceCode(e.target.value)}
+                rows={11}
+                spellCheck={false}
+                className="w-full rounded-xl border border-light-outline dark:border-dark-outline bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest p-3.5 font-mono text-body-sm leading-relaxed text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-2 focus:ring-pastel-sky"
+              />
+
+              <div className="space-y-2">
+                <p className="font-mono text-mono-sm uppercase text-light-secondary dark:text-pastel-mint">
+                  Quick append line
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {['h q[0];', 'x q[1];', 'z q[0];', 'cx q[0],q[1];', 'measure q[0] -> c[0];'].map(
+                    (snippet) => (
+                      <button
+                        key={snippet}
+                        type="button"
+                        onClick={() => handleAppendSnippet(snippet)}
+                        className="px-2.5 py-1 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container hover:border-pastel-sky font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface cursor-pointer"
+                      >
+                        + {snippet}
+                      </button>
+                    )
+                  )}
                 </div>
               </div>
 
-              <CircuitCanvas
-                numQubits={parsed.numQubits}
-                grid={parsed.grid}
-                inspectQubit={safeInspectQubit}
-                selectedGate={selectedGate}
-                stepCursor={MAX_STEPS - 1}
-                isPlaying={false}
-                lastRippleKey={null}
-                dissolvingKey={null}
-                focusedSlot={focusedSlot}
-                onFocusSlot={(q, s) => setFocusedSlot({ q, s })}
-                onSelectInspectQubit={setInspectQubit}
-                onSelectStepCursor={() => {}}
-                onPlaceGate={(q, s, gateType) =>
-                  syncVisualGridToCode(
-                    placeGateHelper(parsed.grid, q, s, gateType, parsed.numQubits)
-                  )
-                }
-                onRemoveGate={(q, s) =>
-                  syncVisualGridToCode(removeGateHelper(parsed.grid, q, s))
-                }
-                onCycleCnotTarget={(q, s) =>
-                  syncVisualGridToCode(cycleCnotHelper(parsed.grid, q, s, parsed.numQubits))
-                }
-              />
+              {parsed.warnings.length > 0 && (
+                <div className="rounded-xl border border-pastel-butter/60 bg-pastel-butter/20 dark:bg-pastel-butter/10 p-3 space-y-1">
+                  <div className="flex items-center gap-1.5 font-label text-label-md font-bold text-light-on-surface dark:text-pastel-butter">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                    <span>Parser Notes</span>
+                  </div>
+                  <ul className="space-y-0.5 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    {parsed.warnings.map((w, idx) => (
+                      <li key={idx}>{w}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={() => onOpenCircuitInStudio(parsed.grid, parsed.numQubits)}
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-light-primary dark:bg-pastel-mint text-white dark:text-on-pastel font-label text-label-md font-bold cursor-pointer hover:brightness-95 transition"
+              >
+                <Cpu className="w-4 h-4 shrink-0" />
+                <span>Open in Full Circuit Studio</span>
+                <ArrowRight className="w-4 h-4 shrink-0" />
+              </button>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <div className="qsb-glass rounded-2xl p-5 space-y-3">
-                <h2 className="font-display text-base font-bold text-[#123A57] dark:text-[#EBF5F7]">
-                  Measurement Probabilities
-                </h2>
-                {finalSnapshot && (
-                  <ProbabilityBars
-                    probabilities={finalSnapshot.probabilities}
-                    shotResults={shotResults}
-                    onRunShots={handleRunShots}
-                  />
-                )}
+            {/* Right 7 cols: Circuit Diagram + Readouts */}
+            <div className="lg:col-span-7 lg:border-l border-light-outline-variant dark:border-dark-outline-variant lg:pl-gutter-xl space-y-6">
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
+                      Visual Circuit Diagram
+                    </h2>
+                    <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      Click any gate to remove it, or select a gate below and click an empty slot.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1">
+                    {WORKBENCH_GATES.map((gate) => (
+                      <button
+                        key={gate.type}
+                        type="button"
+                        onClick={() => setSelectedGate(gate.type)}
+                        className={`px-2.5 py-1 rounded-full font-mono text-mono-sm font-bold cursor-pointer transition-colors ${
+                          selectedGate === gate.type
+                            ? 'bg-light-primary dark:bg-pastel-sky text-white dark:text-on-pastel'
+                            : 'border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:border-pastel-sky'
+                        }`}
+                      >
+                        {gate.symbol}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <CircuitCanvas
+                  numQubits={parsed.numQubits}
+                  grid={parsed.grid}
+                  inspectQubit={safeInspectQubit}
+                  selectedGate={selectedGate}
+                  stepCursor={MAX_STEPS - 1}
+                  isPlaying={false}
+                  lastRippleKey={null}
+                  dissolvingKey={null}
+                  focusedSlot={focusedSlot}
+                  onFocusSlot={(q, s) => setFocusedSlot({ q, s })}
+                  onSelectInspectQubit={setInspectQubit}
+                  onSelectStepCursor={() => {}}
+                  onPlaceGate={(q, s, gateType) =>
+                    syncVisualGridToCode(
+                      placeGateHelper(parsed.grid, q, s, gateType, parsed.numQubits)
+                    )
+                  }
+                  onRemoveGate={(q, s) =>
+                    syncVisualGridToCode(removeGateHelper(parsed.grid, q, s))
+                  }
+                  onCycleCnotTarget={(q, s) =>
+                    syncVisualGridToCode(cycleCnotHelper(parsed.grid, q, s, parsed.numQubits))
+                  }
+                />
               </div>
 
-              <div className="qsb-glass rounded-2xl p-5 space-y-3">
-                <h2 className="font-display text-base font-bold text-[#123A57] dark:text-[#EBF5F7]">
-                  3D Bloch Sphere (q[{safeInspectQubit}])
-                </h2>
-                {activeBlochVector && (
-                  <Suspense
-                    fallback={
-                      <div className="h-[220px] flex items-center justify-center text-xs text-[#457B9D] dark:text-[#9CC3D5]">
-                        Loading Bloch Sphere…
-                      </div>
-                    }
-                  >
-                    <BlochSphere
-                      vector={activeBlochVector}
-                      numQubits={parsed.numQubits}
-                      selectedQubit={safeInspectQubit}
-                      collapsePulseKey={collapsePulseKey}
-                      collapsedResultLabel={shotResults?.lastCollapsedLabel || null}
-                      onSelectQubit={setInspectQubit}
+              <div className="pt-5 border-t border-light-outline-variant dark:border-dark-outline-variant grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-light-outline-variant dark:divide-dark-outline-variant">
+                <div className="pb-5 md:pb-0 md:pr-5 space-y-3">
+                  <h2 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
+                    Measurement Probabilities
+                  </h2>
+                  {finalSnapshot && (
+                    <ProbabilityBars
+                      probabilities={finalSnapshot.probabilities}
+                      shotResults={shotResults}
+                      onRunShots={handleRunShots}
                     />
-                  </Suspense>
-                )}
+                  )}
+                </div>
+
+                <div className="pt-5 md:pt-0 md:pl-5 space-y-3">
+                  <h2 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
+                    3D Bloch Sphere (q[{safeInspectQubit}])
+                  </h2>
+                  {activeBlochVector && (
+                    <Suspense
+                      fallback={
+                        <div className="h-[220px] flex items-center justify-center font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                          Loading Bloch Sphere…
+                        </div>
+                      }
+                    >
+                      <BlochSphere
+                        vector={activeBlochVector}
+                        numQubits={parsed.numQubits}
+                        selectedQubit={safeInspectQubit}
+                        collapsePulseKey={collapsePulseKey}
+                        collapsedResultLabel={shotResults?.lastCollapsedLabel || null}
+                        onSelectQubit={setInspectQubit}
+                      />
+                    </Suspense>
+                  )}
+                </div>
               </div>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* Syntax Cheat Sheet + FAQ */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-7 rounded-2xl border border-[#CFE3E2] dark:border-[#233D54] bg-white/85 dark:bg-[#0F2030]/90 p-6 space-y-4">
-            <h2 className="font-display text-xl font-bold text-[#123A57] dark:text-[#EBF5F7]">
+      {/* 3. Syntax Cheat Sheet + FAQ */}
+      <section className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+          <div className="lg:col-span-7 space-y-4">
+            <h2 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
               Supported OpenQASM 2.0 Syntax Reference
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 border-y border-light-outline-variant dark:border-dark-outline-variant">
               {SYNTAX_REFERENCE.map((item) => (
                 <div
                   key={item.syntax}
-                  className="rounded-xl border border-[#CFE3E2]/80 dark:border-[#233D54] bg-[#F6FBF8]/70 dark:bg-[#13283B]/80 p-3.5 space-y-1"
+                  className="py-3.5 sm:pr-5 border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60 space-y-1"
                 >
-                  <code className="text-xs font-mono font-bold text-[#123A57] dark:text-[#7FD1D8]">
+                  <code className="font-mono text-mono-sm font-bold text-light-secondary dark:text-pastel-sky">
                     {item.syntax}
                   </code>
-                  <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5] leading-relaxed">{item.meaning}</p>
+                  <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant leading-relaxed">
+                    {item.meaning}
+                  </p>
                 </div>
               ))}
             </div>
           </div>
 
-          <aside className="lg:col-span-5 rounded-2xl border border-[#CFE3E2] dark:border-[#233D54] bg-white/85 dark:bg-[#0F2030]/90 p-6 space-y-4">
-            <h2 className="font-display text-xl font-bold text-[#123A57] dark:text-[#EBF5F7]">
+          <aside className="lg:col-span-5 lg:border-l border-light-outline-variant dark:border-dark-outline-variant lg:pl-gutter-xl space-y-4">
+            <h2 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
               Frequently Asked Questions
             </h2>
-            <div className="space-y-3">
+            <div className="divide-y divide-light-outline-variant dark:divide-dark-outline-variant border-y border-light-outline-variant dark:border-dark-outline-variant">
               {FAQ_ITEMS.map((item) => (
-                <div
-                  key={item.q}
-                  className="rounded-xl border border-[#CFE3E2]/80 dark:border-[#233D54] bg-[#F6FBF8]/70 dark:bg-[#13283B]/80 p-4 space-y-1.5"
-                >
-                  <h3 className="text-sm font-bold text-[#123A57] dark:text-[#EBF5F7]">{item.q}</h3>
-                  <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5] leading-relaxed">{item.a}</p>
+                <div key={item.q} className="py-4 space-y-1.5">
+                  <h3 className="font-body text-body-sm font-bold text-light-on-surface dark:text-dark-on-surface">
+                    {item.q}
+                  </h3>
+                  <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant leading-relaxed">
+                    {item.a}
+                  </p>
                 </div>
               ))}
             </div>
-            <div className="pt-2 flex flex-wrap gap-3">
-              <a
-                href="/tools/quantum-password-checker"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate('/tools/quantum-password-checker');
-                }}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#123A57] dark:text-[#EBF5F7] hover:text-[#457B9D] dark:hover:text-[#7FD1D8]"
-              >
-                <span>Try Quantum Password Checker</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </a>
-            </div>
+            <a
+              href="/tools/quantum-password-checker"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/tools/quantum-password-checker');
+              }}
+              className="inline-flex items-center gap-1.5 font-label text-label-md font-bold text-light-primary dark:text-pastel-sky hover:underline"
+            >
+              <span>Try Quantum Password Checker</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </a>
           </aside>
-        </section>
-      </div>
-    </PageShell>
+        </div>
+      </section>
+    </div>
   );
 };

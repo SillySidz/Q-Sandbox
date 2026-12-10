@@ -49,11 +49,14 @@ import {
 } from '../lib/firebase';
 import { CareerAccessRecord } from '../lib/deviceCredential';
 import { BreadcrumbItem } from '../lib/routes';
-import { PageShell } from './PageShell';
+import { Breadcrumbs } from './Breadcrumbs';
 import { NewsletterForm } from './NewsletterForm';
 
 interface CareerTrack {
   id: string;
+  num: string;
+  badgeClass: string;
+  borderHoverClass: string;
   title: string;
   discipline: 'Quantum Computing' | 'Quantum Mechanics' | 'Security & Networks';
   summary: string;
@@ -67,6 +70,9 @@ interface CareerTrack {
 const CAREER_TRACKS: CareerTrack[] = [
   {
     id: 'algorithms',
+    num: '01',
+    badgeClass: 'bg-pastel-mint text-on-pastel',
+    borderHoverClass: 'hover:border-pastel-mint',
     title: 'Quantum Algorithms & Software Engineer',
     discipline: 'Quantum Computing',
     summary:
@@ -85,6 +91,9 @@ const CAREER_TRACKS: CareerTrack[] = [
   },
   {
     id: 'hardware',
+    num: '02',
+    badgeClass: 'bg-pastel-sky text-on-pastel',
+    borderHoverClass: 'hover:border-pastel-sky',
     title: 'Quantum Mechanics & Hardware Physicist',
     discipline: 'Quantum Mechanics',
     summary:
@@ -103,6 +112,9 @@ const CAREER_TRACKS: CareerTrack[] = [
   },
   {
     id: 'qec',
+    num: '03',
+    badgeClass: 'bg-pastel-butter text-on-pastel',
+    borderHoverClass: 'hover:border-pastel-butter',
     title: 'Fault-Tolerant & Error Correction Architect',
     discipline: 'Quantum Computing',
     summary:
@@ -121,6 +133,9 @@ const CAREER_TRACKS: CareerTrack[] = [
   },
   {
     id: 'crypto',
+    num: '04',
+    badgeClass: 'bg-pastel-lilac text-on-pastel',
+    borderHoverClass: 'hover:border-pastel-lilac',
     title: 'Quantum Cryptography & Internet Engineer',
     discipline: 'Security & Networks',
     summary:
@@ -139,6 +154,9 @@ const CAREER_TRACKS: CareerTrack[] = [
   },
   {
     id: 'simulation',
+    num: '05',
+    badgeClass: 'bg-pastel-peach text-on-pastel',
+    borderHoverClass: 'hover:border-pastel-peach',
     title: 'Quantum Chemistry & Sensing Scientist',
     discipline: 'Quantum Mechanics',
     summary:
@@ -502,101 +520,156 @@ export const CareersPageView: React.FC<CareersPageViewProps> = ({
   };
 
   return (
-    <PageShell
-      breadcrumbs={breadcrumbs}
-      showBreadcrumb
-      onNavigate={onNavigate}
-      eyebrow="Quantum Careers & Dispatches"
-      heading="Five Quantum Pathways & Founder Blog"
-      subtitle="Explore post-AI career blueprints across software, hardware physics, and cryptography, plus issues written by B P K Siddharth (Founder QSandbox)."
-    >
-      <div className="space-y-12">
-        {/* Newsletter Signup / Gate */}
-        <NewsletterForm
-          sourcePage="/careers"
-          careerAccess={careerAccess}
-          onUnlocked={onUnlockedCareerAccess}
-        />
+    <div className="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface">
+      {/* 1. Editorial Hero */}
+      <section className="border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/50 dark:bg-dark-surface-container-low/50">
+        <div className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-8 sm:py-10 space-y-5">
+          <Breadcrumbs items={breadcrumbs} onNavigate={onNavigate} />
 
-        {/* 5 Quantum Career Tracks */}
-        <section aria-labelledby="career-atlas-heading" className="space-y-5">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-lg">
+            <div className="space-y-3 max-w-2xl">
+              <div className="inline-flex flex-wrap items-center gap-2">
+                <span className="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-pastel-butter text-on-pastel uppercase font-semibold">
+                  Quantum Careers &amp; Dispatches
+                </span>
+                <span className="font-mono text-mono-sm text-light-secondary dark:text-pastel-mint">
+                  B P K Siddharth · Founder Blog
+                </span>
+              </div>
+              <h1 className="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface text-balance">
+                Five Quantum Pathways &amp; Founder Blog
+              </h1>
+              <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-balance">
+                Explore post-AI career blueprints across software, hardware physics, and
+                cryptography, plus dispatches written by B P K Siddharth (Founder QSandbox).
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <a
+                href="#career-atlas-section"
+                className="px-4 py-1.5 rounded-full bg-pastel-mint text-on-pastel font-label text-label-md font-semibold whitespace-nowrap shrink-0"
+              >
+                5 Career Tracks
+              </a>
+              <a
+                href="#dispatches-section"
+                className="px-4 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface font-label text-label-md font-semibold hover:border-pastel-mint whitespace-nowrap shrink-0"
+              >
+                Founder Dispatches
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. Newsletter Signup / Gate */}
+      <section className="border-b border-light-outline-variant dark:border-dark-outline-variant">
+        <div className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-10">
+          <NewsletterForm
+            sourcePage="/careers"
+            careerAccess={careerAccess}
+            onUnlocked={onUnlockedCareerAccess}
+          />
+        </div>
+      </section>
+
+      {/* 3. Five High-Growth Quantum Disciplines */}
+      <section
+        id="career-atlas-section"
+        aria-labelledby="career-atlas-heading"
+        className="border-b border-light-outline-variant dark:border-dark-outline-variant"
+      >
+        <div className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-10 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">Level 3 Career Atlas</p>
+              <span className="font-mono text-mono-sm text-light-secondary dark:text-pastel-mint uppercase">
+                Level 3 Career Atlas
+              </span>
               <h2
                 id="career-atlas-heading"
-                className="font-display text-2xl font-bold text-[#123A57] dark:text-[#EBF5F7]"
+                className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface"
               >
                 Five High-Growth Quantum Disciplines
               </h2>
             </div>
 
             {isCareersUnlocked ? (
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7]">
-                <CheckCircle2 className="w-4 h-4 text-[#457B9D] dark:text-[#7FD1D8]" />
-                <span>Unlocked</span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pastel-mint text-on-pastel font-label text-label-md font-semibold">
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span>All 5 Blueprints Unlocked</span>
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E63946] dark:text-[#F26D78]">
-                <Lock className="w-3.5 h-3.5" />
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pastel-coral text-on-pastel font-label text-label-md font-semibold">
+                <Lock className="w-3.5 h-3.5 shrink-0" />
                 <span>Enter Name &amp; Gmail above to unlock roadmaps</span>
               </span>
             )}
           </div>
 
           {!isCareersUnlocked ? (
-            <div className="qsb-glass rounded-[24px] p-6 grid grid-cols-1 md:grid-cols-3 gap-4 opacity-80">
+            <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-light-outline-variant dark:divide-dark-outline-variant border-y border-light-outline-variant dark:border-dark-outline-variant opacity-80">
               {CAREER_TRACKS.slice(0, 3).map((track) => (
-                <div
-                  key={track.id}
-                  className="rounded-2xl bg-[#F6FBF8] dark:bg-[#13283B] border border-[#CFE3E2] dark:border-[#233D54] p-4 space-y-1.5"
-                >
-                  <span className="text-[11px] font-mono text-[#457B9D] dark:text-[#7FD1D8]">
-                    {track.discipline}
-                  </span>
-                  <h3 className="font-display text-sm font-bold text-[#123A57] dark:text-[#EBF5F7]">
+                <div key={track.id} className="py-5 md:px-5 first:pl-0 last:pr-0 space-y-2">
+                  <div className="flex items-center gap-2.5">
+                    <span
+                      className={`w-7 h-7 rounded-full font-mono text-mono-sm font-bold flex items-center justify-center shrink-0 ${track.badgeClass}`}
+                    >
+                      {track.num}
+                    </span>
+                    <span className="font-mono text-mono-sm text-light-secondary dark:text-pastel-mint">
+                      {track.discipline}
+                    </span>
+                  </div>
+                  <h3 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
                     {track.title}
                   </h3>
-                  <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5] line-clamp-2">{track.summary}</p>
+                  <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant line-clamp-2">
+                    {track.summary}
+                  </p>
                 </div>
               ))}
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="divide-y divide-light-outline-variant dark:divide-dark-outline-variant border-y border-light-outline-variant dark:border-dark-outline-variant">
               {CAREER_TRACKS.map((track) => {
                 const isOpen = expandedTrackId === track.id;
                 return (
-                  <article
-                    key={track.id}
-                    className="qsb-glass rounded-[22px] overflow-hidden"
-                  >
-                    <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                      <div className="space-y-1 max-w-2xl">
-                        <span className="text-xs font-mono text-[#457B9D] dark:text-[#7FD1D8]">
-                          {track.discipline}
+                  <article key={track.id} className="py-5 space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div className="flex items-start gap-4 max-w-2xl">
+                        <span
+                          className={`w-9 h-9 rounded-full font-mono text-mono-md font-bold flex items-center justify-center shrink-0 mt-0.5 ${track.badgeClass}`}
+                        >
+                          {track.num}
                         </span>
-                        <h3 className="font-display text-lg font-bold text-[#123A57] dark:text-[#EBF5F7]">
-                          {track.title}
-                        </h3>
-                        <p className="text-xs sm:text-sm text-[#457B9D] dark:text-[#9CC3D5] leading-relaxed">
-                          {track.summary}
-                        </p>
+                        <div className="space-y-1">
+                          <span className="font-mono text-mono-sm text-light-secondary dark:text-pastel-mint">
+                            {track.discipline}
+                          </span>
+                          <h3 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
+                            {track.title}
+                          </h3>
+                          <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant leading-relaxed">
+                            {track.summary}
+                          </p>
+                        </div>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                      <div className="flex flex-wrap items-center gap-2 shrink-0 pl-13 sm:pl-0">
                         <button
                           type="button"
                           onClick={() => onLaunchModuleById(track.recommendedModuleId)}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] hover:bg-[#457B9D] dark:hover:bg-[#3B82AC] text-white text-xs font-semibold cursor-pointer"
+                          className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-light-primary dark:bg-pastel-mint text-white dark:text-on-pastel font-label text-label-md font-semibold cursor-pointer hover:brightness-95 transition whitespace-nowrap"
                         >
-                          <Cpu className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#DFBF84]" />
+                          <Cpu className="w-3.5 h-3.5 shrink-0" />
                           <span>{track.recommendedLabLabel}</span>
                         </button>
 
                         <button
                           type="button"
                           onClick={() => setExpandedTrackId(isOpen ? null : track.id)}
-                          className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
+                          className={`min-h-[40px] inline-flex items-center gap-1 px-4 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low font-label text-label-md font-semibold text-light-on-surface dark:text-dark-on-surface ${track.borderHoverClass} cursor-pointer whitespace-nowrap`}
                         >
                           <span>{isOpen ? 'Less' : 'Roadmap'}</span>
                           {isOpen ? (
@@ -609,28 +682,32 @@ export const CareersPageView: React.FC<CareersPageViewProps> = ({
                     </div>
 
                     {isOpen && (
-                      <div className="px-5 sm:px-6 pb-6 pt-4 border-t border-[#CFE3E2]/70 dark:border-[#233D54] bg-[#F6FBF8]/80 dark:bg-[#13283B]/80 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs animate-panel-enter">
+                      <div className="ml-4 pl-6 sm:ml-13 sm:pl-5 border-l-2 border-pastel-mint grid grid-cols-1 md:grid-cols-3 gap-5 py-2 font-body text-body-sm animate-panel-enter">
                         <div className="space-y-1.5">
-                          <span className="font-mono text-[11px] uppercase text-[#457B9D] dark:text-[#9CC3D5] block">
+                          <span className="font-mono text-mono-sm uppercase text-light-secondary dark:text-pastel-mint block">
                             Core Technical Skills
                           </span>
-                          <ul className="space-y-1 text-[#123A57] dark:text-[#EBF5F7]">
+                          <ul className="space-y-1 text-light-on-surface dark:text-dark-on-surface">
                             {track.coreSkills.map((skill) => (
                               <li key={skill}>· {skill}</li>
                             ))}
                           </ul>
                         </div>
                         <div className="space-y-1.5">
-                          <span className="font-mono text-[11px] uppercase text-[#457B9D] dark:text-[#9CC3D5] block">
+                          <span className="font-mono text-mono-sm uppercase text-light-secondary dark:text-pastel-mint block">
                             Academic Pathway
                           </span>
-                          <p className="text-[#123A57] dark:text-[#EBF5F7] leading-relaxed">{track.educationPath}</p>
+                          <p className="text-light-on-surface-variant dark:text-dark-on-surface-variant leading-relaxed">
+                            {track.educationPath}
+                          </p>
                         </div>
                         <div className="space-y-1.5">
-                          <span className="font-mono text-[11px] uppercase text-[#457B9D] dark:text-[#9CC3D5] block">
+                          <span className="font-mono text-mono-sm uppercase text-light-secondary dark:text-pastel-mint block">
                             Research &amp; Hiring Labs
                           </span>
-                          <p className="text-[#123A57] dark:text-[#EBF5F7] leading-relaxed">{track.organizations}</p>
+                          <p className="text-light-on-surface-variant dark:text-dark-on-surface-variant leading-relaxed">
+                            {track.organizations}
+                          </p>
                         </div>
                       </div>
                     )}
@@ -639,324 +716,345 @@ export const CareersPageView: React.FC<CareersPageViewProps> = ({
               })}
             </div>
           )}
-        </section>
+        </div>
+      </section>
 
-        {/* Creator Dispatches & Strict Creator Studio */}
-        <section
-          aria-labelledby="dispatches-heading"
-          className="space-y-6 pt-8 border-t border-[#CFE3E2] dark:border-[#233D54]"
-        >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <p className="text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">
-                Written by B P K Siddharth (Founder QSandbox)
-              </p>
-              <h2
-                id="dispatches-heading"
-                className="font-display text-2xl font-bold text-[#123A57] dark:text-[#EBF5F7]"
-              >
-                Quantum Careers &amp; Research Dispatches
-              </h2>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              {!user ? (
-                <button
-                  type="button"
-                  disabled={authBusy}
-                  onClick={handleCreatorSignIn}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-[#0F2030] hover:bg-[#F6FBF8] dark:hover:bg-[#193A52] border border-[#CFE3E2] dark:border-[#233D54] hover:border-[#C7A66A] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
-                >
-                  <LogIn className="w-3.5 h-3.5 text-[#457B9D] dark:text-[#7FD1D8]" />
-                  <span>{authBusy ? 'Signing in...' : 'Creator Sign-In'}</span>
-                </button>
-              ) : (
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-[#0F2030] border border-[#CFE3E2] dark:border-[#233D54] text-xs font-mono text-[#123A57] dark:text-[#EBF5F7]">
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#457B9D] dark:text-[#7FD1D8]" />
-                    <span>{user.email}</span>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => void signOutCreator()}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white dark:bg-[#0F2030] border border-[#CFE3E2] dark:border-[#233D54] text-xs font-semibold text-[#457B9D] dark:text-[#9CC3D5] hover:text-[#123A57] dark:hover:text-[#EBF5F7] cursor-pointer"
-                  >
-                    <LogOut className="w-3.5 h-3.5" />
-                    <span>Sign Out</span>
-                  </button>
-                </div>
-              )}
-            </div>
+      {/* 4. Creator Dispatches & Strict Creator Studio */}
+      <section
+        id="dispatches-section"
+        aria-labelledby="dispatches-heading"
+        className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-10 space-y-6"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <span className="font-mono text-mono-sm text-light-secondary dark:text-pastel-mint">
+              Written by B P K Siddharth (Founder QSandbox)
+            </span>
+            <h2
+              id="dispatches-heading"
+              className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface"
+            >
+              Quantum Careers &amp; Research Dispatches
+            </h2>
           </div>
 
-          {authError && (
-            <p className="text-xs text-[#E63946] dark:text-[#FFBCC2] bg-[#FFF5F5] dark:bg-[#3A171C] border border-[#E63946]/30 dark:border-[#F26D78]/40 rounded-xl p-3">
-              {authError}
-            </p>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {!user ? (
+              <button
+                type="button"
+                disabled={authBusy}
+                onClick={handleCreatorSignIn}
+                className="min-h-[40px] inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant hover:border-pastel-sky font-label text-label-md font-semibold text-light-on-surface dark:text-dark-on-surface cursor-pointer whitespace-nowrap"
+              >
+                <LogIn className="w-3.5 h-3.5 text-light-secondary dark:text-pastel-sky" />
+                <span>{authBusy ? 'Signing in...' : 'Creator Sign-In'}</span>
+              </button>
+            ) : (
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pastel-mint text-on-pastel font-mono text-mono-sm font-semibold">
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  <span>{user.email}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void signOutCreator()}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>Sign Out</span>
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
 
-          {user && !isCreator && (
-            <div className="rounded-xl bg-[#FFF5F5] dark:bg-[#3A171C] border border-[#E63946]/30 dark:border-[#F26D78]/40 p-4 flex items-start gap-2.5 text-xs text-[#123A57] dark:text-[#FFBCC2]">
-              <Shield className="w-4 h-4 text-[#E63946] dark:text-[#F26D78] shrink-0 mt-0.5" />
-              <span>
-                Only <strong>{PRIMARY_CREATOR_EMAIL}</strong> is authorized to publish posts or view subscriber emails.
-              </span>
-            </div>
-          )}
+        {authError && (
+          <p className="font-body text-body-sm text-pastel-coral bg-pastel-coral/15 border border-pastel-coral/40 rounded-xl p-3">
+            {authError}
+          </p>
+        )}
 
-          {/* Creator Composer & Subscriber Inbox (strictly sidz.official1@gmail.com only) */}
-          {isCreator && (
-            <div className="qsb-glass rounded-[24px] p-6 border-[#457B9D]/50 dark:border-[#7FD1D8]/40 grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <form onSubmit={handleSavePost} className="lg:col-span-7 space-y-3.5">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-sm font-display font-bold text-[#123A57] dark:text-[#EBF5F7]">
-                    <PenTool className="w-4 h-4 text-[#457B9D] dark:text-[#7FD1D8]" />
-                    <span>{editingPostId ? 'Edit Dispatch' : 'Publish New Dispatch'}</span>
-                  </div>
-                  {editingPostId && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditingPostId(null);
-                        setPostTitle('');
-                        setPostSummary('');
-                        setPostContent('');
-                      }}
-                      className="text-xs text-[#457B9D] dark:text-[#9CC3D5] hover:text-[#123A57] dark:hover:text-[#EBF5F7] cursor-pointer"
-                    >
-                      Cancel Edit
-                    </button>
-                  )}
+        {user && !isCreator && (
+          <div className="rounded-xl bg-pastel-coral/15 border border-pastel-coral/40 p-4 flex items-start gap-2.5 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">
+            <Shield className="w-4 h-4 text-pastel-coral shrink-0 mt-0.5" />
+            <span>
+              Only <strong>{PRIMARY_CREATOR_EMAIL}</strong> is authorized to publish posts or view
+              subscriber emails.
+            </span>
+          </div>
+        )}
+
+        {/* Creator Composer & Subscriber Inbox (strictly sidz.official1@gmail.com only) */}
+        {isCreator && (
+          <div className="rounded-2xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-6 grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl">
+            <form onSubmit={handleSavePost} className="lg:col-span-7 space-y-3.5">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
+                  <PenTool className="w-4 h-4 text-light-secondary dark:text-pastel-mint" />
+                  <span>{editingPostId ? 'Edit Dispatch' : 'Publish New Dispatch'}</span>
                 </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <input
-                    type="text"
-                    required
-                    minLength={BLUEPRINT_LIMITS.postTitleMin}
-                    maxLength={BLUEPRINT_LIMITS.postTitleMax}
-                    value={postTitle}
-                    onChange={(e) => setPostTitle(e.target.value)}
-                    placeholder="Dispatch title..."
-                    className="sm:col-span-2 px-3 py-2 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] text-sm text-[#123A57] dark:text-[#EBF5F7] focus:outline-none focus:border-[#457B9D] dark:focus:border-[#7FD1D8]"
-                  />
-                  <select
-                    value={postCategory}
-                    onChange={(e) => setPostCategory(e.target.value as NewsletterCategory)}
-                    className="px-3 py-2 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] text-sm text-[#123A57] dark:text-[#EBF5F7] focus:outline-none focus:border-[#457B9D] dark:focus:border-[#7FD1D8]"
+                {editingPostId && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingPostId(null);
+                      setPostTitle('');
+                      setPostSummary('');
+                      setPostContent('');
+                    }}
+                    className="font-label text-label-md text-light-secondary dark:text-pastel-sky hover:underline cursor-pointer"
                   >
-                    {NEWSLETTER_CATEGORIES.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {cat}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                    Cancel Edit
+                  </button>
+                )}
+              </div>
 
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <input
                   type="text"
                   required
-                  minLength={BLUEPRINT_LIMITS.postSummaryMin}
-                  maxLength={BLUEPRINT_LIMITS.postSummaryMax}
-                  value={postSummary}
-                  onChange={(e) => setPostSummary(e.target.value)}
-                  placeholder="Concise 1–2 sentence preview..."
-                  className="w-full px-3 py-2 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] text-sm text-[#123A57] dark:text-[#EBF5F7] focus:outline-none focus:border-[#457B9D] dark:focus:border-[#7FD1D8]"
+                  minLength={BLUEPRINT_LIMITS.postTitleMin}
+                  maxLength={BLUEPRINT_LIMITS.postTitleMax}
+                  value={postTitle}
+                  onChange={(e) => setPostTitle(e.target.value)}
+                  placeholder="Dispatch title..."
+                  className="sm:col-span-2 px-3 py-2 rounded-xl border border-light-outline dark:border-dark-outline bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-2 focus:ring-pastel-mint"
                 />
-
-                <textarea
-                  required
-                  rows={5}
-                  minLength={BLUEPRINT_LIMITS.postContentMin}
-                  maxLength={BLUEPRINT_LIMITS.postContentMax}
-                  value={postContent}
-                  onChange={(e) => setPostContent(e.target.value)}
-                  placeholder="Write full dispatch body..."
-                  className="w-full px-3 py-2 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0B1826] text-sm text-[#123A57] dark:text-[#EBF5F7] focus:outline-none focus:border-[#457B9D] dark:focus:border-[#7FD1D8]"
-                />
-
-                {postFormError && <p className="text-xs text-[#E63946] dark:text-[#F26D78]">{postFormError}</p>}
-                {postSuccessMsg && <p className="text-xs text-[#123A57] dark:text-[#7FD1D8]">{postSuccessMsg}</p>}
-
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <label className="inline-flex items-center gap-2 text-xs text-[#123A57] dark:text-[#EBF5F7] cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={postPublished}
-                      onChange={(e) => setPostPublished(e.target.checked)}
-                    />
-                    <span>Publish visibly</span>
-                  </label>
-                  <button
-                    type="submit"
-                    disabled={postSaving}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] hover:bg-[#457B9D] dark:hover:bg-[#3B82AC] text-white text-xs font-semibold cursor-pointer"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>{postSaving ? 'Saving...' : editingPostId ? 'Save Changes' : 'Publish'}</span>
-                  </button>
-                </div>
-              </form>
-
-              <div className="lg:col-span-5 rounded-2xl bg-[#F6FBF8] dark:bg-[#13283B] border border-[#CFE3E2] dark:border-[#233D54] p-4 space-y-3">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-[#123A57] dark:text-[#EBF5F7]">
-                    <Users className="w-4 h-4 text-[#457B9D] dark:text-[#7FD1D8]" />
-                    <span>Subscribers ({subscribers.length})</span>
-                  </span>
-                  <span className="font-mono text-[#457B9D] dark:text-[#9CC3D5]">{PRIMARY_CREATOR_EMAIL}</span>
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    disabled={subscribers.length === 0}
-                    onClick={() => void handleCopyAllEmails()}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#0B1826] border border-[#CFE3E2] dark:border-[#233D54] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
-                  >
-                    {copiedEmails ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                    <span>{copiedEmails ? 'Copied' : 'Copy Gmails'}</span>
-                  </button>
-                  <button
-                    type="button"
-                    disabled={subscribers.length === 0}
-                    onClick={handleExportCsv}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#0B1826] border border-[#CFE3E2] dark:border-[#233D54] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
-                  >
-                    <Download className="w-3 h-3" />
-                    <span>CSV</span>
-                  </button>
-                  <a
-                    href={mailtoBccHref}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#123A57] dark:bg-[#2F6F95] text-white text-xs font-semibold"
-                  >
-                    <Mail className="w-3 h-3" />
-                    <span>Email BCC</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                </div>
-
-                <div className="max-h-56 overflow-y-auto space-y-2 pr-1">
-                  {subscribers.length === 0 ? (
-                    <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5]">No subscribers yet.</p>
-                  ) : (
-                    subscribers.map((sub) => (
-                      <div
-                        key={sub.id}
-                        className="p-2.5 rounded-xl bg-white dark:bg-[#0B1826] border border-[#CFE3E2] dark:border-[#233D54] flex items-start justify-between gap-2 text-xs"
-                      >
-                        <div className="min-w-0">
-                          <div className="font-semibold text-[#123A57] dark:text-[#EBF5F7] truncate">{sub.name}</div>
-                          <div className="font-mono text-[11px] text-[#457B9D] dark:text-[#9CC3D5] truncate">
-                            {sub.email}
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => void handleDeleteSubscriber(sub.id)}
-                          aria-label={`Remove ${sub.email}`}
-                          className="text-[#457B9D] dark:text-[#9CC3D5] hover:text-[#E63946] dark:hover:text-[#F26D78] cursor-pointer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    ))
-                  )}
-                </div>
+                <select
+                  value={postCategory}
+                  onChange={(e) => setPostCategory(e.target.value as NewsletterCategory)}
+                  className="px-3 py-2 rounded-xl border border-light-outline dark:border-dark-outline bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-2 focus:ring-pastel-mint"
+                >
+                  {NEWSLETTER_CATEGORIES.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
               </div>
-            </div>
-          )}
 
-          {/* Published Dispatches Feed */}
-          {posts.length === 0 ? (
-            <div className="qsb-glass rounded-[22px] p-6 sm:p-8 space-y-2">
-              <span className="text-xs font-mono text-[#457B9D] dark:text-[#7FD1D8]">
-                Written by B P K Siddharth (Founder QSandbox)
-              </span>
-              <h3 className="font-display text-lg font-bold text-[#123A57] dark:text-[#EBF5F7]">
-                Issue #01 Coming Soon — Subscribe Above for New Dispatches
-              </h3>
-              <p className="text-sm text-[#457B9D] dark:text-[#9CC3D5] max-w-2xl">
-                Curated research notes, quantum internships, and circuit intuition pieces are published here directly by B P K Siddharth.
-              </p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {posts.map((post) => {
-                const isExpanded = expandedPostId === post.id;
-                return (
-                  <article
-                    key={post.id}
-                    className="qsb-glass rounded-[22px] p-6 flex flex-col justify-between gap-4"
-                  >
-                    <div className="space-y-2.5">
-                      <div className="flex items-center justify-between text-xs font-mono text-[#457B9D] dark:text-[#7FD1D8]">
-                        <span>{post.category}</span>
-                        <span>
-                          {!post.published ? 'Draft · ' : ''}
-                          {new Date(post.createdAtMs).toLocaleDateString('en-US', {
-                            month: 'short',
-                            day: 'numeric',
-                            year: 'numeric',
-                          })}
-                        </span>
-                      </div>
+              <input
+                type="text"
+                required
+                minLength={BLUEPRINT_LIMITS.postSummaryMin}
+                maxLength={BLUEPRINT_LIMITS.postSummaryMax}
+                value={postSummary}
+                onChange={(e) => setPostSummary(e.target.value)}
+                placeholder="Concise 1–2 sentence preview..."
+                className="w-full px-3 py-2 rounded-xl border border-light-outline dark:border-dark-outline bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-2 focus:ring-pastel-mint"
+              />
 
-                      <h3 className="font-display text-lg font-bold text-[#123A57] dark:text-[#EBF5F7] leading-snug">
-                        {post.title}
-                      </h3>
+              <textarea
+                required
+                rows={5}
+                minLength={BLUEPRINT_LIMITS.postContentMin}
+                maxLength={BLUEPRINT_LIMITS.postContentMax}
+                value={postContent}
+                onChange={(e) => setPostContent(e.target.value)}
+                placeholder="Write full dispatch body..."
+                className="w-full px-3 py-2 rounded-xl border border-light-outline dark:border-dark-outline bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-2 focus:ring-pastel-mint"
+              />
 
-                      <p className="text-[11px] font-mono text-[#457B9D] dark:text-[#9CC3D5]">
-                        Written by B P K Siddharth (Founder QSandbox)
-                      </p>
+              {postFormError && (
+                <p className="font-body text-body-sm text-pastel-coral">{postFormError}</p>
+              )}
+              {postSuccessMsg && (
+                <p className="font-body text-body-sm text-light-secondary dark:text-pastel-mint">
+                  {postSuccessMsg}
+                </p>
+              )}
 
-                      <p className="text-sm text-[#457B9D] dark:text-[#9CC3D5] leading-relaxed">{post.summary}</p>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <label className="inline-flex items-center gap-2 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={postPublished}
+                    onChange={(e) => setPostPublished(e.target.checked)}
+                  />
+                  <span>Publish visibly</span>
+                </label>
+                <button
+                  type="submit"
+                  disabled={postSaving}
+                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-pastel-mint text-on-pastel font-label text-label-md font-bold cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>{postSaving ? 'Saving...' : editingPostId ? 'Save Changes' : 'Publish'}</span>
+                </button>
+              </div>
+            </form>
 
-                      {isExpanded && (
-                        <div className="pt-3 border-t border-[#CFE3E2] dark:border-[#233D54] text-sm text-[#123A57] dark:text-[#EBF5F7] leading-relaxed whitespace-pre-line">
-                          {post.content}
+            <div className="lg:col-span-5 lg:border-l border-light-outline-variant dark:border-dark-outline-variant lg:pl-gutter-xl space-y-3">
+              <div className="flex items-center justify-between text-xs">
+                <span className="inline-flex items-center gap-1.5 font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
+                  <Users className="w-4 h-4 text-light-secondary dark:text-pastel-sky" />
+                  <span>Subscribers ({subscribers.length})</span>
+                </span>
+                <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  {PRIMARY_CREATOR_EMAIL}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  disabled={subscribers.length === 0}
+                  onClick={() => void handleCopyAllEmails()}
+                  className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md font-semibold cursor-pointer"
+                >
+                  {copiedEmails ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                  <span>{copiedEmails ? 'Copied' : 'Copy Gmails'}</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={subscribers.length === 0}
+                  onClick={handleExportCsv}
+                  className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md font-semibold cursor-pointer"
+                >
+                  <Download className="w-3 h-3" />
+                  <span>CSV</span>
+                </button>
+                <a
+                  href={mailtoBccHref}
+                  className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-pastel-sky text-on-pastel font-label text-label-md font-semibold"
+                >
+                  <Mail className="w-3 h-3" />
+                  <span>Email BCC</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+
+              <div className="max-h-56 overflow-y-auto divide-y divide-light-outline-variant dark:divide-dark-outline-variant pr-1">
+                {subscribers.length === 0 ? (
+                  <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant py-2">
+                    No subscribers yet.
+                  </p>
+                ) : (
+                  subscribers.map((sub) => (
+                    <div
+                      key={sub.id}
+                      className="py-2.5 flex items-start justify-between gap-2 text-xs"
+                    >
+                      <div className="min-w-0">
+                        <div className="font-semibold text-light-on-surface dark:text-dark-on-surface truncate">
+                          {sub.name}
                         </div>
-                      )}
-                    </div>
-
-                    <div className="pt-3 border-t border-[#CFE3E2]/70 dark:border-[#233D54] flex items-center justify-between">
+                        <div className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+                          {sub.email}
+                        </div>
+                      </div>
                       <button
                         type="button"
-                        onClick={() => setExpandedPostId(isExpanded ? null : post.id)}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] hover:text-[#457B9D] dark:hover:text-[#7FD1D8] cursor-pointer"
+                        onClick={() => void handleDeleteSubscriber(sub.id)}
+                        aria-label={`Remove ${sub.email}`}
+                        className="text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-pastel-coral cursor-pointer"
                       >
-                        <span>{isExpanded ? 'Show summary' : 'Read full dispatch'}</span>
-                        <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#DFBF84]" />
+                        <Trash2 className="w-3.5 h-3.5" />
                       </button>
-
-                      {isCreator && (
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => handleEditPost(post)}
-                            className="inline-flex items-center gap-1 text-xs text-[#457B9D] dark:text-[#9CC3D5] hover:text-[#123A57] dark:hover:text-[#EBF5F7] cursor-pointer"
-                          >
-                            <Edit3 className="w-3.5 h-3.5" />
-                            <span>Edit</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => void handleDeletePost(post.id)}
-                            className="inline-flex items-center gap-1 text-xs text-[#E63946] dark:text-[#F26D78] cursor-pointer"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                            <span>Delete</span>
-                          </button>
-                        </div>
-                      )}
                     </div>
-                  </article>
-                );
-              })}
+                  ))
+                )}
+              </div>
             </div>
-          )}
-        </section>
-      </div>
-    </PageShell>
+          </div>
+        )}
+
+        {/* Published Dispatches Feed */}
+        {posts.length === 0 ? (
+          <div className="border-y border-light-outline-variant dark:border-dark-outline-variant py-6 space-y-2">
+            <span className="font-mono text-mono-sm text-light-secondary dark:text-pastel-mint">
+              Written by B P K Siddharth (Founder QSandbox)
+            </span>
+            <h3 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
+              Issue #01 Coming Soon — Subscribe Above for New Dispatches
+            </h3>
+            <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-2xl">
+              Curated research notes, quantum internships, and circuit intuition pieces are published
+              here directly by B P K Siddharth.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 border-y border-light-outline-variant dark:border-dark-outline-variant">
+            {posts.map((post, idx) => {
+              const isExpanded = expandedPostId === post.id;
+              return (
+                <article
+                  key={post.id}
+                  className={`py-6 flex flex-col justify-between gap-4 border-b border-light-outline-variant dark:border-dark-outline-variant ${
+                    idx % 2 === 0 ? 'md:pr-6 md:border-r' : 'md:pl-6'
+                  }`}
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between font-mono text-mono-sm text-light-secondary dark:text-pastel-mint">
+                      <span className="px-2.5 py-0.5 rounded-full bg-pastel-lilac text-on-pastel font-semibold">
+                        {post.category}
+                      </span>
+                      <span>
+                        {!post.published ? 'Draft · ' : ''}
+                        {new Date(post.createdAtMs).toLocaleDateString('en-US', {
+                          month: 'short',
+                          day: 'numeric',
+                          year: 'numeric',
+                        })}
+                      </span>
+                    </div>
+
+                    <h3 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface leading-snug">
+                      {post.title}
+                    </h3>
+
+                    <p className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      Written by B P K Siddharth (Founder QSandbox)
+                    </p>
+
+                    <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant leading-relaxed">
+                      {post.summary}
+                    </p>
+
+                    {isExpanded && (
+                      <div className="pt-3 border-t border-light-outline-variant dark:border-dark-outline-variant font-body text-body-sm text-light-on-surface dark:text-dark-on-surface leading-relaxed whitespace-pre-line">
+                        {post.content}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="pt-3 border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60 flex items-center justify-between">
+                    <button
+                      type="button"
+                      onClick={() => setExpandedPostId(isExpanded ? null : post.id)}
+                      className="inline-flex items-center gap-1 font-label text-label-md font-bold text-light-primary dark:text-pastel-sky hover:underline cursor-pointer"
+                    >
+                      <span>{isExpanded ? 'Show summary' : 'Read full dispatch'}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+
+                    {isCreator && (
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => handleEditPost(post)}
+                          className="inline-flex items-center gap-1 font-label text-label-md text-light-secondary dark:text-pastel-sky cursor-pointer"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                          <span>Edit</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleDeletePost(post.id)}
+                          className="inline-flex items-center gap-1 font-label text-label-md text-pastel-coral cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Delete</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
+    </div>
   );
 };

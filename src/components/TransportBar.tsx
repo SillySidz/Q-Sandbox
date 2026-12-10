@@ -32,38 +32,39 @@ export const TransportBar: React.FC<TransportBarProps> = ({
   onReset,
   onRunShots,
 }) => {
+  const sliderVal = stepCursor === null ? maxSteps : Math.max(0, stepCursor + 1);
+
   return (
     <div
       role="region"
       aria-label="Circuit playback and sampling controls"
-      className="qsb-glass rounded-2xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-3 shrink-0 shadow-lg"
+      className="pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm"
     >
-      {/* Left: Transport Playback Controls */}
+      {/* Left: Transport Playback Buttons */}
       <div className="flex items-center gap-1.5">
-        <button
-          type="button"
-          onClick={onStepPrev}
-          aria-label="Step back (Left Arrow)"
-          title="Step back (←)"
-          className="qsb-btn-press min-h-[44px] px-2.5 rounded-xl bg-white/90 dark:bg-[#0F2030] hover:bg-[#F6FBF8] dark:hover:bg-[#193A52] border border-[#CFE3E2] dark:border-[#233D54] text-[#123A57] dark:text-[#EBF5F7] inline-flex items-center gap-1 text-xs font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57] dark:focus-visible:ring-[#7FD1D8]"
-        >
-          <ChevronLeft className="w-4 h-4" />
-          <span className="hidden sm:inline">Step Back</span>
-        </button>
-
         <button
           type="button"
           onClick={onTogglePlay}
           aria-label={isPlaying ? 'Pause simulation (Space)' : 'Play simulation (Space)'}
           title="Play / Pause (Space)"
-          className={`qsb-btn-press min-h-[44px] px-4 rounded-xl inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57] dark:focus-visible:ring-[#7FD1D8] ${
+          className={`min-h-[36px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-label text-label-md transition-transform active:scale-95 cursor-pointer ${
             isPlaying
-              ? 'bg-[#A8DADC]/55 dark:bg-[#193A52] border border-[#457B9D] dark:border-[#7FD1D8] text-[#123A57] dark:text-[#EBF5F7]'
-              : 'bg-[#123A57] dark:bg-[#2F6F95] hover:bg-[#457B9D] dark:hover:bg-[#3B82AC] text-white'
+              ? 'bg-pastel-mint text-on-pastel'
+              : 'bg-pastel-butter text-on-pastel hover:opacity-90'
           }`}
         >
           {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-          <span>{isPlaying ? 'Pause' : 'Play'}</span>
+          <span>{isPlaying ? 'Pause' : 'Step Play'}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onStepPrev}
+          aria-label="Step back (Left Arrow)"
+          title="Step back (←)"
+          className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-pastel-sky hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors cursor-pointer"
+        >
+          <ChevronLeft className="w-4 h-4" />
         </button>
 
         <button
@@ -71,25 +72,9 @@ export const TransportBar: React.FC<TransportBarProps> = ({
           onClick={onStepNext}
           aria-label="Step forward (Right Arrow)"
           title="Step forward (→)"
-          className="qsb-btn-press min-h-[44px] px-2.5 rounded-xl bg-white/90 dark:bg-[#0F2030] hover:bg-[#F6FBF8] dark:hover:bg-[#193A52] border border-[#CFE3E2] dark:border-[#233D54] text-[#123A57] dark:text-[#EBF5F7] inline-flex items-center gap-1 text-xs font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57] dark:focus-visible:ring-[#7FD1D8]"
+          className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-pastel-sky hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors cursor-pointer"
         >
-          <span className="hidden sm:inline">Step Forward</span>
           <ChevronRight className="w-4 h-4" />
-        </button>
-
-        <button
-          type="button"
-          onClick={onJumpFinal}
-          className={`qsb-btn-press min-h-[44px] px-3 rounded-xl border text-xs font-mono cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57] dark:focus-visible:ring-[#7FD1D8] ${
-            stepCursor === null
-              ? 'bg-[#A8DADC]/40 dark:bg-[#193A52] border-[#457B9D]/60 dark:border-[#7FD1D8]/60 text-[#123A57] dark:text-[#EBF5F7] font-bold'
-              : 'bg-white/90 dark:bg-[#0F2030] border-[#CFE3E2] dark:border-[#233D54] text-[#457B9D] dark:text-[#9CC3D5] hover:text-[#123A57] dark:hover:text-[#EBF5F7]'
-          }`}
-        >
-          <span className="inline-flex items-center gap-1">
-            <SkipForward className="w-3.5 h-3.5" />
-            <span>Final</span>
-          </span>
         </button>
 
         <button
@@ -97,36 +82,56 @@ export const TransportBar: React.FC<TransportBarProps> = ({
           onClick={onReset}
           aria-label="Reset circuit (R)"
           title="Reset circuit (R)"
-          className="qsb-btn-press min-h-[44px] px-3 rounded-xl bg-white/90 dark:bg-[#0F2030] hover:border-[#E63946]/50 dark:hover:border-[#F26D78]/60 border border-[#CFE3E2] dark:border-[#233D54] text-xs font-semibold text-[#457B9D] dark:text-[#9CC3D5] hover:text-[#E63946] dark:hover:text-[#FFBCC2] inline-flex items-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57] dark:focus-visible:ring-[#7FD1D8]"
+          className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-pastel-coral hover:text-light-error dark:hover:text-pastel-coral transition-colors cursor-pointer"
         >
           <RotateCcw className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">Reset</span>
         </button>
       </div>
 
-      {/* Center Step Indicator */}
-      <div className="hidden xl:flex items-center gap-3 text-[11px] font-mono text-[#457B9D] dark:text-[#9CC3D5] tabular-nums">
-        <span>
-          {stepCursor === null
-            ? 'Final State'
-            : stepCursor < 0
-            ? 'Initial |0…0⟩'
-            : `Step t${stepCursor + 1} / ${maxSteps}`}
-        </span>
-        <span aria-hidden="true" className="text-[#CFE3E2] dark:text-[#233D54]">
-          ·
-        </span>
-        <span>Keys: 1–8 gates · Space play · ←/→ step · R reset</span>
+      {/* Center Step Range Indicator */}
+      <div className="flex-1 min-w-[140px] max-w-xs flex items-center gap-2.5">
+        <input
+          type="range"
+          min={0}
+          max={maxSteps}
+          value={sliderVal}
+          onChange={(e) => {
+            const v = Number(e.target.value);
+            if (v >= maxSteps) {
+              onJumpFinal();
+            }
+          }}
+          aria-label="Playback timeline"
+          className="flex-1 accent-pastel-butter cursor-pointer"
+        />
+        <button
+          type="button"
+          onClick={onJumpFinal}
+          className={`font-mono text-mono-sm tabular-nums cursor-pointer whitespace-nowrap inline-flex items-center gap-1 ${
+            stepCursor === null
+              ? 'text-light-primary dark:text-pastel-mint font-semibold'
+              : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:underline'
+          }`}
+        >
+          <SkipForward className="w-3 h-3" />
+          <span>
+            {stepCursor === null
+              ? `end · ${maxSteps} steps`
+              : stepCursor < 0
+              ? 'start'
+              : `t${stepCursor + 1} / ${maxSteps}`}
+          </span>
+        </button>
       </div>
 
-      {/* Right: Primary Action */}
+      {/* Right: Quick Run Action */}
       <button
         type="button"
         onClick={onRunShots}
-        className="qsb-btn-press min-h-[44px] px-4 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] hover:bg-[#457B9D] dark:hover:bg-[#3B82AC] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C7A66A]"
+        className="min-h-[36px] px-3.5 rounded-full bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-md inline-flex items-center gap-1.5 hover:opacity-90 active:scale-95 transition-transform cursor-pointer whitespace-nowrap"
       >
-        <Zap className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#FFE7A8]" />
-        <span>Run 1,000 Shots</span>
+        <Zap className="w-3.5 h-3.5" />
+        <span>Run 1,000</span>
       </button>
     </div>
   );

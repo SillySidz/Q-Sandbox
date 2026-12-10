@@ -8,7 +8,6 @@ import {
   CheckCircle2,
   ChevronDown,
   Clock,
-  Compass,
   Cpu,
   FileText,
   HelpCircle,
@@ -18,7 +17,6 @@ import {
   Play,
   QrCode,
   Search,
-  Sparkles,
 } from 'lucide-react';
 import { COURSE_LEVELS, VIDEO_EXPLAINERS } from '../lib/courseCurriculum';
 import {
@@ -29,20 +27,20 @@ import {
 } from '../lib/deviceCredential';
 import { BreadcrumbItem } from '../lib/routes';
 import { SHARED_FAQ } from '../lib/seo';
-import { PageShell } from './PageShell';
-
-const VideoExplainerSection = lazy(() =>
-  import('./VideoExplainerSection').then((m) => ({
-    default: m.VideoExplainerSection,
-  }))
-);
+import { Breadcrumbs } from './Breadcrumbs';
+import { INSTAGRAM_URL, LINKEDIN_URL } from './Footer';
 import {
   BEGINNER_LEVEL_PATH,
   BeginnerLevelNode,
   LessonThumbnailSvg,
   PLAIN_ENGLISH_GLOSSARY,
 } from './QuantumIllustrations';
-import { INSTAGRAM_URL, LINKEDIN_URL } from './Footer';
+
+const VideoExplainerSection = lazy(() =>
+  import('./VideoExplainerSection').then((m) => ({
+    default: m.VideoExplainerSection,
+  }))
+);
 
 interface LearnPageViewProps {
   breadcrumbs: BreadcrumbItem[];
@@ -78,6 +76,27 @@ interface FlattenedLesson {
   tag: string;
 }
 
+const LEVEL_PASTEL_BADGES = [
+  'bg-pastel-mint',
+  'bg-pastel-sky',
+  'bg-pastel-butter',
+  'bg-pastel-lilac',
+  'bg-pastel-peach',
+  'bg-pastel-coral',
+  'bg-pastel-mint',
+  'bg-pastel-sky',
+];
+
+const SHORT_LEVEL_TITLES: Record<number, string> = {
+  1: 'Bits vs Qubits',
+  2: 'Superposition',
+  3: 'Interference',
+  4: 'Entanglement',
+  5: 'Gates',
+  6: 'Circuits',
+  7: 'Algorithms',
+  8: 'Hardware',
+};
 
 const COMPANION_QUIZ = [
   {
@@ -154,8 +173,6 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
   onPracticeLevelInSimulator,
   onOpenCertificate,
 }) => {
-  // Beginner defaults to Level 0 active on the path map, while chapter stage starts cleanly on Chapter 1
-  const [activePathLevel, setActivePathLevel] = useState<number>(0);
   const [selectedChapterId, setSelectedChapterId] = useState<number>(1);
   const [playerVideoIndex, setPlayerVideoIndex] = useState<number>(0);
   const [playerMediaTab, setPlayerMediaTab] = useState<'video' | 'handwritten_notes'>('video');
@@ -189,7 +206,6 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
       setSearchQuery(qParam.trim());
     }
     if (params.get('sample') === 'level3') {
-      setActivePathLevel(3);
       setSelectedChapterId(3);
       setLevel3SampleOpen(true);
     }
@@ -232,7 +248,7 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
       if (levelRangeFilter === '5-8' && item.levelId < 5) return false;
       if (durationFilter === 'short' && item.durationMinutes > 10) return false;
       if (durationFilter === 'deep' && item.durationMinutes <= 10) return false;
-      if (typeFilter === 'notes' && item.videoIndex > 0) return false; // 1 clean ruled-note summary card per chapter
+      if (typeFilter === 'notes' && item.videoIndex > 0) return false;
       if (!q) return true;
       return (
         item.title.toLowerCase().includes(q) ||
@@ -245,7 +261,7 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
 
   const visibleLessons = filteredLessons.slice(0, visibleCount);
   const pathProgressPct = Math.round(
-    (completedChapters.length / BEGINNER_LEVEL_PATH.length) * 100
+    (completedChapters.length / COURSE_LEVELS.length) * 100
   );
 
   const openLessonInPlayer = (
@@ -253,7 +269,6 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
     videoIdx: number,
     tab: 'video' | 'handwritten_notes'
   ) => {
-    setActivePathLevel(levelId);
     setSelectedChapterId(levelId);
     setPlayerVideoIndex(videoIdx);
     setPlayerMediaTab(tab);
@@ -267,247 +282,183 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
     }
   };
 
-  const handlePathNodeClick = (node: BeginnerLevelNode) => {
-    setActivePathLevel(node.level);
-    if (node.level === 0) {
-      onNavigate('/basics');
-      return;
-    }
-    if (node.level === 7) {
-      onNavigate('/studio');
-      return;
-    }
-    if (node.level === 8) {
-      onNavigate('/labs');
-      return;
-    }
-    openLessonInPlayer(node.level, 0, 'video');
-  };
-
   const activeChapterData = VIDEO_EXPLAINERS[selectedChapterId] || VIDEO_EXPLAINERS[1];
   const activeNodeMeta =
     BEGINNER_LEVEL_PATH.find((n) => n.level === selectedChapterId) || BEGINNER_LEVEL_PATH[1];
   const activeGlossaryObj =
     PLAIN_ENGLISH_GLOSSARY.find((g) => g.term === activeGlossaryTerm) ||
     PLAIN_ENGLISH_GLOSSARY[0];
+  const isSelectedComplete = completedChapters.includes(selectedChapterId);
 
   return (
-    <PageShell
-      breadcrumbs={breadcrumbs}
-      showBreadcrumb
-      onNavigate={onNavigate}
-      eyebrow="Guided Learning Path · Levels 0–8"
-      heading="Learn Quantum Computing Step by Step"
-      subtitle="Start from zero with plain-English analogies, explore visual video chapters and ruled notes, then test yourself in Circuit Studio."
-      primaryAction={{
-        label: 'Start Level 0',
-        href: '/basics',
-        onClick: () => onNavigate('/basics'),
-      }}
-      secondaryAction={{
-        label: 'Open Studio',
-        href: '/studio',
-        onClick: () => onNavigate('/studio'),
-      }}
-    >
-      <div className="space-y-12">
-        {/* 1. Connected Winding Learning Path Map (Level 0 -> Level 8) */}
-        <section
-          aria-labelledby="path-map-heading"
-          className="qsb-glass rounded-[28px] p-6 sm:p-8 space-y-6"
-        >
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">
-                <Compass className="w-4 h-4 text-[#C7A66A] dark:text-[#DFBF84]" />
-                <span>Connected Roadmap</span>
-              </div>
-              <h2
-                id="path-map-heading"
-                className="font-display text-2xl font-bold text-[#123A57] dark:text-[#EBF5F7]"
-              >
-                Your Quantum Journey (Level 0 → Level 8)
-              </h2>
-            </div>
+    <div className="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface">
+      {/* =====================================================================
+          1. MINIMALIST TITLE & 8-MODULE NAVIGATION
+          ===================================================================== */}
+      <section
+        aria-labelledby="video-learning-heading"
+        className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl pt-8 pb-6 space-y-gutter-lg"
+      >
+        <Breadcrumbs items={breadcrumbs} onNavigate={onNavigate} />
 
-            <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2 font-mono text-mono-sm uppercase tracking-wider text-light-secondary dark:text-pastel-mint">
+              <span>
+                LEVEL {selectedChapterId} OF {COURSE_LEVELS.length} ·{' '}
+                {activeChapterData.videos?.length || 1} VIDEO LESSONS
+              </span>
               {streakState && streakState.currentDays > 0 && (
-                <div className="px-3 py-2 rounded-xl bg-[#F6FBF8] dark:bg-[#13283B] border border-[#CFE3E2] dark:border-[#233D54] text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5] tabular-nums">
-                  {Math.max(0, 30 - streakState.currentDays)} days to your 30-day badge · {streakState.freezesLeft}{' '}
-                  {streakState.freezesLeft === 1 ? 'freeze' : 'freezes'} left
-                </div>
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="text-light-on-surface-variant dark:text-pastel-butter tabular-nums">
+                    {streakState.currentDays}d streak
+                  </span>
+                </>
               )}
-              <div className="px-3.5 py-2 rounded-xl bg-[#F6FBF8] dark:bg-[#13283B] border border-[#CFE3E2] dark:border-[#233D54] text-xs font-mono text-[#123A57] dark:text-[#EBF5F7] tabular-nums">
-                {completedChapters.length}/{BEGINNER_LEVEL_PATH.length} Steps Complete ({pathProgressPct}%)
-                {lastCompletedClause ? ` · ${lastCompletedClause}` : ''}
-              </div>
-              <a
-                href="/basics"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate('/basics');
-                }}
-                className="qsb-btn-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] hover:bg-[#457B9D] dark:hover:bg-[#3B82AC] text-white text-xs font-bold cursor-pointer"
-              >
-                <span>Open Level 0</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#DFBF84]" />
-              </a>
+              {lastCompletedClause && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="text-light-on-surface-variant dark:text-pastel-sky">
+                    {lastCompletedClause}
+                  </span>
+                </>
+              )}
             </div>
+
+            <h1
+              id="video-learning-heading"
+              className="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface text-balance"
+            >
+              {activeChapterData.title}
+            </h1>
           </div>
 
-          {/* Animated SVG Progress Connecting Line */}
-          <div className="w-full overflow-hidden rounded-xl bg-[#F6FBF8] dark:bg-[#13283B] border border-[#CFE3E2] dark:border-[#233D54] p-3">
-            <div className="flex items-center justify-between text-[11px] font-mono text-[#457B9D] dark:text-[#9CC3D5] mb-1.5">
-              <span>Start · Level 0 First Contact</span>
-              <span>Finish · Level 8 Capstone</span>
-            </div>
-            <svg viewBox="0 0 900 18" className="w-full h-4">
-              <line x1="8" y1="9" x2="892" y2="9" className="stroke-[#CFE3E2] dark:stroke-[#233D54]" strokeWidth="4" strokeLinecap="round" />
-              <line
-                x1="8"
-                y1="9"
-                x2={Math.max(48, 8 + (884 * Math.max(1, completedChapters.length)) / 9)}
-                y2="9"
-                className="animate-path-draw stroke-[#C7A66A] dark:stroke-[#DFBF84]"
-                strokeWidth="4"
-                strokeLinecap="round"
-              />
-              {BEGINNER_LEVEL_PATH.map((n, i) => {
-                const cx = 16 + i * 108;
-                const done = completedChapters.includes(n.level);
-                const active = activePathLevel === n.level;
-                return (
-                  <circle
-                    key={n.level}
-                    cx={cx}
-                    cy="9"
-                    r={active ? 6 : 4.5}
-                    className={
-                      done
-                        ? 'fill-[#123A57] dark:fill-[#7FD1D8] stroke-[#123A57] dark:stroke-[#7FD1D8]'
-                        : active
-                        ? 'fill-[#C7A66A] dark:fill-[#DFBF84] stroke-[#123A57] dark:stroke-[#DFBF84]'
-                        : 'fill-white dark:fill-[#0B1826] stroke-[#457B9D] dark:stroke-[#7FD1D8]'
-                    }
-                    strokeWidth="2"
-                  />
-                );
-              })}
-            </svg>
+          <div className="flex flex-wrap items-center gap-4 shrink-0">
+            <button
+              type="button"
+              onClick={() => onToggleChapterComplete(selectedChapterId)}
+              className={`min-h-10 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border font-label text-label-md transition-colors cursor-pointer whitespace-nowrap ${
+                isSelectedComplete
+                  ? 'border-pastel-mint bg-pastel-mint text-on-pastel'
+                  : 'border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-pastel-mint'
+              }`}
+            >
+              <Check className="w-4 h-4" />
+              <span>{isSelectedComplete ? 'Level Complete' : 'Mark Complete'}</span>
+            </button>
+
+            <a
+              href="/studio"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/studio');
+              }}
+              className="inline-flex items-center gap-1.5 text-light-primary dark:text-pastel-mint hover:underline shrink-0 whitespace-nowrap"
+            >
+              <span className="font-label text-label-md">Open Circuit Studio</span>
+              <ArrowRight className="w-4 h-4" />
+            </a>
           </div>
+        </div>
 
-          {/* Winding Path Grid with Level 0 Default Active */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {BEGINNER_LEVEL_PATH.map((node) => {
-              const isActive = activePathLevel === node.level;
-              const isDone = completedChapters.includes(node.level);
-              const statusText = isDone ? 'Completed' : isActive ? 'Active' : 'Unlocked';
-
+        {/* Clean Horizontal 8-Module Switcher */}
+        <div className="overflow-x-auto pb-1">
+          <div
+            className="min-w-[680px] grid grid-cols-8 gap-2"
+            role="tablist"
+            aria-label="Course modules 1 to 8"
+          >
+            {COURSE_LEVELS.map((lvl, idx) => {
+              const isSelected = lvl.id === selectedChapterId;
+              const isDone = completedChapters.includes(lvl.id);
+              const badgeBg = LEVEL_PASTEL_BADGES[idx % LEVEL_PASTEL_BADGES.length];
               return (
-                <div
-                  key={node.level}
-                  title={node.technicalHint}
-                  className={`qsb-card-interactive rounded-[22px] p-4 sm:p-5 border flex flex-col justify-between gap-3 ${
-                    isActive
-                      ? 'bg-white dark:bg-[#0F2030] border-[#C7A66A] dark:border-[#DFBF84] ring-2 ring-[#C7A66A]/25'
-                      : isDone
-                      ? 'border-[#457B9D]/55 dark:border-[#7FD1D8]/50 bg-[#A8DADC]/15 dark:bg-[#142B3E]'
-                      : 'bg-white dark:bg-[#0F2030] border-[#CFE3E2] dark:border-[#233D54]'
-                  }`}
+                <button
+                  key={lvl.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => openLessonInPlayer(lvl.id, 0, playerMediaTab)}
+                  className="relative z-10 flex flex-col items-center text-center gap-1.5 px-1 py-1 rounded-md transition-transform duration-state-change hover:-translate-y-0.5 cursor-pointer"
                 >
-                  <button
-                    type="button"
-                    onClick={() => handlePathNodeClick(node)}
-                    className="text-left space-y-2.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123A57] dark:focus-visible:ring-[#7FD1D8] rounded-xl"
+                  <span
+                    className={`relative w-9 h-9 rounded-full ${badgeBg} text-on-pastel font-mono text-mono-sm flex items-center justify-center transition-transform ${
+                      isSelected
+                        ? 'ring-2 ring-light-primary dark:ring-dark-on-surface scale-105'
+                        : 'hover:scale-105'
+                    }`}
                   >
-                    <div className="flex items-center justify-between gap-2 text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">
-                      <span className="inline-flex items-center gap-1.5 font-semibold text-[#123A57] dark:text-[#EBF5F7]">
-                        <span>
-                          Level {node.level} · {node.duration}
-                        </span>
-                        {node.level >= 4 && (
-                          <span
-                            title="Included in your Pro track"
-                            className="text-[10px] font-mono font-bold text-[#C7A66A] dark:text-[#FFE7A8] bg-[#FFE7A8]/25 dark:bg-[#2F2411] border border-[#C7A66A]/45 dark:border-[#DFBF84]/40 px-1.5 py-0.2 rounded"
-                          >
-                            Pro
-                          </span>
-                        )}
-                      </span>
-                      <span className="inline-flex items-center gap-1 text-[11px]">
-                        {isDone ? (
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#457B9D] dark:text-[#7FD1D8]" />
-                        ) : isActive ? (
-                          <Sparkles className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#DFBF84]" />
-                        ) : (
-                          <Play className="w-3 h-3 text-[#457B9D] dark:text-[#7FD1D8]" />
-                        )}
-                        <span>{statusText}</span>
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                      <LessonThumbnailSvg
-                        sketchKey={node.sketchKey}
-                        className="w-20 h-12 rounded-lg shrink-0 border border-[#CFE3E2]/70 dark:border-[#233D54]"
-                      />
-                      <div className="min-w-0">
-                        <h3 className="font-display text-base font-bold text-[#123A57] dark:text-[#EBF5F7] leading-snug">
-                          {node.friendlyTitle}
-                        </h3>
-                        <p className="text-[11px] text-[#457B9D] dark:text-[#9CC3D5] leading-snug">
-                          {node.shortHook}
-                        </p>
-                      </div>
-                    </div>
-
-                    <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5] leading-snug">{node.outcome}</p>
-                  </button>
-
-                  <div className="pt-2.5 border-t border-[#CFE3E2]/60 dark:border-[#233D54] flex items-center justify-between gap-2 text-xs">
-                    <span
-                      className="text-[11px] text-[#457B9D] dark:text-[#9CC3D5] truncate max-w-[180px]"
-                      title={node.technicalHint}
-                    >
-                      {node.technicalHint}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => onToggleChapterComplete(node.level)}
-                      aria-label={`Mark Level ${node.level} complete`}
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-bold cursor-pointer transition-colors shrink-0 ${
-                        isDone
-                          ? 'bg-[#123A57] dark:bg-[#2F6F95] text-white border-[#123A57] dark:border-[#7FD1D8]'
-                          : 'bg-[#F6FBF8] dark:bg-[#13283B] text-[#123A57] dark:text-[#EBF5F7] border-[#CFE3E2] dark:border-[#233D54] hover:border-[#457B9D]'
-                      }`}
-                    >
-                      <Check className="w-3 h-3" />
-                      <span>{isDone ? 'Done' : 'Mark'}</span>
-                    </button>
-                  </div>
-                </div>
+                    {isDone ? <Check className="w-4 h-4" /> : `0${lvl.id}`}
+                  </span>
+                  <span
+                    className={`font-label text-label-md whitespace-nowrap ${
+                      isSelected
+                        ? 'text-light-on-surface dark:text-dark-on-surface'
+                        : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'
+                    }`}
+                  >
+                    {SHORT_LEVEL_TITLES[lvl.id] || lvl.title}
+                  </span>
+                </button>
               );
             })}
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* 2. Search & Filterable Visual Lesson Library (24 Lessons, 6 shown initially) */}
-        <section aria-labelledby="lesson-library-heading" className="space-y-6">
+      {/* =====================================================================
+          2. BALANCED VIDEO STAGE, TIMESTAMPS & RETENTION CHECK
+          ===================================================================== */}
+      <section
+        ref={playerRef}
+        aria-label="Active video lesson"
+        className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl pb-12 scroll-mt-24"
+      >
+        <Suspense
+          fallback={
+            <div className="py-12 text-center font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              Loading interactive video masterclass player…
+            </div>
+          }
+        >
+          <VideoExplainerSection
+            levelId={selectedChapterId}
+            initialVideoIndex={playerVideoIndex}
+            initialMediaTab={playerMediaTab}
+            selectionVersion={selectionVersion}
+            showMath={uxPrefs.showMath}
+            onToggleShowMath={() => onUpdateUxPrefs({ showMath: !uxPrefs.showMath })}
+            onSelectLevel={(lvl) => openLessonInPlayer(lvl, 0, playerMediaTab)}
+            onPracticeInSimulator={onPracticeLevelInSimulator}
+          />
+        </Suspense>
+      </section>
+
+      {/* =====================================================================
+          3. SEARCH & FILTERABLE VISUAL LESSON LIBRARY (24 CURATED LESSONS)
+          ===================================================================== */}
+      <section
+        aria-labelledby="lesson-library-heading"
+        className="border-t border-light-outline-variant dark:border-dark-outline-variant py-12"
+      >
+        <div className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl space-y-8">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
             <div className="space-y-1">
-              <p className="text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">
-                Lesson Library · 24 Curated Lessons
-              </p>
+              <span className="font-mono text-mono-sm uppercase tracking-wider text-light-secondary dark:text-pastel-sky">
+                Lesson Library · {allLessons.length} Curated Lessons · {completedChapters.length}/
+                {COURSE_LEVELS.length} Levels Complete ({pathProgressPct}%)
+              </span>
               <h2
                 id="lesson-library-heading"
-                className="font-display text-2xl sm:text-3xl font-bold text-[#123A57] dark:text-[#EBF5F7]"
+                className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface"
               >
                 Visual Lessons &amp; Note Previews
               </h2>
             </div>
 
             <div className="relative w-full lg:w-80">
-              <Search className="w-4 h-4 text-[#457B9D] dark:text-[#7FD1D8] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-light-on-surface-variant dark:text-pastel-sky absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="search"
                 value={searchQuery}
@@ -517,14 +468,14 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
                 }}
                 placeholder="Search qubit, waves, gates..."
                 aria-label="Search lesson library"
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0F2030] text-xs sm:text-sm text-[#123A57] dark:text-[#EBF5F7] placeholder:text-[#457B9D]/60 dark:placeholder:text-[#9CC3D5]/55 focus:outline-none focus:border-[#457B9D] dark:focus:border-[#7FD1D8]"
+                className="w-full pl-10 pr-4 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant/60 dark:placeholder:text-dark-on-surface-variant/60 focus:outline-none focus:border-pastel-mint"
               />
             </div>
           </div>
 
-          {/* Filter Strip: Level Range · Duration · Format Type */}
+          {/* Filter Strip */}
           <div className="flex flex-wrap items-center gap-3">
-            <div className="inline-flex items-center p-1 rounded-xl bg-white dark:bg-[#0F2030] border border-[#CFE3E2] dark:border-[#233D54] text-xs">
+            <div className="inline-flex items-center gap-1 border border-light-outline-variant dark:border-dark-outline-variant rounded-full p-1">
               {(
                 [
                   { key: 'all', label: 'All Levels' },
@@ -539,10 +490,10 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
                     setLevelRangeFilter(tab.key);
                     setVisibleCount(6);
                   }}
-                  className={`px-3 py-1.5 rounded-lg font-bold cursor-pointer transition-colors ${
+                  className={`px-3 py-1 rounded-full font-label text-label-md cursor-pointer transition-colors ${
                     levelRangeFilter === tab.key
-                      ? 'bg-[#123A57] dark:bg-[#2F6F95] text-white'
-                      : 'text-[#457B9D] dark:text-[#9CC3D5] hover:text-[#123A57] dark:hover:text-[#EBF5F7]'
+                      ? 'bg-pastel-mint text-on-pastel'
+                      : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface'
                   }`}
                 >
                   {tab.label}
@@ -550,7 +501,7 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
               ))}
             </div>
 
-            <div className="inline-flex items-center p-1 rounded-xl bg-white dark:bg-[#0F2030] border border-[#CFE3E2] dark:border-[#233D54] text-xs">
+            <div className="inline-flex items-center gap-1 border border-light-outline-variant dark:border-dark-outline-variant rounded-full p-1">
               {(
                 [
                   { key: 'all', label: 'Any Length' },
@@ -565,10 +516,10 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
                     setDurationFilter(tab.key);
                     setVisibleCount(6);
                   }}
-                  className={`px-3 py-1.5 rounded-lg font-bold cursor-pointer transition-colors ${
+                  className={`px-3 py-1 rounded-full font-label text-label-md cursor-pointer transition-colors ${
                     durationFilter === tab.key
-                      ? 'bg-[#123A57] dark:bg-[#2F6F95] text-white'
-                      : 'text-[#457B9D] dark:text-[#9CC3D5] hover:text-[#123A57] dark:hover:text-[#EBF5F7]'
+                      ? 'bg-pastel-sky text-on-pastel'
+                      : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface'
                   }`}
                 >
                   {tab.label}
@@ -576,7 +527,7 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
               ))}
             </div>
 
-            <div className="inline-flex items-center p-1 rounded-xl bg-white dark:bg-[#0F2030] border border-[#CFE3E2] dark:border-[#233D54] text-xs">
+            <div className="inline-flex items-center gap-1 border border-light-outline-variant dark:border-dark-outline-variant rounded-full p-1">
               {(
                 [
                   { key: 'all', label: 'All Media' },
@@ -591,10 +542,10 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
                     setTypeFilter(tab.key);
                     setVisibleCount(6);
                   }}
-                  className={`px-3 py-1.5 rounded-lg font-bold cursor-pointer transition-colors ${
+                  className={`px-3 py-1 rounded-full font-label text-label-md cursor-pointer transition-colors ${
                     typeFilter === tab.key
-                      ? 'bg-[#123A57] dark:bg-[#2F6F95] text-white'
-                      : 'text-[#457B9D] dark:text-[#9CC3D5] hover:text-[#123A57] dark:hover:text-[#EBF5F7]'
+                      ? 'bg-pastel-butter text-on-pastel'
+                      : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface'
                   }`}
                 >
                   {tab.label}
@@ -603,8 +554,8 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
             </div>
           </div>
 
-          {/* Visual Lesson Cards (Max 6 initially) */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {/* Open-Canvas 3-Col Lesson Previews */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg">
             {visibleLessons.map((lesson) => {
               const detailsOpen = Boolean(expandedLessonKeys[lesson.key]);
               const isChapterDone = completedChapters.includes(lesson.levelId);
@@ -612,10 +563,9 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
               return (
                 <article
                   key={lesson.key}
-                  className="qsb-glass qsb-card-interactive group rounded-[22px] p-4 flex flex-col justify-between gap-4"
+                  className="border-t border-light-outline-variant dark:border-dark-outline-variant pt-4 flex flex-col justify-between gap-3 group"
                 >
                   <div className="space-y-3">
-                    {/* Thumbnail with zoom on hover + pulsing play overlay */}
                     <button
                       type="button"
                       onClick={() =>
@@ -625,59 +575,53 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
                           typeFilter === 'notes' ? 'handwritten_notes' : 'video'
                         )
                       }
-                      className="relative w-full overflow-hidden rounded-xl border border-[#CFE3E2] dark:border-[#233D54] cursor-pointer block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C7A66A]"
+                      className="relative w-full overflow-hidden rounded-xl border border-light-outline-variant dark:border-dark-outline-variant cursor-pointer block"
                     >
                       <div className="transition-transform duration-300 group-hover:scale-105">
                         <LessonThumbnailSvg sketchKey={lesson.sketchKey} className="w-full h-36" />
                       </div>
-                      <span className="animate-play-pulse absolute inset-0 m-auto w-11 h-11 rounded-full bg-[#123A57]/90 dark:bg-[#2F6F95]/95 text-white flex items-center justify-center shadow-md">
+                      <span className="absolute inset-0 m-auto w-11 h-11 rounded-full bg-pastel-butter text-on-pastel flex items-center justify-center shadow-sm">
                         <Play className="w-4 h-4 fill-current ml-0.5" />
                       </span>
                     </button>
 
-                    {/* Clean single metadata row */}
-                    <div className="flex items-center justify-between text-[11px] font-mono text-[#457B9D] dark:text-[#9CC3D5]">
+                    <div className="flex items-center justify-between font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
                       <span className="inline-flex items-center gap-1.5">
                         <span>
                           Level {lesson.levelId} · {lesson.friendlyChapterTitle}
                         </span>
                         {lesson.levelId >= 4 && (
-                          <span
-                            title="Included in your Pro track"
-                            className="text-[10px] font-mono font-bold text-[#C7A66A] dark:text-[#FFE7A8] bg-[#FFE7A8]/25 dark:bg-[#2F2411] border border-[#C7A66A]/45 dark:border-[#DFBF84]/40 px-1.5 py-0.2 rounded"
-                          >
+                          <span className="px-2 py-0.5 rounded-full bg-pastel-butter text-on-pastel text-[10px]">
                             Pro
                           </span>
                         )}
                       </span>
-                      <span className="inline-flex items-center gap-1">
+                      <span className="inline-flex items-center gap-1 tabular-nums">
                         <Clock className="w-3 h-3" />
                         <span>{lesson.durationStr}</span>
                       </span>
                     </div>
 
-                    <h3 className="font-display text-base font-bold text-[#123A57] dark:text-[#EBF5F7] leading-snug line-clamp-2">
+                    <h3 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface line-clamp-2">
                       {lesson.title}
                     </h3>
 
-                    <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5] leading-snug line-clamp-1">
+                    <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant line-clamp-1">
                       {lesson.oneLiner}
                     </p>
                   </div>
 
-                  {/* Quick Notes/Myth Triggers + Accordion View Details */}
-                  <div className="space-y-2.5 pt-2.5 border-t border-[#CFE3E2]/60 dark:border-[#233D54]">
+                  <div className="space-y-2.5 pt-2">
                     <div className="flex items-center justify-between gap-2 text-xs">
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-2">
                         <button
                           type="button"
                           onClick={() =>
                             openLessonInPlayer(lesson.levelId, lesson.videoIndex, 'handwritten_notes')
                           }
-                          title="Open chapter ruled notes"
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F6FBF8] dark:bg-[#13283B] hover:bg-[#A8DADC]/35 dark:hover:bg-[#193A52] border border-[#CFE3E2] dark:border-[#233D54] text-[11px] font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-light-outline-variant dark:border-dark-outline-variant hover:border-pastel-sky text-light-on-surface dark:text-dark-on-surface font-label text-label-md cursor-pointer"
                         >
-                          <FileText className="w-3 h-3 text-[#457B9D] dark:text-[#7FD1D8]" />
+                          <FileText className="w-3 h-3 text-light-secondary dark:text-pastel-sky" />
                           <span>Notes</span>
                         </button>
                         <button
@@ -689,10 +633,9 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
                               playerRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
                             }
                           }}
-                          title="Inspect common misconception guide"
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F6FBF8] dark:bg-[#13283B] hover:bg-[#A8DADC]/35 dark:hover:bg-[#193A52] border border-[#CFE3E2] dark:border-[#233D54] text-[11px] font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-light-outline-variant dark:border-dark-outline-variant hover:border-pastel-butter text-light-on-surface dark:text-dark-on-surface font-label text-label-md cursor-pointer"
                         >
-                          <AlertCircle className="w-3 h-3 text-[#C7A66A] dark:text-[#DFBF84]" />
+                          <AlertCircle className="w-3 h-3 text-light-tertiary dark:text-pastel-butter" />
                           <span>Myths</span>
                         </button>
                       </div>
@@ -700,7 +643,9 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
                       <div className="flex items-center gap-2">
                         <span
                           className={`w-2 h-2 rounded-full ${
-                            isChapterDone ? 'bg-[#123A57] dark:bg-[#7FD1D8]' : 'bg-[#A8DADC] dark:bg-[#233D54]'
+                            isChapterDone
+                              ? 'bg-pastel-mint'
+                              : 'bg-light-outline-variant dark:bg-dark-outline-variant'
                           }`}
                           title={isChapterDone ? 'Chapter complete' : 'Ready to learn'}
                         />
@@ -712,21 +657,20 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
                               [lesson.key]: !prev[lesson.key],
                             }))
                           }
-                          className="text-[11px] font-semibold text-[#457B9D] dark:text-[#7FD1D8] hover:text-[#123A57] dark:hover:text-[#EBF5F7] cursor-pointer"
+                          className="font-mono text-mono-sm text-light-secondary dark:text-pastel-mint hover:underline cursor-pointer"
                         >
-                          {detailsOpen ? 'Hide details' : 'View details'}
+                          {detailsOpen ? 'Hide' : 'Details'}
                         </button>
                       </div>
                     </div>
 
                     {detailsOpen && (
-                      <div className="rounded-xl bg-[#F6FBF8] dark:bg-[#13283B] border border-[#CFE3E2] dark:border-[#233D54] p-3 text-xs text-[#457B9D] dark:text-[#9CC3D5] space-y-1.5 animate-panel-enter">
-                        <p className="leading-relaxed text-[#123A57] dark:text-[#EBF5F7]">{lesson.longDescription}</p>
-                        <div className="text-[11px] font-mono">
+                      <div className="border-l-2 border-pastel-sky pl-3 py-1 space-y-1 animate-panel-enter">
+                        <p className="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">
+                          {lesson.longDescription}
+                        </p>
+                        <div className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
                           {lesson.speaker} · {lesson.source}
-                        </div>
-                        <div className="text-[11px] font-mono text-[#457B9D] dark:text-[#7FD1D8]">
-                          Physics topic: {lesson.technicalHint}
                         </div>
                       </div>
                     )}
@@ -741,404 +685,363 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
               <button
                 type="button"
                 onClick={() => setVisibleCount((prev) => prev + 6)}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white dark:bg-[#0F2030] hover:bg-[#F6FBF8] dark:hover:bg-[#193A52] border border-[#CFE3E2] dark:border-[#233D54] hover:border-[#C7A66A] text-sm font-semibold text-[#123A57] dark:text-[#EBF5F7] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant hover:border-pastel-mint font-label text-label-md text-light-on-surface dark:text-dark-on-surface transition-colors cursor-pointer"
               >
-                <Layers className="w-4 h-4 text-[#457B9D] dark:text-[#7FD1D8]" />
-                <span>
-                  Load more lessons ({filteredLessons.length - visibleCount} remaining)
-                </span>
+                <Layers className="w-4 h-4 text-light-secondary dark:text-pastel-mint" />
+                <span>Load more lessons ({filteredLessons.length - visibleCount} remaining)</span>
               </button>
             </div>
           )}
-        </section>
-
-        {/* 3. Active Chapter Player & Handwritten Notes Stage */}
-        <div ref={playerRef} className="scroll-mt-24 space-y-6">
-          <Suspense
-            fallback={
-              <div className="bg-white dark:bg-[#0F2030] border border-[#CFE3E2] dark:border-[#233D54] rounded-2xl p-6 min-h-[320px] flex items-center justify-center text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">
-                Loading interactive video masterclass player…
-              </div>
-            }
-          >
-            <VideoExplainerSection
-              levelId={selectedChapterId}
-              initialVideoIndex={playerVideoIndex}
-              initialMediaTab={playerMediaTab}
-              selectionVersion={selectionVersion}
-              showMath={uxPrefs.showMath}
-              onToggleShowMath={() => onUpdateUxPrefs({ showMath: !uxPrefs.showMath })}
-              onSelectLevel={(lvl) => openLessonInPlayer(lvl, 0, playerMediaTab)}
-              onPracticeInSimulator={onPracticeLevelInSimulator}
-            />
-          </Suspense>
-
-          {/* 4. Study Companion Tabs: Notes Preview · Misconceptions · Formulas · Quiz · Glossary */}
-          <section className="qsb-glass rounded-[24px] p-6 sm:p-8 space-y-6">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div>
-                <p className="text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">
-                  Level {selectedChapterId} Companion · {activeNodeMeta.friendlyTitle}
-                </p>
-                <h2 className="font-display text-xl font-bold text-[#123A57] dark:text-[#EBF5F7]">
-                  Notes, Myths &amp; Plain-English Glossary
-                </h2>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#F6FBF8] dark:bg-[#0B1826] border border-[#CFE3E2] dark:border-[#233D54] text-xs">
-                {(
-                  [
-                    { key: 'notes', label: 'Notes', icon: FileText },
-                    { key: 'misconceptions', label: 'Misconceptions', icon: AlertCircle },
-                    { key: 'formulas', label: 'Formulas', icon: Cpu },
-                    { key: 'quiz', label: 'Quiz', icon: HelpCircle },
-                    { key: 'glossary', label: 'Plain English', icon: BookOpen },
-                  ] as const
-                ).map((t) => {
-                  const Icon = t.icon;
-                  return (
-                    <button
-                      key={t.key}
-                      type="button"
-                      onClick={() => setCompanionTab(t.key)}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold cursor-pointer transition-colors ${
-                        companionTab === t.key
-                          ? 'bg-[#123A57] dark:bg-[#2F6F95] text-white'
-                          : 'text-[#457B9D] dark:text-[#9CC3D5] hover:text-[#123A57] dark:hover:text-[#EBF5F7]'
-                      }`}
-                    >
-                      <Icon className="w-3.5 h-3.5" />
-                      <span>{t.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {companionTab === 'notes' && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 animate-panel-enter">
-                {BEGINNER_LEVEL_PATH.filter((n) => n.level >= 1 && n.level <= 8).map((n) => {
-                  const vData = VIDEO_EXPLAINERS[n.level];
-                  return (
-                    <button
-                      key={n.level}
-                      type="button"
-                      onClick={() => openLessonInPlayer(n.level, 0, 'handwritten_notes')}
-                      className="notebook-ruled text-left rounded-2xl border border-[#E2D6C0] dark:border-[#233D54] p-4 space-y-2 hover:border-[#C7A66A] transition-colors cursor-pointer bg-[#FFFDF9] dark:bg-[#0F2030]"
-                    >
-                      <div className="flex items-center justify-between text-[11px] font-mono text-[#457B9D] dark:text-[#9CC3D5]">
-                        <span>Note #{n.level}</span>
-                        <FileText className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#DFBF84]" />
-                      </div>
-                      <h3 className="font-display text-sm font-bold text-[#123A57] dark:text-[#EBF5F7]">
-                        {n.friendlyTitle}
-                      </h3>
-                      {uxPrefs.showMath ? (
-                        <p className="font-mono text-[11px] text-[#123A57] dark:text-[#7FD1D8] bg-white/80 dark:bg-[#0B1826] border border-[#CFE3E2] dark:border-[#233D54] px-2 py-1 rounded truncate">
-                          {vData?.handwrittenNote.formulaBox.formula}
-                        </p>
-                      ) : (
-                        <p className="text-[11px] text-[#457B9D] dark:text-[#9CC3D5] line-clamp-2">
-                          {n.outcome}
-                        </p>
-                      )}
-                      <span className="text-[11px] font-semibold text-[#457B9D] dark:text-[#7FD1D8] block pt-1">
-                        Open ruled sheet →
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
-            {companionTab === 'misconceptions' && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 animate-panel-enter">
-                {activeChapterData.aiSummary.commonMisconceptions.map((m, idx) => (
-                  <div
-                    key={idx}
-                    className="rounded-2xl bg-[#F6FBF8] dark:bg-[#13283B] border border-[#CFE3E2] dark:border-[#233D54] p-5 space-y-2"
-                  >
-                    <div className="flex items-start gap-2 text-xs font-bold text-[#E63946] dark:text-[#F26D78]">
-                      <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                      <span>Myth: {m.myth}</span>
-                    </div>
-                    <p className="text-xs text-[#123A57] dark:text-[#EBF5F7] leading-relaxed pl-6">
-                      <strong>Reality:</strong> {m.reality}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {companionTab === 'formulas' && (
-              <div className="space-y-3 animate-panel-enter">
-                {!uxPrefs.showMath ? (
-                  <div className="rounded-xl bg-[#F6FBF8] dark:bg-[#13283B] border border-[#CFE3E2] dark:border-[#233D54] p-4 flex flex-wrap items-center justify-between gap-3">
-                    <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5]">
-                      Equations are hidden by default so concepts stay clutter-free.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => onUpdateUxPrefs({ showMath: true })}
-                      className="min-h-[44px] px-4 py-2 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] hover:bg-[#457B9D] dark:hover:bg-[#3B82AC] text-white text-xs font-bold cursor-pointer"
-                    >
-                      Show math formulas
-                    </button>
-                  </div>
-                ) : (
-                  <div className="space-y-2.5">
-                    <div className="flex justify-end">
-                      <button
-                        type="button"
-                        onClick={() => onUpdateUxPrefs({ showMath: false })}
-                        className="text-xs font-semibold text-[#457B9D] dark:text-[#9CC3D5] hover:text-[#123A57] dark:hover:text-[#EBF5F7] cursor-pointer"
-                      >
-                        Hide math
-                      </button>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {activeChapterData.aiSummary.examFormulasInPlainEnglish.map(
-                        (formula, idx) => (
-                          <div
-                            key={idx}
-                            className="rounded-xl bg-[#F6FBF8] dark:bg-[#13283B] border border-[#CFE3E2] dark:border-[#233D54] px-4 py-3 font-mono text-xs text-[#123A57] dark:text-[#EBF5F7]"
-                          >
-                            {formula}
-                          </div>
-                        )
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {companionTab === 'quiz' && (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 animate-panel-enter">
-                {COMPANION_QUIZ.map((q) => {
-                  const chosen = quizResponses[q.id];
-                  return (
-                    <div
-                      key={q.id}
-                      className="rounded-2xl bg-[#F6FBF8] dark:bg-[#13283B] border border-[#CFE3E2] dark:border-[#233D54] p-4 space-y-3"
-                    >
-                      <div className="text-xs font-bold text-[#123A57] dark:text-[#EBF5F7]">{q.q}</div>
-                      <div className="space-y-1.5">
-                        {q.options.map((opt, idx) => {
-                          const picked = chosen === idx;
-                          const right = idx === q.correct;
-                          return (
-                            <button
-                              key={idx}
-                              type="button"
-                              onClick={() =>
-                                setQuizResponses((p) => ({ ...p, [q.id]: idx }))
-                              }
-                              className={`w-full text-left p-2.5 rounded-xl border text-xs cursor-pointer ${
-                                picked
-                                  ? right
-                                    ? 'bg-[#A8DADC]/40 dark:bg-[#142B3E] border-[#457B9D] dark:border-[#7FD1D8] font-semibold text-[#123A57] dark:text-[#EBF5F7]'
-                                    : 'bg-[#FFF5F5] dark:bg-[#3A171C] border-[#E63946]/50 dark:border-[#F26D78]/50 text-[#123A57] dark:text-[#FFBCC2]'
-                                  : 'bg-white dark:bg-[#0B1826] border-[#CFE3E2] dark:border-[#233D54] text-[#457B9D] dark:text-[#9CC3D5] hover:border-[#457B9D]'
-                              }`}
-                            >
-                              {opt}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-
-            {companionTab === 'glossary' && (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start animate-panel-enter">
-                <div className="lg:col-span-7 flex flex-wrap gap-2">
-                  {PLAIN_ENGLISH_GLOSSARY.map((item) => {
-                    const active = activeGlossaryTerm === item.term;
-                    return (
-                      <button
-                        key={item.term}
-                        type="button"
-                        title={item.analogy}
-                        onMouseEnter={() => setActiveGlossaryTerm(item.term)}
-                        onClick={() => setActiveGlossaryTerm(item.term)}
-                        className={`px-4 py-3 rounded-xl border text-left transition-all cursor-pointer ${
-                          active
-                            ? 'bg-[#123A57] dark:bg-[#2F6F95] text-white border-[#123A57] dark:border-[#7FD1D8]'
-                            : 'bg-[#F6FBF8] dark:bg-[#13283B] text-[#123A57] dark:text-[#EBF5F7] border-[#CFE3E2] dark:border-[#233D54] hover:border-[#C7A66A]'
-                        }`}
-                      >
-                        <div className="text-xs font-bold">{item.term}</div>
-                        <div
-                          className={`text-[11px] ${
-                            active ? 'text-[#A8DADC] dark:text-[#DFECFA]' : 'text-[#457B9D] dark:text-[#9CC3D5]'
-                          }`}
-                        >
-                          {item.plainTitle}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="lg:col-span-5 rounded-2xl bg-[#F6FBF8] dark:bg-[#13283B] border border-[#CFE3E2] dark:border-[#233D54] p-5 space-y-2">
-                  <div className="text-xs font-mono text-[#C7A66A] dark:text-[#DFBF84] font-semibold">
-                    Plain-English Meaning · {activeGlossaryObj.term}
-                  </div>
-                  <h3 className="font-display text-lg font-bold text-[#123A57] dark:text-[#EBF5F7]">
-                    {activeGlossaryObj.plainTitle}
-                  </h3>
-                  <p className="text-xs text-[#123A57] dark:text-[#EBF5F7] leading-relaxed">
-                    {activeGlossaryObj.definition}
-                  </p>
-                  <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5] italic pt-1">
-                    Analogy: {activeGlossaryObj.analogy}
-                  </p>
-                </div>
-              </div>
-            )}
-            {selectedChapterId === 3 && (
-              <div className="pt-4 border-t border-[#CFE3E2] dark:border-[#233D54] space-y-3">
-                <button
-                  type="button"
-                  aria-expanded={level3SampleOpen}
-                  onClick={() => setLevel3SampleOpen((v) => !v)}
-                  className="w-full flex items-center justify-between gap-3 rounded-xl bg-[#F6FBF8] dark:bg-[#13283B] border border-[#CFE3E2] dark:border-[#233D54] hover:border-[#C7A66A] px-4 py-3 text-left text-xs font-bold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
-                >
-                  <span>End-of-Level 3 Checkpoint · Try 5 Sample Exam Questions</span>
-                  <ChevronDown
-                    className={`w-4 h-4 text-[#457B9D] dark:text-[#7FD1D8] shrink-0 transition-transform ${
-                      level3SampleOpen ? 'rotate-180 text-[#C7A66A] dark:text-[#DFBF84]' : ''
-                    }`}
-                  />
-                </button>
-
-                {level3SampleOpen && (
-                  <div className="rounded-2xl bg-[#F6FBF8] dark:bg-[#13283B] border border-[#CFE3E2] dark:border-[#233D54] p-4 sm:p-5 space-y-4 animate-panel-enter">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      {LEVEL_3_SAMPLE_EXAM.map((item) => {
-                        const chosen = level3SampleAnswers[item.id];
-                        return (
-                          <div
-                            key={item.id}
-                            className="rounded-xl bg-white dark:bg-[#0B1826] border border-[#CFE3E2] dark:border-[#233D54] p-3.5 space-y-2"
-                          >
-                            <div className="text-xs font-bold text-[#123A57] dark:text-[#EBF5F7]">{item.prompt}</div>
-                            <div className="space-y-1.5">
-                              {item.options.map((opt, idx) => {
-                                const picked = chosen === idx;
-                                const right = idx === item.correctIdx;
-                                return (
-                                  <button
-                                    key={idx}
-                                    type="button"
-                                    onClick={() =>
-                                      setLevel3SampleAnswers((prev) => ({
-                                        ...prev,
-                                        [item.id]: idx,
-                                      }))
-                                    }
-                                    className={`w-full text-left px-3 py-2 rounded-lg border text-xs cursor-pointer transition-colors ${
-                                      picked
-                                        ? right
-                                          ? 'bg-[#A8DADC]/35 dark:bg-[#142B3E] border-[#457B9D] dark:border-[#7FD1D8] text-[#123A57] dark:text-[#EBF5F7] font-semibold'
-                                          : 'bg-[#FFF5F5] dark:bg-[#3A171C] border-[#E63946]/45 dark:border-[#F26D78]/50 text-[#123A57] dark:text-[#FFBCC2]'
-                                        : 'bg-[#F6FBF8] dark:bg-[#13283B] border-[#CFE3E2] dark:border-[#233D54] text-[#457B9D] dark:text-[#9CC3D5] hover:border-[#457B9D]'
-                                    }`}
-                                  >
-                                    {opt}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    {Object.keys(level3SampleAnswers).length > 0 && (
-                      <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#CFE3E2] dark:border-[#233D54] text-xs">
-                        <span className="font-semibold text-[#123A57] dark:text-[#EBF5F7]">
-                          You scored{' '}
-                          {
-                            LEVEL_3_SAMPLE_EXAM.filter(
-                              (q) => level3SampleAnswers[q.id] === q.correctIdx
-                            ).length
-                          }
-                          /{LEVEL_3_SAMPLE_EXAM.length} — ready for the full exam?
-                        </span>
-                        <a
-                          href="/labs"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            onNavigate('/labs');
-                          }}
-                          className="font-semibold text-[#457B9D] dark:text-[#7FD1D8] hover:text-[#123A57] dark:hover:text-[#EBF5F7] underline underline-offset-2"
-                        >
-                          See full syllabus
-                        </a>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
-          </section>
         </div>
+      </section>
 
-        {/* 5. Certificate Progress Strip */}
-        <section className="qsb-glass relative overflow-hidden rounded-[24px] p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          {!(deviceRecord?.credentialId || deviceRecord?.advancedCredentialId) && (
-            <span
-              aria-hidden="true"
-              className="pointer-events-none select-none absolute inset-0 flex items-center justify-center font-display text-5xl sm:text-6xl font-extrabold tracking-[0.25em] text-[#123A57]/[0.05] dark:text-[#EBF5F7]/[0.05] -rotate-12"
-            >
-              SAMPLE
-            </span>
-          )}
-          <div className="relative flex items-start gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-[#F6FBF8] dark:bg-[#13283B] border border-[#C7A66A]/60 flex items-center justify-center shrink-0">
-              <Award className="w-6 h-6 text-[#C7A66A] dark:text-[#DFBF84]" />
-            </div>
-            <div className="space-y-1">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">
-                <span>
-                  {formatCertificateHolderName(deviceRecord?.holderName)} · {completedLabsCount}/{totalLabsCount} Verified Labs
-                </span>
-                <span aria-hidden="true">·</span>
-                <span className="inline-flex items-center gap-1 text-[#123A57] dark:text-[#EBF5F7]">
-                  <QrCode className="w-3.5 h-3.5 text-[#457B9D] dark:text-[#7FD1D8]" />
-                  <span>Verify anytime</span>
-                </span>
-              </div>
-              <h2 className="font-display text-xl font-bold text-[#123A57] dark:text-[#EBF5F7]">
-                Earn Your Browser Certificate
+      {/* =====================================================================
+          4. STUDY COMPANION: RULED SHEETS, MYTHS, FORMULAS, QUIZ, GLOSSARY
+          ===================================================================== */}
+      <section className="border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/40 dark:bg-dark-surface-container-low/40 py-12">
+        <div className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl space-y-6">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <span className="font-mono text-mono-sm uppercase tracking-wider text-light-secondary dark:text-pastel-lilac">
+                Level {selectedChapterId} Companion · {activeNodeMeta.friendlyTitle}
+              </span>
+              <h2 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
+                Notes, Myths &amp; Plain-English Glossary
               </h2>
-              <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5]">
-                Unlocks at Level 8 · Verify Labs 1–5 for Foundations Certification, or complete all 10 for Capstone Mastery.
-              </p>
-              <div className="pt-1 space-y-0.5 text-xs">
-                <div className="flex flex-wrap items-center gap-2 font-mono">
-                  <span className="line-through text-[#457B9D] dark:text-[#9CC3D5]/75">₹1,499</span>
-                  <span className="font-bold text-[#123A57] dark:text-[#EBF5F7]">₹799 launch price</span>
-                  <span className="text-[#457B9D] dark:text-[#9CC3D5]">· ₹2.19/day · yours for life</span>
-                </div>
-                <p className="text-[11px] text-[#457B9D] dark:text-[#9CC3D5]">
-                  One payment. Lifetime credential. Free retake if you don’t pass. · Issued once · verified forever · free retake
-                </p>
-              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4 border-b border-light-outline-variant dark:border-dark-outline-variant">
+              {(
+                [
+                  { key: 'notes', label: 'Ruled Notes', icon: FileText },
+                  { key: 'misconceptions', label: 'Misconceptions', icon: AlertCircle },
+                  { key: 'formulas', label: 'Formulas', icon: Cpu },
+                  { key: 'quiz', label: 'Quick Quiz', icon: HelpCircle },
+                  { key: 'glossary', label: 'Plain English', icon: BookOpen },
+                ] as const
+              ).map((t) => {
+                const Icon = t.icon;
+                const active = companionTab === t.key;
+                return (
+                  <button
+                    key={t.key}
+                    type="button"
+                    onClick={() => setCompanionTab(t.key)}
+                    className={`inline-flex items-center gap-1.5 pb-2 border-b-2 font-label text-label-md cursor-pointer transition-colors ${
+                      active
+                        ? 'border-light-primary dark:border-pastel-mint text-light-on-surface dark:text-dark-on-surface'
+                        : 'border-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    <span>{t.label}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          <div className="relative flex flex-col items-start md:items-end gap-2 shrink-0">
-            <div className="flex flex-wrap items-center gap-3">
+          {companionTab === 'notes' && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 animate-panel-enter">
+              {BEGINNER_LEVEL_PATH.filter((n) => n.level >= 1 && n.level <= 8).map((n) => {
+                const vData = VIDEO_EXPLAINERS[n.level];
+                return (
+                  <button
+                    key={n.level}
+                    type="button"
+                    onClick={() => openLessonInPlayer(n.level, 0, 'handwritten_notes')}
+                    className="notebook-ruled text-left rounded-xl border border-[#E2D6C0] dark:border-dark-outline-variant p-4 space-y-2 hover:border-pastel-butter transition-colors cursor-pointer bg-[#FFFDF9] dark:bg-dark-surface-container"
+                  >
+                    <div className="flex items-center justify-between font-mono text-mono-sm text-light-on-surface-variant dark:text-pastel-sky">
+                      <span>Note #{n.level}</span>
+                      <FileText className="w-3.5 h-3.5 text-light-tertiary dark:text-pastel-butter" />
+                    </div>
+                    <h3 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
+                      {n.friendlyTitle}
+                    </h3>
+                    {uxPrefs.showMath ? (
+                      <p className="font-mono text-mono-sm text-light-secondary dark:text-pastel-mint truncate">
+                        {vData?.handwrittenNote.formulaBox.formula}
+                      </p>
+                    ) : (
+                      <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant line-clamp-2">
+                        {n.outcome}
+                      </p>
+                    )}
+                    <span className="font-mono text-mono-sm text-light-primary dark:text-pastel-mint block pt-1">
+                      Open ruled sheet →
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {companionTab === 'misconceptions' && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg animate-panel-enter">
+              {activeChapterData.aiSummary.commonMisconceptions.map((m, idx) => (
+                <div
+                  key={idx}
+                  className="border-l-2 border-pastel-coral pl-4 py-1 space-y-1.5"
+                >
+                  <div className="flex items-start gap-2 font-label text-label-md text-red-600 dark:text-pastel-coral">
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span>Myth: {m.myth}</span>
+                  </div>
+                  <p className="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
+                    <strong>Reality:</strong> {m.reality}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {companionTab === 'formulas' && (
+            <div className="space-y-4 animate-panel-enter">
+              {!uxPrefs.showMath ? (
+                <div className="flex flex-wrap items-center justify-between gap-3 py-3 border-y border-light-outline-variant dark:border-dark-outline-variant">
+                  <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    Equations are hidden by default so concepts stay clutter-free.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => onUpdateUxPrefs({ showMath: true })}
+                    className="min-h-10 px-5 py-2 rounded-full bg-pastel-mint text-on-pastel font-label text-label-md cursor-pointer"
+                  >
+                    Show math formulas
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => onUpdateUxPrefs({ showMath: false })}
+                      className="font-mono text-mono-sm text-light-secondary dark:text-pastel-sky hover:underline cursor-pointer"
+                    >
+                      Hide math
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {activeChapterData.aiSummary.examFormulasInPlainEnglish.map((formula, idx) => (
+                      <div
+                        key={idx}
+                        className="px-4 py-3 rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm text-light-on-surface dark:text-pastel-sky"
+                      >
+                        {formula}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {companionTab === 'quiz' && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg animate-panel-enter">
+              {COMPANION_QUIZ.map((q) => {
+                const chosen = quizResponses[q.id];
+                return (
+                  <div
+                    key={q.id}
+                    className="border-t border-light-outline-variant dark:border-dark-outline-variant pt-4 space-y-3"
+                  >
+                    <div className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+                      {q.q}
+                    </div>
+                    <div className="space-y-2">
+                      {q.options.map((opt, idx) => {
+                        const picked = chosen === idx;
+                        const right = idx === q.correct;
+                        return (
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() => setQuizResponses((p) => ({ ...p, [q.id]: idx }))}
+                            className={`w-full text-left px-3.5 py-2.5 rounded-md border font-body text-body-sm cursor-pointer transition-colors ${
+                              picked
+                                ? right
+                                  ? 'bg-pastel-mint border-pastel-mint text-on-pastel font-label'
+                                  : 'bg-pastel-coral border-pastel-coral text-on-pastel font-label'
+                                : 'bg-light-surface-container-lowest dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-pastel-mint'
+                            }`}
+                          >
+                            {opt}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {companionTab === 'glossary' && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start animate-panel-enter">
+              <div className="lg:col-span-7 flex flex-wrap gap-2">
+                {PLAIN_ENGLISH_GLOSSARY.map((item) => {
+                  const active = activeGlossaryTerm === item.term;
+                  return (
+                    <button
+                      key={item.term}
+                      type="button"
+                      onMouseEnter={() => setActiveGlossaryTerm(item.term)}
+                      onClick={() => setActiveGlossaryTerm(item.term)}
+                      className={`px-4 py-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-pastel-mint border-pastel-mint text-on-pastel'
+                          : 'bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border-light-outline-variant dark:border-dark-outline-variant hover:border-pastel-sky'
+                      }`}
+                    >
+                      <div className="font-label text-label-md">{item.term}</div>
+                      <div className="font-body text-body-sm opacity-80">{item.plainTitle}</div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="lg:col-span-5 border-l-2 border-pastel-sky pl-5 py-1 space-y-2">
+                <div className="font-mono text-mono-sm uppercase tracking-wider text-light-secondary dark:text-pastel-sky">
+                  Plain-English Meaning · {activeGlossaryObj.term}
+                </div>
+                <h3 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
+                  {activeGlossaryObj.plainTitle}
+                </h3>
+                <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  {activeGlossaryObj.definition}
+                </p>
+                <p className="font-body text-body-sm italic text-light-secondary dark:text-pastel-mint">
+                  Analogy: {activeGlossaryObj.analogy}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {selectedChapterId === 3 && (
+            <div className="pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant space-y-3">
+              <button
+                type="button"
+                aria-expanded={level3SampleOpen}
+                onClick={() => setLevel3SampleOpen((v) => !v)}
+                className="w-full flex items-center justify-between gap-3 py-3 text-left font-label text-label-md text-light-on-surface dark:text-dark-on-surface cursor-pointer"
+              >
+                <span>End-of-Level 3 Checkpoint · Try 5 Sample Exam Questions</span>
+                <ChevronDown
+                  className={`w-4 h-4 text-light-secondary dark:text-pastel-sky shrink-0 transition-transform ${
+                    level3SampleOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+
+              {level3SampleOpen && (
+                <div className="space-y-4 animate-panel-enter">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {LEVEL_3_SAMPLE_EXAM.map((item) => {
+                      const chosen = level3SampleAnswers[item.id];
+                      return (
+                        <div
+                          key={item.id}
+                          className="border-t border-light-outline-variant dark:border-dark-outline-variant pt-3 space-y-2"
+                        >
+                          <div className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+                            {item.prompt}
+                          </div>
+                          <div className="space-y-1.5">
+                            {item.options.map((opt, idx) => {
+                              const picked = chosen === idx;
+                              const right = idx === item.correctIdx;
+                              return (
+                                <button
+                                  key={idx}
+                                  type="button"
+                                  onClick={() =>
+                                    setLevel3SampleAnswers((prev) => ({
+                                      ...prev,
+                                      [item.id]: idx,
+                                    }))
+                                  }
+                                  className={`w-full text-left px-3 py-2 rounded-md border font-body text-body-sm cursor-pointer transition-colors ${
+                                    picked
+                                      ? right
+                                        ? 'bg-pastel-mint border-pastel-mint text-on-pastel font-label'
+                                        : 'bg-pastel-coral border-pastel-coral text-on-pastel font-label'
+                                      : 'bg-light-surface-container-lowest dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface'
+                                  }`}
+                                >
+                                  {opt}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {Object.keys(level3SampleAnswers).length > 0 && (
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm">
+                      <span>
+                        You scored{' '}
+                        {
+                          LEVEL_3_SAMPLE_EXAM.filter(
+                            (q) => level3SampleAnswers[q.id] === q.correctIdx
+                          ).length
+                        }
+                        /{LEVEL_3_SAMPLE_EXAM.length}
+                      </span>
+                      <a
+                        href="/labs"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          onNavigate('/labs');
+                        }}
+                        className="text-light-primary dark:text-pastel-mint hover:underline"
+                      >
+                        See full lab syllabus →
+                      </a>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* =====================================================================
+          5. CERTIFICATE PROGRESS & FAQ + FOUNDER ATTRIBUTION
+          ===================================================================== */}
+      <section className="border-t border-light-outline-variant dark:border-dark-outline-variant py-12">
+        <div className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl space-y-10">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-l-4 border-pastel-butter pl-6 py-2">
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2 font-mono text-mono-sm text-light-on-surface-variant dark:text-pastel-sky">
+                <Award className="w-4 h-4 text-light-tertiary dark:text-pastel-butter" />
+                <span>
+                  {formatCertificateHolderName(deviceRecord?.holderName)} · {completedLabsCount}/
+                  {totalLabsCount} Verified Labs
+                </span>
+                <span aria-hidden="true">·</span>
+                <span className="inline-flex items-center gap-1">
+                  <QrCode className="w-3.5 h-3.5" />
+                  <span>Verify anytime</span>
+                </span>
+              </div>
+              <h2 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
+                Earn Your Browser Certificate
+              </h2>
+              <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                Verify Labs 1–5 for Foundations Certification, or complete all 10 for Capstone
+                Mastery.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
               <button
                 type="button"
                 onClick={onOpenCertificate}
-                className="px-4 py-2.5 rounded-xl bg-white dark:bg-[#0B1826] hover:bg-[#F6FBF8] dark:hover:bg-[#193A52] border border-[#CFE3E2] dark:border-[#233D54] hover:border-[#C7A66A] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
+                className="min-h-10 px-5 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:border-pastel-sky cursor-pointer whitespace-nowrap"
               >
                 Preview Certificate
               </button>
@@ -1148,93 +1051,85 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
                   e.preventDefault();
                   onNavigate('/labs');
                 }}
-                className="qsb-btn-press inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] hover:bg-[#457B9D] dark:hover:bg-[#3B82AC] text-white text-xs font-bold cursor-pointer"
+                className="min-h-10 inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-md hover:opacity-90 cursor-pointer whitespace-nowrap"
               >
                 <span>Open 10-Lab Bootcamp</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#DFBF84]" />
+                <ArrowRight className="w-4 h-4" />
               </a>
             </div>
-            <span className="text-[11px] text-[#457B9D] dark:text-[#9CC3D5]">
-              Be one of the first 100 certified learners
-            </span>
           </div>
-        </section>
 
-        {/* 6. 5-Question FAQ Accordion */}
-        <section className="space-y-4">
-          <h2 className="font-display text-xl font-bold text-[#123A57] dark:text-[#EBF5F7]">
-            Frequently Asked Questions
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {SHARED_FAQ.map((item, idx) => {
-              const isOpen = openFaqIdx === idx;
-              return (
-                <div
-                  key={item.q}
-                  className="rounded-2xl border border-[#CFE3E2] dark:border-[#233D54] bg-white/90 dark:bg-[#0F2030]/90 overflow-hidden"
-                >
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => setOpenFaqIdx(isOpen ? -1 : idx)}
-                    className="w-full px-5 py-3.5 flex items-center justify-between gap-3 text-left text-xs sm:text-sm font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
-                  >
-                    <span>{item.q}</span>
-                    <ChevronDown
-                      className={`w-4 h-4 text-[#457B9D] dark:text-[#7FD1D8] shrink-0 transition-transform ${
-                        isOpen ? 'rotate-180 text-[#C7A66A] dark:text-[#DFBF84]' : ''
-                      }`}
-                    />
-                  </button>
-                  {isOpen && (
-                    <p className="px-5 pb-3.5 text-xs text-[#457B9D] dark:text-[#9CC3D5] leading-relaxed border-t border-[#CFE3E2]/50 dark:border-[#233D54] pt-2.5">
-                      {item.a}
-                    </p>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* 7. Compact Founder Attribution Strip */}
-        <section className="rounded-2xl border border-[#CFE3E2] dark:border-[#233D54] bg-white/85 dark:bg-[#0F2030]/90 px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] text-white font-display font-bold text-sm flex items-center justify-center shrink-0">
-              BS
+          <div className="space-y-4">
+            <h2 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
+              Frequently Asked Questions
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 divide-y divide-light-outline-variant dark:divide-dark-outline-variant border-y border-light-outline-variant dark:border-dark-outline-variant">
+              {SHARED_FAQ.map((item, idx) => {
+                const isOpen = openFaqIdx === idx;
+                return (
+                  <div key={item.q} className="py-3">
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => setOpenFaqIdx(isOpen ? -1 : idx)}
+                      className="w-full flex items-center justify-between gap-3 text-left font-label text-label-md text-light-on-surface dark:text-dark-on-surface cursor-pointer"
+                    >
+                      <span>{item.q}</span>
+                      <ChevronDown
+                        className={`w-4 h-4 text-light-secondary dark:text-pastel-sky shrink-0 transition-transform ${
+                          isOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+                    {isOpen && (
+                      <p className="pt-2 font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                        {item.a}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
             </div>
-            <div>
-              <div className="text-sm font-bold text-[#123A57] dark:text-[#EBF5F7]">
-                B P K Siddharth · Founder, QSandbox
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant">
+            <div className="flex items-center gap-3.5">
+              <div className="w-10 h-10 rounded-full bg-pastel-mint text-on-pastel font-headline font-bold text-sm flex items-center justify-center shrink-0">
+                BS
               </div>
-              <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5]">
-                Building visual-first quantum learning for beginners, schools, and self-learners.
-              </p>
+              <div>
+                <div className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+                  B P K Siddharth · Founder, QSandbox
+                </div>
+                <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Visual-first quantum learning for students, schools, and curious minds.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2.5 shrink-0">
+              <a
+                href={LINKEDIN_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant hover:border-pastel-sky font-label text-label-md text-light-on-surface dark:text-dark-on-surface"
+              >
+                <Linkedin className="w-3.5 h-3.5 text-light-secondary dark:text-pastel-sky" />
+                <span>LinkedIn</span>
+              </a>
+              <a
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant hover:border-pastel-coral font-label text-label-md text-light-on-surface dark:text-dark-on-surface"
+              >
+                <Instagram className="w-3.5 h-3.5 text-red-500 dark:text-pastel-coral" />
+                <span>@qsandbox.in</span>
+              </a>
             </div>
           </div>
-
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            <a
-              href={LINKEDIN_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#CFE3E2] dark:border-[#233D54] hover:border-[#457B9D] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] bg-white dark:bg-[#0B1826]"
-            >
-              <Linkedin className="w-3.5 h-3.5 text-[#457B9D] dark:text-[#7FD1D8]" />
-              <span>LinkedIn</span>
-            </a>
-            <a
-              href={INSTAGRAM_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#CFE3E2] dark:border-[#233D54] hover:border-[#E63946]/50 text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] bg-white dark:bg-[#0B1826]"
-            >
-              <Instagram className="w-3.5 h-3.5 text-[#E63946] dark:text-[#F26D78]" />
-              <span>@qsandbox.in</span>
-            </a>
-          </div>
-        </section>
-      </div>
-    </PageShell>
+        </div>
+      </section>
+    </div>
   );
 };

@@ -3,20 +3,12 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
-  Compass,
   Cpu,
   HelpCircle,
-  Link2,
-  RotateCcw,
-  Sparkles,
-  ToggleLeft,
-  ToggleRight,
-  Waves,
   Zap,
 } from 'lucide-react';
 import { BreadcrumbItem } from '../lib/routes';
-import { PageShell } from './PageShell';
-import { LessonThumbnailSvg } from './QuantumIllustrations';
+import { Breadcrumbs } from './Breadcrumbs';
 import { GlossaryTooltip } from './GlossaryTooltip';
 
 interface BasicsPageViewProps {
@@ -37,10 +29,10 @@ interface QuizQuestion {
 const BEGINNER_QUIZ: QuizQuestion[] = [
   {
     id: 1,
-    prompt: '1. Before you look at a spinning qubit, how does it behave?',
+    prompt: '1. How does a qubit differ from a classical bit before you look at it?',
     options: [
       {
-        label: 'Frozen strictly at 0 forever',
+        label: 'It stores only 0 or 1 at a fixed voltage',
         isCorrect: false,
         feedback: 'A frozen 0 or 1 is a classical bit, like a wall switch.',
       },
@@ -50,9 +42,9 @@ const BEGINNER_QUIZ: QuizQuestion[] = [
         feedback: 'Correct! That spinning blend is superposition.',
       },
       {
-        label: 'Prints a decimal like 0.50 on screen',
+        label: 'It runs twice as fast by using higher clock speed',
         isCorrect: false,
-        feedback: 'Looking always gives a clean 0 or 1 answer.',
+        feedback: 'Looking always collapses a qubit cleanly to 0 or 1.',
       },
     ],
   },
@@ -113,15 +105,15 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
   const [lastCoinOutcome, setLastCoinOutcome] = useState<0 | 1>(0);
   const [coinStats, setCoinStats] = useState({ zeros: 0, ones: 0 });
 
-  // Analogy 2: Wave Interference
-  const [waveMode, setWaveMode] = useState<'constructive' | 'destructive'>('constructive');
+  // Analogy 2: Wave Interference (0° = constructive, 90° = offset, 180° = destructive)
+  const [phaseDeg, setPhaseDeg] = useState<number>(0);
 
   // Analogy 3: Linked Twin Coins
   const [entangleMode, setEntangleMode] = useState<'entangled' | 'independent'>('entangled');
   const [pairResult, setPairResult] = useState<{ a: 0 | 1; b: 0 | 1 } | null>(null);
   const [pairStats, setPairStats] = useState({ matched: 0, total: 0 });
 
-  // Mini 1-Wire Tryout
+  // Visual Toy 4: Mini 1-Wire Tryout
   const [miniGates, setMiniGates] = useState<MiniGate[]>(['H']);
   const [miniSample, setMiniSample] = useState<0 | 1 | null>(null);
 
@@ -184,30 +176,33 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
   }, [miniGates]);
 
   const waveSvgPaths = useMemo(() => {
+    const rad = (phaseDeg * Math.PI) / 180;
     const pointsA: string[] = [];
     const pointsB: string[] = [];
     const pointsSum: string[] = [];
-    const width = 340;
-    const steps = 56;
+    const width = 520;
+    const steps = 64;
 
     for (let i = 0; i <= steps; i++) {
-      const t = (i / steps) * Math.PI * 4;
+      const t = (i / steps) * Math.PI * 6;
       const x = (i / steps) * width;
       const yA = Math.sin(t);
-      const yB = waveMode === 'constructive' ? Math.sin(t) : -Math.sin(t);
-      const ySum = yA + yB;
+      const yB = Math.sin(t + rad);
+      const ySum = (yA + yB) / 2;
 
-      pointsA.push(`${x.toFixed(1)},${(30 - yA * 15).toFixed(1)}`);
-      pointsB.push(`${x.toFixed(1)},${(30 - yB * 15).toFixed(1)}`);
-      pointsSum.push(`${x.toFixed(1)},${(36 - ySum * 14).toFixed(1)}`);
+      pointsA.push(`${x.toFixed(1)},${(65 - yA * 32).toFixed(1)}`);
+      pointsB.push(`${x.toFixed(1)},${(65 - yB * 32).toFixed(1)}`);
+      pointsSum.push(`${x.toFixed(1)},${(65 - ySum * 46).toFixed(1)}`);
     }
 
+    const strength = Math.round(((1 + Math.cos(rad)) / 2) * 100);
     return {
       a: `M ${pointsA.join(' L ')}`,
       b: `M ${pointsB.join(' L ')}`,
       sum: `M ${pointsSum.join(' L ')}`,
+      strength,
     };
-  }, [waveMode]);
+  }, [phaseDeg]);
 
   const quizCorrectCount = BEGINNER_QUIZ.filter((q) => {
     const chosen = quizAnswers[q.id];
@@ -215,375 +210,510 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
   }).length;
 
   return (
-    <PageShell
-      breadcrumbs={breadcrumbs}
-      showBreadcrumb
-      onNavigate={onNavigate}
-      eyebrow="Level 0 · First Contact (Absolute Beginner)"
-      heading="What even is quantum computing?"
-      subtitle="No prior physics, math, or coding needed. Explore spinning coins, canceling waves, and twin boxes before touching your first circuit."
-      primaryAction={{
-        label: 'Enter Level 1',
-        href: '/learn',
-        onClick: () => onNavigate('/learn'),
-      }}
-      secondaryAction={{
-        label: 'Open Circuit Studio',
-        href: '/studio',
-        onClick: onAdvanceToLevel2,
-      }}
-    >
-      <div className="space-y-10">
-        {/* Level 0 Visual Primer Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <div className="qsb-glass rounded-[22px] p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">01 · Everyday Analogy</span>
-              <Compass className="w-4 h-4 text-[#C7A66A] dark:text-[#DFBF84]" />
-            </div>
-            <LessonThumbnailSvg sketchKey="first_contact" className="w-full h-24 rounded-xl" />
-            <h2 className="font-display text-base font-bold text-[#123A57] dark:text-[#EBF5F7]">
-              Switches vs. Spinning Coins
-            </h2>
-            <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5]">
-              Regular bits stay stuck at 0 or 1; a qubit spins smoothly between both until measured.{' '}
-              <GlossaryTooltip term="Superposition" label="Superposition?" />
-            </p>
-          </div>
+    <div className="animate-page-enter">
+      {/* Breadcrumb Strip */}
+      <div className="border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/40 dark:bg-dark-surface-container-low/40">
+        <div className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-2.5">
+          <Breadcrumbs items={breadcrumbs} onNavigate={onNavigate} />
+        </div>
+      </div>
 
-          <div className="qsb-glass rounded-[22px] p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">02 · Why It Matters</span>
-              <Waves className="w-4 h-4 text-[#457B9D] dark:text-[#7FD1D8]" />
+      {/* 1. Editorial Hero Strip (Zero Math, First Contact) */}
+      <section
+        aria-labelledby="basics-heading"
+        className="border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/50 dark:bg-dark-surface-container-low/50"
+      >
+        <div className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-10 space-y-gutter-lg">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-lg">
+            <div className="space-y-3 max-w-2xl">
+              <div className="inline-flex flex-wrap items-center gap-2">
+                <span className="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-pastel-mint text-on-pastel">
+                  LEVEL 0 · FIRST CONTACT
+                </span>
+                <span className="font-mono text-mono-sm text-light-secondary dark:text-pastel-sky">
+                  Zero Math · Zero Code
+                </span>
+              </div>
+              <h1
+                id="basics-heading"
+                className="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface text-balance"
+              >
+                What even is quantum computing?
+              </h1>
+              <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                Forget equations for a moment. Play with three everyday analogies—a spinning coin, overlapping water ripples, and twin mystery boxes—to feel how quantum computers think.
+              </p>
             </div>
-            <LessonThumbnailSvg sketchKey="interference" className="w-full h-24 rounded-xl" />
-            <h2 className="font-display text-base font-bold text-[#123A57] dark:text-[#EBF5F7]">
-              Waves Cancel Wrong Answers
-            </h2>
-            <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5]">
-              Quantum ripples cancel wrong paths while boosting the solution you want.{' '}
-              <GlossaryTooltip term="Phase" label="Phase?" />
-            </p>
-          </div>
 
-          <div className="qsb-glass rounded-[22px] p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">03 · Zero Math Needed</span>
-              <Link2 className="w-4 h-4 text-[#C7A66A] dark:text-[#DFBF84]" />
+            {/* Chapter Quick-Jump Pills */}
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <a
+                href="#concept-superposition"
+                className="px-3.5 py-1.5 rounded-full bg-pastel-mint text-on-pastel font-label text-label-md hover:opacity-90 transition-opacity"
+              >
+                01 Superposition
+              </a>
+              <a
+                href="#concept-interference"
+                className="px-3.5 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-pastel-sky font-label text-label-md transition-colors"
+              >
+                02 Interference
+              </a>
+              <a
+                href="#concept-entanglement"
+                className="px-3.5 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-pastel-lilac font-label text-label-md transition-colors"
+              >
+                03 Entanglement
+              </a>
+              <a
+                href="#concept-check"
+                className="px-3.5 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-pastel-butter font-label text-label-md transition-colors"
+              >
+                Quick Check
+              </a>
             </div>
-            <LessonThumbnailSvg sketchKey="circuits" className="w-full h-24 rounded-xl" />
-            <h2 className="font-display text-base font-bold text-[#123A57] dark:text-[#EBF5F7]">
-              Twin Linked Coins
-            </h2>
-            <p className="text-xs text-[#457B9D] dark:text-[#9CC3D5]">
-              Two linked qubits stay unpredictable alone yet always agree when opened together.{' '}
-              <GlossaryTooltip term="Entanglement" label="Entanglement?" />
-            </p>
           </div>
         </div>
+      </section>
 
-        {/* Interactive Lab 1: Switch vs Spinning Coin */}
-        <article className="qsb-glass rounded-[24px] p-6 sm:p-8 space-y-6">
-          <div className="space-y-1">
-            <span className="text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">Visual Toy 1</span>
-            <h2 className="font-display text-xl sm:text-2xl font-bold text-[#123A57] dark:text-[#EBF5F7]">
-              Classical Switch vs. Spinning Qubit Coin
-            </h2>
-          </div>
+      {/* 2. Concept 01: Switch vs. Spinning Coin (Superposition) */}
+      <section
+        id="concept-superposition"
+        aria-labelledby="superposition-title"
+        className="border-b border-light-outline-variant dark:border-dark-outline-variant"
+      >
+        <div className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+            <div className="lg:col-span-5 space-y-4">
+              <div className="flex items-center gap-3">
+                <span className="w-9 h-9 rounded-full bg-pastel-mint text-on-pastel font-mono text-mono-md flex items-center justify-center shrink-0">
+                  01
+                </span>
+                <span className="font-mono text-mono-sm uppercase tracking-wider text-light-secondary dark:text-pastel-mint">
+                  Qubits &amp; Superposition
+                </span>
+              </div>
+              <h2
+                id="superposition-title"
+                className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface"
+              >
+                Switch vs. Spinning Coin
+              </h2>
+              <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                Your laptop stores every photo and game as{' '}
+                <strong className="text-light-on-surface dark:text-dark-on-surface">bits</strong>—tiny switches that are strictly OFF (0) or ON (1). A{' '}
+                <strong className="text-light-on-surface dark:text-dark-on-surface">qubit</strong> is like a coin spinning on a table: until you slap your hand down to measure it, it holds a blend of both heads and tails.
+              </p>
+              <div className="pt-1">
+                <GlossaryTooltip term="Superposition" label="Superposition?" />
+              </div>
+            </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Classical Light Switch */}
-            <div className="rounded-2xl border border-[#CFE3E2] dark:border-[#233D54] bg-[#F6FBF8] dark:bg-[#0B1826] p-5 flex flex-col justify-between gap-4">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-[#123A57] dark:text-[#EBF5F7]">Normal Computer Bit</span>
-                <span className="font-mono text-[#457B9D] dark:text-[#9CC3D5]">Strictly 0 or 1</span>
+            {/* Open Interactive Stage */}
+            <div className="lg:col-span-7 space-y-6 border-y border-light-outline-variant dark:border-dark-outline-variant py-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-light-outline-variant dark:divide-dark-outline-variant">
+                {/* Classical Switch */}
+                <div className="pb-6 sm:pb-0 sm:pr-6 flex flex-col items-center text-center space-y-4">
+                  <span className="font-mono text-mono-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    Classical Bit
+                  </span>
+                  <button
+                    type="button"
+                    aria-pressed={classicalBit === 1}
+                    onClick={() => setClassicalBit((b) => (b === 0 ? 1 : 0))}
+                    className={`w-24 h-24 rounded-full border-2 flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer ${
+                      classicalBit === 1
+                        ? 'border-pastel-sky bg-light-primary-container dark:bg-pastel-sky text-light-on-primary dark:text-on-pastel'
+                        : 'border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-pastel-sky hover:border-pastel-sky'
+                    }`}
+                  >
+                    <span className="font-mono text-headline-md tabular-nums">{classicalBit}</span>
+                    <span className="font-mono text-mono-sm opacity-80">
+                      {classicalBit === 1 ? 'ON' : 'OFF'}
+                    </span>
+                  </button>
+                  <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    Click to flip 0 ↔ 1
+                  </p>
+                </div>
+
+                {/* Spinning Qubit Coin */}
+                <div className="pt-6 sm:pt-0 sm:pl-6 flex flex-col items-center text-center space-y-4">
+                  <span className="font-mono text-mono-sm uppercase tracking-wider text-light-secondary dark:text-pastel-mint">
+                    Quantum Bit (Qubit)
+                  </span>
+                  <div className="relative w-24 h-24 flex items-center justify-center">
+                    <div
+                      className={`absolute inset-0 rounded-full border-2 border-dashed border-pastel-sky ${
+                        coinState === 'spinning' ? 'animate-spin' : ''
+                      }`}
+                    />
+                    <div
+                      className={`w-20 h-20 rounded-full flex flex-col items-center justify-center shadow-sm transition-colors ${
+                        coinState === 'spinning'
+                          ? 'bg-pastel-mint text-on-pastel'
+                          : lastCoinOutcome === 1
+                          ? 'bg-pastel-lilac text-on-pastel'
+                          : 'bg-pastel-sky text-on-pastel'
+                      }`}
+                    >
+                      <span className="font-mono text-headline-md tabular-nums">
+                        {coinState === 'spinning' ? '0/1' : `|${lastCoinOutcome}⟩`}
+                      </span>
+                      <span className="font-mono text-mono-sm">
+                        {coinState === 'spinning' ? 'SPINNING' : 'CAUGHT'}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleMeasureCoin}
+                      className="min-h-10 px-4 py-1.5 rounded-full bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-md hover:opacity-90 active:scale-95 transition-transform cursor-pointer"
+                    >
+                      Catch Coin
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCoinState('spinning')}
+                      className="min-h-10 px-3 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-md hover:border-pastel-mint transition-colors cursor-pointer"
+                    >
+                      Spin
+                    </button>
+                  </div>
+                </div>
               </div>
 
-              <div className="py-5 rounded-xl bg-white dark:bg-[#0F2030] border border-[#CFE3E2] dark:border-[#233D54] flex flex-col items-center gap-3">
-                <div
-                  className={`w-16 h-16 rounded-2xl flex items-center justify-center font-mono text-2xl font-bold border transition-colors ${
-                    classicalBit === 1
-                      ? 'bg-[#123A57] dark:bg-[#2F6F95] text-white border-[#123A57] dark:border-[#7FD1D8]'
-                      : 'bg-[#F6FBF8] dark:bg-[#142B3E] text-[#123A57] dark:text-[#EBF5F7] border-[#CFE3E2] dark:border-[#233D54]'
-                  }`}
-                >
-                  {classicalBit}
+              {/* Bias & 20-Spin Sample Controls */}
+              <div className="pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <label
+                    htmlFor="basics-coin-slider"
+                    className="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface"
+                  >
+                    Tune |1⟩ Chance:{' '}
+                    <span className="font-bold text-light-secondary dark:text-pastel-mint tabular-nums">
+                      {probOnePct}%
+                    </span>
+                    <span className="ml-2 text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+                      (Seen: {coinStats.zeros} zeros · {coinStats.ones} ones)
+                    </span>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={handleSample20Coins}
+                    className="font-mono text-mono-sm text-light-primary dark:text-pastel-sky hover:underline cursor-pointer"
+                  >
+                    Sample 20 Spins →
+                  </button>
                 </div>
+                <input
+                  id="basics-coin-slider"
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={5}
+                  value={probOnePct}
+                  onChange={(e) => {
+                    setProbOnePct(Number(e.target.value));
+                    setCoinState('spinning');
+                  }}
+                  className="w-full accent-light-secondary dark:accent-pastel-mint cursor-pointer"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Concept 02: Canceling Ripples (Wave Interference) */}
+      <section
+        id="concept-interference"
+        aria-labelledby="interference-title"
+        className="border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/30 dark:bg-dark-surface-container-low/30"
+      >
+        <div className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+            <div className="lg:col-span-5 space-y-4">
+              <div className="flex items-center gap-3">
+                <span className="w-9 h-9 rounded-full bg-pastel-sky text-on-pastel font-mono text-mono-md flex items-center justify-center shrink-0">
+                  02
+                </span>
+                <span className="font-mono text-mono-sm uppercase tracking-wider text-light-secondary dark:text-pastel-sky">
+                  Wave Interference
+                </span>
+              </div>
+              <h2
+                id="interference-title"
+                className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface"
+              >
+                Canceling Ripples
+              </h2>
+              <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                Why is a quantum computer fast? It doesn’t just guess randomly. It choreographs probability waves so{' '}
+                <strong className="text-light-on-surface dark:text-dark-on-surface">
+                  opposite waves cancel wrong answers
+                </strong>{' '}
+                while{' '}
+                <strong className="text-light-on-surface dark:text-dark-on-surface">
+                  aligned waves amplify the right answer
+                </strong>
+                .
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setClassicalBit((b) => (b === 0 ? 1 : 0))}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] hover:bg-[#457B9D] dark:hover:bg-[#3B82AC] text-white text-xs font-semibold transition-colors cursor-pointer"
+                  onClick={() => setPhaseDeg(0)}
+                  className={`px-3 py-1 rounded-full font-mono text-mono-sm cursor-pointer transition-colors ${
+                    phaseDeg === 0
+                      ? 'bg-pastel-sky text-on-pastel'
+                      : 'border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-pastel-sky'
+                  }`}
                 >
-                  {classicalBit === 1 ? (
-                    <ToggleRight className="w-4 h-4" />
-                  ) : (
-                    <ToggleLeft className="w-4 h-4" />
-                  )}
-                  <span>Flip Bit ({classicalBit === 0 ? '0 → 1' : '1 → 0'})</span>
+                  Aligned (0°)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPhaseDeg(90)}
+                  className={`px-3 py-1 rounded-full font-mono text-mono-sm cursor-pointer transition-colors ${
+                    phaseDeg === 90
+                      ? 'bg-pastel-sky text-on-pastel'
+                      : 'border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-pastel-sky'
+                  }`}
+                >
+                  Offset (90°)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPhaseDeg(180)}
+                  className={`px-3 py-1 rounded-full font-mono text-mono-sm cursor-pointer transition-colors ${
+                    phaseDeg === 180
+                      ? 'bg-pastel-coral text-on-pastel'
+                      : 'border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-pastel-coral'
+                  }`}
+                >
+                  Opposite (180°)
                 </button>
               </div>
             </div>
 
-            {/* Spinning Coin Qubit */}
-            <div className="rounded-2xl border border-[#CFE3E2] dark:border-[#233D54] bg-[#F6FBF8] dark:bg-[#0B1826] p-5 space-y-4">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-[#123A57] dark:text-[#EBF5F7]">Quantum Bit (Spinning Coin)</span>
-                <span className="font-mono text-[#457B9D] dark:text-[#9CC3D5]">
-                  {coinState === 'spinning' ? 'Superposition' : `Measured |${lastCoinOutcome}⟩`}
+            {/* Open Oscilloscope Stage */}
+            <div className="lg:col-span-7 space-y-4 border-y border-light-outline-variant dark:border-dark-outline-variant py-6">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Combined Wave Amplitude
+                </span>
+                <span
+                  className={`font-mono text-mono-sm px-3 py-1 rounded-full tabular-nums ${
+                    waveSvgPaths.strength < 20
+                      ? 'bg-pastel-coral text-on-pastel'
+                      : 'bg-pastel-sky text-on-pastel'
+                  }`}
+                >
+                  {waveSvgPaths.strength >= 85
+                    ? `Aligned · ${waveSvgPaths.strength}%`
+                    : waveSvgPaths.strength <= 15
+                    ? `Cancelled · ${waveSvgPaths.strength}%`
+                    : `Partial · ${waveSvgPaths.strength}%`}
                 </span>
               </div>
 
-              <div className="p-4 rounded-xl bg-white dark:bg-[#0F2030] border border-[#CFE3E2] dark:border-[#233D54] space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex items-center gap-3.5">
-                    <div
-                      className={`w-16 h-16 rounded-full border-2 flex flex-col items-center justify-center font-mono transition-colors ${
-                        coinState === 'spinning'
-                          ? 'border-[#C7A66A] dark:border-[#DFBF84] bg-[#A8DADC]/35 dark:bg-[#193A52] text-[#123A57] dark:text-[#EBF5F7]'
-                          : lastCoinOutcome === 1
-                          ? 'border-[#123A57] dark:border-[#7FD1D8] bg-[#123A57] dark:bg-[#2F6F95] text-white'
-                          : 'border-[#457B9D] dark:border-[#7FD1D8] bg-[#F6FBF8] dark:bg-[#142B3E] text-[#123A57] dark:text-[#EBF5F7]'
-                      }`}
-                    >
-                      <span className="text-base font-bold tabular-nums">
-                        {coinState === 'spinning' ? '0/1' : `|${lastCoinOutcome}⟩`}
-                      </span>
-                    </div>
-
-                    <div className="text-xs font-mono tabular-nums space-y-0.5 text-[#457B9D] dark:text-[#9CC3D5]">
-                      <div className="text-[#123A57] dark:text-[#EBF5F7] font-semibold">
-                        0: {100 - probOnePct}% · 1: {probOnePct}%
-                      </div>
-                      <div>
-                        Seen: {coinStats.zeros} zeros, {coinStats.ones} ones
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setCoinState('spinning')}
-                      className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] hover:border-[#C7A66A] dark:hover:border-[#DFBF84] text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
-                    >
-                      <RotateCcw className="w-3.5 h-3.5" />
-                      <span>Spin</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleMeasureCoin}
-                      className="qsb-btn-press inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] hover:bg-[#457B9D] dark:hover:bg-[#3B82AC] text-white text-xs font-bold cursor-pointer"
-                    >
-                      <Zap className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#FFE7A8]" />
-                      <span>Catch</span>
-                    </button>
-                  </div>
-                </div>
-
-                <div className="pt-3 border-t border-[#CFE3E2]/70 dark:border-[#233D54] space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <label htmlFor="basics-coin-slider" className="text-[#123A57] dark:text-[#EBF5F7] font-medium">
-                      Tune 1 Chance: <span className="font-mono tabular-nums">{probOnePct}%</span>
-                    </label>
-                    <button
-                      type="button"
-                      onClick={handleSample20Coins}
-                      className="text-xs font-semibold text-[#123A57] dark:text-[#7FD1D8] hover:text-[#457B9D] cursor-pointer"
-                    >
-                      Sample 20 Spins
-                    </button>
-                  </div>
-                  <input
-                    id="basics-coin-slider"
-                    type="range"
-                    min={0}
-                    max={100}
-                    step={5}
-                    value={probOnePct}
-                    onChange={(e) => {
-                      setProbOnePct(Number(e.target.value));
-                      setCoinState('spinning');
-                    }}
-                    className="w-full accent-[#123A57] dark:accent-[#7FD1D8] cursor-pointer"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        {/* Wave Interference & Twin Coins */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <article className="qsb-glass rounded-[24px] p-6 space-y-4">
-            <div className="space-y-1">
-              <span className="text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">Visual Toy 2</span>
-              <h2 className="font-display text-xl font-bold text-[#123A57] dark:text-[#EBF5F7]">
-                Simple Wave Cancellation
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#F6FBF8] dark:bg-[#0B1826] border border-[#CFE3E2] dark:border-[#233D54]">
-              <button
-                type="button"
-                onClick={() => setWaveMode('constructive')}
-                className={`py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
-                  waveMode === 'constructive'
-                    ? 'bg-white dark:bg-[#152D42] text-[#123A57] dark:text-[#EBF5F7] shadow-2xs border border-[#CFE3E2] dark:border-[#2A4964]'
-                    : 'text-[#457B9D] dark:text-[#9CC3D5]'
-                }`}
+              <svg
+                viewBox="0 0 520 130"
+                className="w-full h-32 overflow-visible"
+                role="img"
+                aria-label="Interactive wave interference oscilloscope"
               >
-                Aligned (Amplify)
-              </button>
-              <button
-                type="button"
-                onClick={() => setWaveMode('destructive')}
-                className={`py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
-                  waveMode === 'destructive'
-                    ? 'bg-white dark:bg-[#152D42] text-[#123A57] dark:text-[#EBF5F7] shadow-2xs border border-[#CFE3E2] dark:border-[#2A4964]'
-                    : 'text-[#457B9D] dark:text-[#9CC3D5]'
-                }`}
-              >
-                Opposite (Cancel)
-              </button>
-            </div>
-
-            <div className="rounded-2xl bg-[#F6FBF8] dark:bg-[#0B1826] border border-[#CFE3E2] dark:border-[#233D54] p-4 space-y-2">
-              <div className="flex items-center justify-between text-[11px] font-mono text-[#457B9D] dark:text-[#9CC3D5]">
-                <span className="inline-flex items-center gap-1">
-                  <Waves className="w-3.5 h-3.5" />
-                  <span>Combined Ripple</span>
-                </span>
-                <span className="text-[#123A57] dark:text-[#EBF5F7] font-semibold">
-                  {waveMode === 'constructive' ? '2× Peak (100%)' : 'Flat Zero (0%)'}
-                </span>
-              </div>
-              <svg viewBox="0 0 340 60" className="w-full h-14 overflow-visible">
-                <line x1="0" y1="30" x2="340" y2="30" className="stroke-[#CFE3E2] dark:stroke-[#233D54]" strokeDasharray="3 3" />
-                <path d={waveSvgPaths.a} fill="none" className="stroke-[#457B9D] dark:stroke-[#9CC3D5]" strokeWidth="2" />
-                <path
-                  d={waveSvgPaths.b}
-                  fill="none"
-                  className={
-                    waveMode === 'constructive'
-                      ? 'stroke-[#123A57] dark:stroke-[#7FD1D8]'
-                      : 'stroke-[#E63946] dark:stroke-[#F26D78]'
-                  }
-                  strokeWidth="2"
-                  strokeDasharray={waveMode === 'constructive' ? undefined : '4 3'}
+                <line
+                  x1="0"
+                  y1="65"
+                  x2="520"
+                  y2="65"
+                  stroke="currentColor"
+                  strokeOpacity="0.2"
+                  strokeDasharray="4 4"
                 />
-              </svg>
-              <svg viewBox="0 0 340 72" className="w-full h-16 overflow-visible pt-1 border-t border-[#CFE3E2] dark:border-[#233D54]">
-                <line x1="0" y1="36" x2="340" y2="36" className="stroke-[#CFE3E2] dark:stroke-[#233D54]" strokeDasharray="3 3" />
+                <path d={waveSvgPaths.a} fill="none" stroke="#CDEBFF" strokeWidth="2" strokeOpacity="0.7" />
+                <path d={waveSvgPaths.b} fill="none" stroke="#DCCBFF" strokeWidth="2" strokeOpacity="0.7" />
                 <path
                   d={waveSvgPaths.sum}
                   fill="none"
-                  className={
-                    waveMode === 'constructive'
-                      ? 'stroke-[#123A57] dark:stroke-[#7FD1D8]'
-                      : 'stroke-[#E63946] dark:stroke-[#F26D78]'
-                  }
-                  strokeWidth="3"
+                  stroke={waveSvgPaths.strength < 20 ? '#FFB3BA' : '#A8DADC'}
+                  strokeWidth="3.5"
                 />
               </svg>
-            </div>
-          </article>
 
-          <article className="qsb-glass rounded-[24px] p-6 space-y-4">
-            <div className="space-y-1">
-              <span className="text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">Visual Toy 3</span>
-              <h2 className="font-display text-xl font-bold text-[#123A57] dark:text-[#EBF5F7]">
-                Pair of Linked Coins
+              <div className="flex items-center gap-4">
+                <label
+                  htmlFor="phase-slider"
+                  className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0"
+                >
+                  Phase Shift
+                </label>
+                <input
+                  id="phase-slider"
+                  type="range"
+                  min={0}
+                  max={180}
+                  value={phaseDeg}
+                  onChange={(e) => setPhaseDeg(Number(e.target.value))}
+                  className="w-full accent-light-secondary dark:accent-pastel-sky cursor-pointer"
+                />
+                <span className="font-mono text-mono-sm w-12 text-right text-light-on-surface dark:text-pastel-sky tabular-nums">
+                  {phaseDeg}°
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Concept 03: Twin Mystery Boxes (Entanglement) */}
+      <section
+        id="concept-entanglement"
+        aria-labelledby="entanglement-title"
+        className="border-b border-light-outline-variant dark:border-dark-outline-variant"
+      >
+        <div className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+            <div className="lg:col-span-5 space-y-4">
+              <div className="flex items-center gap-3">
+                <span className="w-9 h-9 rounded-full bg-pastel-lilac text-on-pastel font-mono text-mono-md flex items-center justify-center shrink-0">
+                  03
+                </span>
+                <span className="font-mono text-mono-sm uppercase tracking-wider text-light-secondary dark:text-pastel-lilac">
+                  Quantum Entanglement
+                </span>
+              </div>
+              <h2
+                id="entanglement-title"
+                className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface"
+              >
+                Twin Mystery Boxes
               </h2>
+              <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                Two qubits can become{' '}
+                <strong className="text-light-on-surface dark:text-dark-on-surface">
+                  entangled
+                </strong>
+                —linked like a pair of magic dice. Even if one box stays in Delhi and the other travels to Mars, opening the left box instantly settles the right box to match.
+              </p>
+
+              {/* Mode toggle */}
+              <div className="inline-flex items-center p-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEntangleMode('entangled');
+                    setPairResult(null);
+                    setPairStats({ matched: 0, total: 0 });
+                  }}
+                  className={`px-3 py-1 rounded-full font-label text-label-md transition-colors cursor-pointer ${
+                    entangleMode === 'entangled'
+                      ? 'bg-pastel-lilac text-on-pastel'
+                      : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'
+                  }`}
+                >
+                  Linked Pair
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEntangleMode('independent');
+                    setPairResult(null);
+                    setPairStats({ matched: 0, total: 0 });
+                  }}
+                  className={`px-3 py-1 rounded-full font-label text-label-md transition-colors cursor-pointer ${
+                    entangleMode === 'independent'
+                      ? 'bg-pastel-lilac text-on-pastel'
+                      : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'
+                  }`}
+                >
+                  Separate Coins
+                </button>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={handleOpenPair}
+                  className="min-h-10 px-5 py-2 rounded-full bg-pastel-lilac text-on-pastel font-label text-label-md hover:opacity-90 active:scale-95 transition-transform cursor-pointer"
+                >
+                  Open Left Box
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPairResult(null)}
+                  className="min-h-10 px-4 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-md hover:border-pastel-lilac transition-colors cursor-pointer"
+                >
+                  Reset Pair
+                </button>
+                <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+                  {pairStats.total > 0 ? `Matched ${pairStats.matched}/${pairStats.total}` : 'Click to test'}
+                </span>
+              </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#F6FBF8] dark:bg-[#0B1826] border border-[#CFE3E2] dark:border-[#233D54]">
-              <button
-                type="button"
-                onClick={() => {
-                  setEntangleMode('entangled');
-                  setPairResult(null);
-                  setPairStats({ matched: 0, total: 0 });
-                }}
-                className={`py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
-                  entangleMode === 'entangled'
-                    ? 'bg-white dark:bg-[#152D42] text-[#123A57] dark:text-[#EBF5F7] shadow-2xs border border-[#CFE3E2] dark:border-[#2A4964]'
-                    : 'text-[#457B9D] dark:text-[#9CC3D5]'
-                }`}
-              >
-                Linked Pair
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setEntangleMode('independent');
-                  setPairResult(null);
-                  setPairStats({ matched: 0, total: 0 });
-                }}
-                className={`py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
-                  entangleMode === 'independent'
-                    ? 'bg-white dark:bg-[#152D42] text-[#123A57] dark:text-[#EBF5F7] shadow-2xs border border-[#CFE3E2] dark:border-[#2A4964]'
-                    : 'text-[#457B9D] dark:text-[#9CC3D5]'
-                }`}
-              >
-                Separate Coins
-              </button>
-            </div>
-
-            <div className="rounded-2xl bg-[#F6FBF8] dark:bg-[#0B1826] border border-[#CFE3E2] dark:border-[#233D54] p-4 space-y-4">
-              <div className="grid grid-cols-3 items-center gap-2 text-center">
-                <div className="p-3 rounded-xl bg-white dark:bg-[#0F2030] border border-[#CFE3E2] dark:border-[#233D54]">
-                  <div className="text-[11px] font-mono text-[#457B9D] dark:text-[#9CC3D5]">Coin A</div>
-                  <div className="text-2xl font-mono font-bold text-[#123A57] dark:text-[#EBF5F7] tabular-nums">
+            {/* Open Twin Boxes Stage */}
+            <div className="lg:col-span-7 border-y border-light-outline-variant dark:border-dark-outline-variant py-6">
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div className="flex flex-col items-center space-y-2">
+                  <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    Box A · Lab
+                  </span>
+                  <div className="w-28 h-28 rounded-xl border-2 border-pastel-lilac bg-light-surface-container-low dark:bg-dark-surface-container flex items-center justify-center font-mono text-headline-lg text-light-on-surface dark:text-pastel-lilac tabular-nums">
                     {pairResult ? pairResult.a : '?'}
                   </div>
                 </div>
-                <div className="flex flex-col items-center gap-1">
-                  <Link2
-                    className={`w-5 h-5 ${
-                      entangleMode === 'entangled' ? 'text-[#C7A66A] dark:text-[#DFBF84]' : 'text-[#CFE3E2] dark:text-[#2A4964]'
+
+                <div className="flex-1 flex flex-col items-center gap-1 px-2">
+                  <span className="font-mono text-mono-sm text-light-secondary dark:text-pastel-lilac">
+                    {entangleMode === 'entangled' ? 'Entangled Pair' : 'Independent Coins'}
+                  </span>
+                  <div
+                    className={`w-full border-t-2 ${
+                      entangleMode === 'entangled'
+                        ? 'border-dashed border-pastel-lilac'
+                        : 'border-dotted border-light-outline-variant dark:border-dark-outline-variant'
                     }`}
                   />
-                  <span className="text-[10px] font-mono text-[#457B9D] dark:text-[#9CC3D5]">
-                    {entangleMode === 'entangled' ? 'Linked' : 'Independent'}
+                  <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    {entangleMode === 'entangled' ? 'Instant Correlation' : 'Random Chance (~50%)'}
                   </span>
                 </div>
-                <div className="p-3 rounded-xl bg-white dark:bg-[#0F2030] border border-[#CFE3E2] dark:border-[#233D54]">
-                  <div className="text-[11px] font-mono text-[#457B9D] dark:text-[#9CC3D5]">Coin B</div>
-                  <div className="text-2xl font-mono font-bold text-[#123A57] dark:text-[#EBF5F7] tabular-nums">
+
+                <div className="flex flex-col items-center space-y-2">
+                  <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    Box B · Partner
+                  </span>
+                  <div className="w-28 h-28 rounded-xl border-2 border-pastel-lilac bg-light-surface-container-low dark:bg-dark-surface-container flex items-center justify-center font-mono text-headline-lg text-light-on-surface dark:text-pastel-lilac tabular-nums">
                     {pairResult ? pairResult.b : '?'}
                   </div>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
-              <div className="flex items-center justify-between gap-2">
-                <button
-                  type="button"
-                  onClick={handleOpenPair}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] hover:bg-[#457B9D] dark:hover:bg-[#3B82AC] text-white text-xs font-semibold cursor-pointer"
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#FFE7A8]" />
-                  <span>Open Pair</span>
-                </button>
-                <span className="text-xs font-mono tabular-nums text-[#457B9D] dark:text-[#9CC3D5]">
-                  {pairStats.total > 0
-                    ? `Matched ${pairStats.matched}/${pairStats.total}`
-                    : 'Click to sample'}
+      {/* 5. Mini 1-Wire Circuit Tryout */}
+      <section className="border-b border-light-outline-variant dark:border-dark-outline-variant">
+        <div className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-10 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="flex items-center gap-3">
+              <span className="w-9 h-9 rounded-full bg-pastel-peach text-on-pastel font-mono text-mono-md flex items-center justify-center shrink-0">
+                04
+              </span>
+              <div>
+                <span className="font-mono text-mono-sm uppercase tracking-wider text-light-secondary dark:text-pastel-peach">
+                  First Wire Tryout
                 </span>
+                <h2 className="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">
+                  Your First Single-Wire Circuit
+                </h2>
               </div>
             </div>
-          </article>
-        </div>
-
-        {/* Visual Toy 4: Mini 1-Wire Tryout */}
-        <article className="qsb-glass rounded-[24px] p-6 sm:p-8 space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <span className="text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5]">Visual Toy 4</span>
-              <h2 className="font-display text-xl font-bold text-[#123A57] dark:text-[#EBF5F7]">
-                Your First Single-Wire Circuit
-              </h2>
-            </div>
-            <span className="text-xs font-mono text-[#457B9D] dark:text-[#9CC3D5] tabular-nums">
+            <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-pastel-mint tabular-nums">
               0 = {miniOutcomeProbs.p0}% · 1 = {miniOutcomeProbs.p1}%
               {miniSample !== null ? ` · Measured |${miniSample}⟩` : ''}
             </span>
@@ -598,7 +728,7 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
                   setMiniGates((p) => [...p, 'H']);
                   setMiniSample(null);
                 }}
-                className="px-3.5 py-2 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0F2030] hover:border-[#457B9D] dark:hover:border-[#7FD1D8] disabled:opacity-45 text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
+                className="px-4 py-2 rounded-full bg-pastel-mint text-on-pastel disabled:opacity-45 font-label text-label-md hover:opacity-90 cursor-pointer"
               >
                 + Spin (H)
               </button>
@@ -609,7 +739,7 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
                   setMiniGates((p) => [...p, 'X']);
                   setMiniSample(null);
                 }}
-                className="px-3.5 py-2 rounded-xl border border-[#CFE3E2] dark:border-[#233D54] bg-white dark:bg-[#0F2030] hover:border-[#457B9D] dark:hover:border-[#7FD1D8] disabled:opacity-45 text-xs font-semibold text-[#123A57] dark:text-[#EBF5F7] cursor-pointer"
+                className="px-4 py-2 rounded-full bg-pastel-coral text-on-pastel disabled:opacity-45 font-label text-label-md hover:opacity-90 cursor-pointer"
               >
                 + Flip (X)
               </button>
@@ -619,7 +749,7 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
                   setMiniGates([]);
                   setMiniSample(null);
                 }}
-                className="px-3 py-2 rounded-xl text-xs font-semibold text-[#457B9D] dark:text-[#9CC3D5] hover:text-[#E63946] dark:hover:text-[#F26D78] cursor-pointer"
+                className="px-3.5 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-pastel-coral cursor-pointer transition-colors"
               >
                 Clear
               </button>
@@ -630,30 +760,30 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
               onClick={() =>
                 setMiniSample(Math.random() * 100 < miniOutcomeProbs.p1 ? 1 : 0)
               }
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#123A57] dark:bg-[#2F6F95] hover:bg-[#457B9D] dark:hover:bg-[#3B82AC] text-white text-xs font-semibold cursor-pointer"
+              className="min-h-10 inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-light-primary-container dark:bg-pastel-butter text-light-on-primary dark:text-on-pastel font-label text-label-md hover:opacity-90 active:scale-95 transition-transform cursor-pointer"
             >
-              <Zap className="w-3.5 h-3.5 text-[#C7A66A] dark:text-[#FFE7A8]" />
+              <Zap className="w-3.5 h-3.5" />
               <span>Measure Wire</span>
             </button>
           </div>
 
-          <div className="rounded-2xl bg-[#F6FBF8] dark:bg-[#0B1826] border border-[#CFE3E2] dark:border-[#233D54] p-4 flex items-center gap-3 overflow-x-auto">
-            <span className="font-mono text-xs px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#0F2030] border border-[#CFE3E2] dark:border-[#233D54] text-[#123A57] dark:text-[#EBF5F7] shrink-0">
+          <div className="border-y border-light-outline-variant dark:border-dark-outline-variant py-5 flex items-center gap-3 overflow-x-auto">
+            <span className="font-mono text-mono-sm px-3 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface shrink-0">
               |0⟩
             </span>
-            <div className="relative flex-1 min-w-[210px] flex items-center gap-3">
-              <div className="absolute inset-x-0 top-1/2 h-px bg-[#CFE3E2] dark:bg-[#233D54]" />
+            <div className="relative flex-1 min-w-[220px] flex items-center gap-4">
+              <div className="absolute inset-x-0 top-1/2 h-px bg-light-outline-variant dark:bg-dark-outline-variant" />
               {[0, 1, 2].map((idx) => {
                 const g = miniGates[idx];
                 return (
                   <div
                     key={idx}
-                    className={`relative z-10 w-14 h-12 rounded-xl border flex items-center justify-center font-mono text-sm font-bold shrink-0 ${
+                    className={`relative z-10 w-14 h-12 rounded-xl border flex items-center justify-center font-mono text-mono-md font-bold shrink-0 ${
                       g === 'H'
-                        ? 'bg-[#A8DADC]/50 dark:bg-[#193A52] border-[#457B9D]/40 dark:border-[#7FD1D8] text-[#123A57] dark:text-[#EBF5F7]'
+                        ? 'bg-pastel-mint border-pastel-mint text-on-pastel'
                         : g === 'X'
-                        ? 'bg-[#123A57] dark:bg-[#2F6F95] border-[#123A57] dark:border-[#7FD1D8] text-white'
-                        : 'bg-white dark:bg-[#0F2030] border-[#CFE3E2] dark:border-[#233D54] text-[#CFE3E2] dark:text-[#396280]'
+                        ? 'bg-pastel-coral border-pastel-coral text-on-pastel'
+                        : 'bg-light-surface dark:bg-dark-surface border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant/60 dark:text-dark-on-surface-variant/60'
                     }`}
                   >
                     {g || `t${idx + 1}`}
@@ -662,116 +792,137 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
               })}
             </div>
           </div>
-        </article>
+        </div>
+      </section>
 
-        {/* Quick 3-Question Check + Enter Level 1 */}
-        <article className="qsb-glass rounded-[24px] p-6 sm:p-8 space-y-6">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-xl font-bold text-[#123A57] dark:text-[#EBF5F7]">
-              Quick 3-Question Check
-            </h2>
-            <span className="text-xs font-mono font-semibold text-[#457B9D] dark:text-[#9CC3D5] tabular-nums">
-              {quizCorrectCount}/{BEGINNER_QUIZ.length} Correct
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            {BEGINNER_QUIZ.map((q) => {
-              const selectedIdx = quizAnswers[q.id];
-              const chosen = selectedIdx !== undefined ? q.options[selectedIdx] : null;
-              return (
-                <div
-                  key={q.id}
-                  className="rounded-2xl bg-[#F6FBF8] dark:bg-[#0B1826] border border-[#CFE3E2] dark:border-[#233D54] p-4 flex flex-col justify-between gap-3"
-                >
-                  <div className="space-y-2.5">
-                    <h3 className="text-xs font-bold text-[#123A57] dark:text-[#EBF5F7] leading-snug">
-                      {q.prompt}
-                    </h3>
-                    <div className="space-y-1.5">
-                      {q.options.map((opt, idx) => (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() =>
-                            setQuizAnswers((prev) => ({ ...prev, [q.id]: idx }))
-                          }
-                          className={`w-full text-left p-2.5 rounded-xl border text-xs transition-colors cursor-pointer ${
-                            selectedIdx === idx
-                              ? opt.isCorrect
-                                ? 'bg-[#A8DADC]/35 dark:bg-[#193A52] border-[#457B9D] dark:border-[#7FD1D8] text-[#123A57] dark:text-[#EBF5F7] font-semibold'
-                                : 'bg-[#FFF5F5] dark:bg-[#3A1B20] border-[#E63946]/45 text-[#123A57] dark:text-[#FFE3E6]'
-                              : 'bg-white dark:bg-[#0F2030] border-[#CFE3E2] dark:border-[#233D54] hover:border-[#457B9D] dark:hover:border-[#7FD1D8] text-[#457B9D] dark:text-[#9CC3D5]'
-                          }`}
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {chosen && (
-                    <div className="flex items-start gap-1.5 text-xs text-[#123A57] dark:text-[#EBF5F7] pt-2 border-t border-[#CFE3E2] dark:border-[#233D54]">
-                      {chosen.isCorrect ? (
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#457B9D] dark:text-[#7FD1D8] shrink-0 mt-0.5" />
-                      ) : (
-                        <HelpCircle className="w-3.5 h-3.5 text-[#E63946] dark:text-[#F26D78] shrink-0 mt-0.5" />
-                      )}
-                      <span>{chosen.feedback}</span>
-                    </div>
-                  )}
+      {/* 6. Quick Check & Next Step Strip */}
+      <section
+        id="concept-check"
+        aria-labelledby="check-title"
+        className="bg-light-surface-container-low/40 dark:bg-dark-surface-container-low/40"
+      >
+        <div className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+            <div className="lg:col-span-7 space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="inline-flex items-center gap-2">
+                  <span className="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-pastel-butter text-on-pastel">
+                    QUICK CHECK
+                  </span>
+                  <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    3 Questions
+                  </span>
                 </div>
-              );
-            })}
-          </div>
+                <span className="font-mono text-mono-sm text-light-secondary dark:text-pastel-mint tabular-nums">
+                  {quizCorrectCount}/{BEGINNER_QUIZ.length} Correct
+                </span>
+              </div>
 
-          <div className="rounded-2xl bg-[#123A57] dark:bg-[#132C42] border border-transparent dark:border-[#2A4964] text-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <h3 className="font-display text-lg font-bold">
-                Ready for Level 1 and Guided Lessons?
-              </h3>
-              <p className="text-xs text-[#A8DADC] dark:text-[#9CC3D5]">
-                Continue to the connected Level 0–8 learning map or jump directly into Circuit Studio.
-              </p>
+              <div className="space-y-6">
+                {BEGINNER_QUIZ.map((q) => {
+                  const selectedIdx = quizAnswers[q.id];
+                  const chosen = selectedIdx !== undefined ? q.options[selectedIdx] : null;
+                  return (
+                    <div key={q.id} className="space-y-3">
+                      <h2
+                        id={q.id === 1 ? 'check-title' : undefined}
+                        className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface"
+                      >
+                        {q.prompt}
+                      </h2>
+                      <div className="divide-y divide-light-outline-variant dark:divide-dark-outline-variant border-y border-light-outline-variant dark:border-dark-outline-variant">
+                        {q.options.map((opt, idx) => {
+                          const isSelected = selectedIdx === idx;
+                          const letter = ['A', 'B', 'C'][idx];
+                          return (
+                            <button
+                              key={idx}
+                              type="button"
+                              onClick={() =>
+                                setQuizAnswers((prev) => ({ ...prev, [q.id]: idx }))
+                              }
+                              className={`w-full text-left py-3 px-3 flex items-center justify-between gap-3 transition-colors cursor-pointer ${
+                                isSelected
+                                  ? opt.isCorrect
+                                    ? 'bg-pastel-mint/20 dark:bg-pastel-mint/15 text-light-on-surface dark:text-pastel-mint font-semibold'
+                                    : 'bg-pastel-coral/20 dark:bg-pastel-coral/15 text-light-on-surface dark:text-pastel-coral'
+                                  : 'hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface'
+                              }`}
+                            >
+                              <span className="font-body text-body-md">{opt.label}</span>
+                              <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                                {letter}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {chosen && (
+                        <div className="flex items-start gap-2 font-body text-body-sm text-light-primary dark:text-pastel-mint">
+                          {chosen.isCorrect ? (
+                            <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-light-primary dark:text-pastel-mint" />
+                          ) : (
+                            <HelpCircle className="w-4 h-4 shrink-0 mt-0.5 text-light-error dark:text-pastel-coral" />
+                          )}
+                          <span>{chosen.feedback}</span>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
-            <div className="flex flex-wrap items-center gap-2.5">
-              <a
-                href="/learn"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate('/learn');
-                }}
-                className="qsb-btn-press inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white hover:bg-[#F6FBF8] text-[#123A57] text-xs font-bold cursor-pointer"
-              >
-                <BookOpen className="w-3.5 h-3.5" />
-                <span>Enter Level 1</span>
-              </a>
-              <a
-                href="/studio"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onAdvanceToLevel2();
-                }}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-white/25 hover:bg-white/10 text-white text-xs font-semibold cursor-pointer"
-              >
-                <Cpu className="w-3.5 h-3.5" />
-                <span>Open Studio</span>
-              </a>
-              <a
-                href="/labs"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onStartLab1();
-                }}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#C7A66A]/60 hover:bg-[#C7A66A]/15 text-white text-xs font-semibold cursor-pointer"
-              >
-                <span>Start Lab 1</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#C7A66A]" />
-              </a>
+
+            <div className="lg:col-span-5 lg:border-l lg:border-light-outline-variant lg:dark:border-dark-outline-variant lg:pl-8 space-y-4">
+              <span className="font-mono text-mono-sm uppercase tracking-wider text-light-secondary dark:text-pastel-peach">
+                Ready for Level 1?
+              </span>
+              <h3 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
+                Take your intuition into the live simulator
+              </h3>
+              <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-balance">
+                Continue to the Video Masterclass to watch Level 1–8 lessons, jump into Circuit Studio to drag your first Hadamard gate, or verify Lab 1.
+              </p>
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <a
+                  href="/learn"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/learn');
+                  }}
+                  className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-lg hover:opacity-90 active:scale-95 transition-transform cursor-pointer"
+                >
+                  <BookOpen className="w-4 h-4" />
+                  <span>Enter Level 1</span>
+                  <ArrowRight className="w-4 h-4" />
+                </a>
+                <a
+                  href="/studio"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onAdvanceToLevel2();
+                  }}
+                  className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-lg hover:border-pastel-sky transition-colors cursor-pointer"
+                >
+                  <Cpu className="w-4 h-4" />
+                  <span>Open Circuit Studio</span>
+                </a>
+                <a
+                  href="/labs"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onStartLab1();
+                  }}
+                  className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-pastel-butter/80 text-light-on-surface dark:text-pastel-butter font-label text-label-md hover:bg-pastel-butter/15 transition-colors cursor-pointer"
+                >
+                  <span>Start Lab 1</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </a>
+              </div>
             </div>
           </div>
-        </article>
-      </div>
-    </PageShell>
+        </div>
+      </section>
+    </div>
   );
 };
