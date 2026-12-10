@@ -748,11 +748,7 @@ export default function App({ initialPath }: AppProps = {}) {
       : null;
 
   return (
-    <div
-      className={`bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface flex flex-col font-body antialiased transition-colors duration-200 ${
-        isStudioRoute ? 'min-h-screen lg:h-screen lg:overflow-hidden' : 'min-h-screen'
-      }`}
-    >
+    <div className="min-h-screen bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface flex flex-col font-body antialiased transition-colors duration-200">
       {/* Accessible Skip Links for keyboard and screen reader users */}
       <div className="sr-only focus-within:not-sr-only focus-within:fixed focus-within:top-2 focus-within:left-2 focus-within:z-50 focus-within:flex focus-within:gap-2">
         <a
@@ -794,9 +790,7 @@ export default function App({ initialPath }: AppProps = {}) {
       <main
         id="main-workspace"
         tabIndex={-1}
-        className={`outline-none ${
-          isStudioRoute ? 'flex-1 min-h-0 overflow-hidden' : 'flex-1'
-        }`}
+        className="flex-1 outline-none"
       >
         {activeRoute.id === 'home' && (() => {
           const isReturningUser =

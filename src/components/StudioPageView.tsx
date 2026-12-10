@@ -1032,7 +1032,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
   const phaseGates = WORKBENCH_GATES.filter((g) => ['Y', 'Z', 'S', 'T'].includes(g.type));
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 pb-16 lg:pb-0 relative">
+    <div className="flex flex-col flex-1 pb-16 lg:pb-10 relative">
       {/* Subtle Pastel Milestone Confetti strictly on Lab pass */}
       <MilestoneConfetti
         triggerKey={justPassedLabKey}
@@ -1044,7 +1044,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
         aria-label="Studio controls"
         className="border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/40 dark:bg-dark-surface-container-low/40 relative z-20"
       >
-        <div className="max-w-[1440px] mx-auto px-gutter-md sm:px-gutter-lg py-3 flex flex-wrap items-center justify-between gap-gutter-md">
+        <div className="max-w-[1440px] mx-auto px-gutter-md sm:px-gutter-lg py-2.5 flex flex-wrap items-center justify-between gap-gutter-sm">
           {/* Left: Session Title + Saved Badge + Breadcrumb */}
           <div className="flex flex-wrap items-center gap-gutter-sm min-w-0">
             <span className="w-2.5 h-2.5 rounded-full bg-pastel-mint shrink-0" />
@@ -1411,8 +1411,8 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
         className="hidden lg:grid lg:grid-cols-12 lg:divide-x divide-light-outline-variant dark:divide-dark-outline-variant border-b border-light-outline-variant dark:border-dark-outline-variant max-w-[1440px] w-full mx-auto"
       >
         {/* LEFT RAIL (2 cols): Core Gate Palette + Phase Dropdown + Active Description */}
-        <aside className="lg:col-span-2 p-gutter-md lg:p-gutter-lg space-y-gutter-lg">
-          <div className="space-y-gutter-sm">
+        <aside className="lg:col-span-2 p-4 space-y-4">
+          <div className="space-y-2">
             <h2 className="font-mono text-mono-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
               Core Gates
             </h2>
@@ -1478,7 +1478,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
         </aside>
 
         {/* CENTER CANVAS (7 cols): Interactive Quantum Wires & Step Scrubber */}
-        <div className="lg:col-span-7 p-gutter-md lg:p-gutter-lg space-y-gutter-md flex flex-col">
+        <div className="lg:col-span-7 p-4 lg:py-4 lg:px-5 space-y-3 flex flex-col">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
@@ -1582,7 +1582,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
         </div>
 
         {/* RIGHT RAIL (3 cols): What to Notice + Circuit Stats + Qubit Readout */}
-        <aside className="lg:col-span-3 p-gutter-md lg:p-gutter-lg space-y-gutter-lg">
+        <aside className="lg:col-span-3 p-4 space-y-3.5">
           {/* Plain-English Interpretation */}
           <div className="space-y-2">
             <div className="flex items-center gap-2">
@@ -1637,40 +1637,40 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
           </div>
 
           {/* 2x2 Hairline Metric Strip */}
-          <div className="pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant space-y-gutter-sm">
+          <div className="pt-3 border-t border-light-outline-variant dark:border-dark-outline-variant space-y-2">
             <div className="font-mono text-mono-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
               This Circuit
             </div>
             <div className="grid grid-cols-2 divide-x divide-y divide-light-outline-variant dark:divide-dark-outline-variant border border-light-outline-variant dark:border-dark-outline-variant rounded-md">
-              <div className="p-3">
+              <div className="px-3 py-2">
                 <div className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
                   QUBITS
                 </div>
-                <div className="font-headline text-headline-md text-light-on-surface dark:text-pastel-mint tabular-nums">
+                <div className="font-headline text-title-md text-light-on-surface dark:text-pastel-mint tabular-nums">
                   {numQubits}
                 </div>
               </div>
-              <div className="p-3">
+              <div className="px-3 py-2">
                 <div className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
                   GATES
                 </div>
-                <div className="font-headline text-headline-md text-light-on-surface dark:text-pastel-sky tabular-nums">
+                <div className="font-headline text-title-md text-light-on-surface dark:text-pastel-sky tabular-nums">
                   {circuitStats.totalGates}
                 </div>
               </div>
-              <div className="p-3">
+              <div className="px-3 py-2">
                 <div className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
                   DEPTH
                 </div>
-                <div className="font-headline text-headline-md text-light-on-surface dark:text-pastel-butter tabular-nums">
+                <div className="font-headline text-title-md text-light-on-surface dark:text-pastel-butter tabular-nums">
                   {circuitStats.depth}
                 </div>
               </div>
-              <div className="p-3">
+              <div className="px-3 py-2">
                 <div className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
                   MEASURED
                 </div>
-                <div className="font-headline text-headline-md text-light-on-surface dark:text-pastel-lilac tabular-nums">
+                <div className="font-headline text-title-md text-light-on-surface dark:text-pastel-lilac tabular-nums">
                   {circuitStats.measuredCount}
                 </div>
               </div>
@@ -1709,7 +1709,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
         className="hidden lg:grid lg:grid-cols-12 lg:divide-x divide-light-outline-variant dark:divide-dark-outline-variant max-w-[1440px] w-full mx-auto"
       >
         {/* LEFT HALF: Probabilities, Bloch Sphere, Coin/Shots, State Vector */}
-        <div className="lg:col-span-6 p-gutter-lg sm:p-gutter-xl space-y-gutter-lg">
+        <div className="lg:col-span-6 p-4 lg:py-4 lg:px-6 space-y-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <InspectorTabs activeTab={inspectorTab} onSelectTab={setInspectorTab} />
             <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
@@ -1775,7 +1775,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
         </div>
 
         {/* RIGHT HALF: Live Code Export (OpenQASM 2.0 / Qiskit Python) */}
-        <div className="lg:col-span-6 p-gutter-lg sm:p-gutter-xl space-y-gutter-md">
+        <div className="lg:col-span-6 p-4 lg:py-4 lg:px-6 space-y-3.5">
           <div className="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant dark:border-dark-outline-variant pb-2">
             <div className="flex items-center gap-gutter-md" role="tablist" aria-label="Code export formats">
               <button

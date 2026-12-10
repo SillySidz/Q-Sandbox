@@ -123,7 +123,7 @@ export const ProbabilityBars: React.FC<ProbabilityBarsProps> = ({
         </div>
       )}
 
-      <div className="space-y-3 max-h-[260px] overflow-y-auto pr-1">
+      <div className="space-y-2.5 pr-1">
         {probabilities.map((item, idx) => {
           const pct = Math.round(item.probability * 1000) / 10;
           const shotCount = shotResults?.counts[item.label] ?? null;

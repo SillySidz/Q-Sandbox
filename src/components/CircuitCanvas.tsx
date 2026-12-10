@@ -275,8 +275,8 @@ export const CircuitCanvas: React.FC<CircuitCanvasProps> = ({
   const hasAnyGates = grid.some((row) => row.some((cell) => cell !== null));
 
   return (
-    <div className="border-y border-light-outline-variant dark:border-dark-outline-variant py-4 overflow-x-auto flex-1 flex flex-col justify-center">
-      <div className="min-w-[540px] space-y-3 relative">
+    <div className="border-y border-light-outline-variant dark:border-dark-outline-variant py-2.5 overflow-x-auto flex-1 flex flex-col justify-center">
+      <div className="min-w-[540px] space-y-2 relative">
         {/* Step Time Axis */}
         <div className="grid grid-cols-[60px_repeat(8,minmax(40px,1fr))_48px] items-center gap-2 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
           <span className="pl-1">Wires</span>
