@@ -121,14 +121,17 @@ export const Hero: React.FC<HeroProps> = ({
       <div className="relative max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-12 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
         {/* Left Column: Bold Editorial Headline + Quick Tags + 2 CTAs */}
         <div className="lg:col-span-6 space-y-gutter-lg">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-pastel-butter text-on-pastel">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="font-mono text-mono-sm uppercase tracking-wider text-light-tertiary dark:text-pastel-butter">
               00 · FIRST CONTACT
+            </span>
+            <span aria-hidden="true" className="text-light-outline dark:text-dark-outline">
+              ·
             </span>
             <button
               type="button"
               onClick={onOpenLevelSelector}
-              className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-light-outline-variant dark:border-dark-outline-variant hover:border-pastel-butter text-light-on-surface dark:text-dark-on-surface transition-colors duration-state-change cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pastel-butter"
+              className="inline-flex items-center gap-1.5 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-pastel-butter underline decoration-dotted underline-offset-4 transition-colors duration-state-change cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pastel-butter rounded-sm"
             >
               <SlidersHorizontal className="w-3.5 h-3.5 text-light-tertiary dark:text-pastel-butter" />
               <span className="font-label text-label-md">
@@ -150,15 +153,21 @@ export const Hero: React.FC<HeroProps> = ({
             No physics, maths or coding required — begin with visuals, then build real circuits.
           </p>
 
-          {/* Pastel Topic Quick-Tags */}
-          <div className="flex flex-wrap items-center gap-gutter-sm">
-            <span className="font-mono text-mono-sm px-2.5 py-1 rounded-full bg-pastel-mint text-on-pastel">
+          {/* Pastel Topic Keywords (Unboxed Editorial Line) */}
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-mono-sm">
+            <span className="text-light-secondary dark:text-pastel-mint font-semibold">
               Class 8–12 Friendly
             </span>
-            <span className="font-mono text-mono-sm px-2.5 py-1 rounded-full bg-pastel-sky text-on-pastel">
+            <span aria-hidden="true" className="text-light-outline dark:text-dark-outline">
+              ·
+            </span>
+            <span className="text-light-secondary dark:text-pastel-sky font-semibold">
               Live 3D Bloch Sphere
             </span>
-            <span className="font-mono text-mono-sm px-2.5 py-1 rounded-full bg-pastel-lilac text-on-pastel">
+            <span aria-hidden="true" className="text-light-outline dark:text-dark-outline">
+              ·
+            </span>
+            <span className="text-light-secondary dark:text-pastel-lilac font-semibold">
               100% Browser-Based
             </span>
           </div>
@@ -174,7 +183,7 @@ export const Hero: React.FC<HeroProps> = ({
                   onStartBasics();
                 }
               }}
-              className="min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pastel-mint whitespace-nowrap cursor-pointer"
+              className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pastel-mint whitespace-nowrap cursor-pointer"
             >
               <Compass className="w-4 h-4" />
               <span className="font-label text-label-lg">
@@ -189,7 +198,7 @@ export const Hero: React.FC<HeroProps> = ({
                 e.preventDefault();
                 onOpenStudio();
               }}
-              className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-pastel-lilac active:scale-95 transition-transform duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pastel-lilac whitespace-nowrap cursor-pointer"
+              className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-pastel-lilac active:scale-95 transition-transform duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pastel-lilac whitespace-nowrap cursor-pointer"
             >
               <Cpu className="w-4 h-4 text-light-secondary dark:text-pastel-lilac" />
               <span className="font-label text-label-lg">I already know the basics</span>
@@ -210,14 +219,14 @@ export const Hero: React.FC<HeroProps> = ({
               </span>
             </div>
 
-            <div className="inline-flex items-center p-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+            <div className="inline-flex items-center p-1 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
               <button
                 type="button"
                 onClick={() => {
                   setUserInteracted(true);
                   setVisualStage('coin');
                 }}
-                className={`px-3 py-1 rounded-full font-label text-label-md transition-colors duration-state-change cursor-pointer ${
+                className={`px-3 py-1 rounded-md font-label text-label-md transition-colors duration-state-change cursor-pointer ${
                   visualStage === 'coin'
                     ? 'bg-pastel-sky text-on-pastel'
                     : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'
@@ -231,7 +240,7 @@ export const Hero: React.FC<HeroProps> = ({
                   setUserInteracted(true);
                   setVisualStage('bloch');
                 }}
-                className={`px-3 py-1 rounded-full font-label text-label-md transition-colors duration-state-change cursor-pointer ${
+                className={`px-3 py-1 rounded-md font-label text-label-md transition-colors duration-state-change cursor-pointer ${
                   visualStage === 'bloch'
                     ? 'bg-pastel-sky text-on-pastel'
                     : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'
@@ -389,35 +398,35 @@ export const Hero: React.FC<HeroProps> = ({
                   <button
                     type="button"
                     onClick={() => handleHeroGate('H')}
-                    className="px-2.5 py-1 rounded-full bg-pastel-mint text-on-pastel font-mono text-mono-sm hover:opacity-90 active:scale-95 transition-transform cursor-pointer"
+                    className="px-2.5 py-1 rounded-md bg-pastel-mint text-on-pastel font-mono text-mono-sm hover:opacity-90 active:scale-95 transition-transform cursor-pointer"
                   >
                     H
                   </button>
                   <button
                     type="button"
                     onClick={() => handleHeroGate('X')}
-                    className="px-2.5 py-1 rounded-full bg-pastel-coral text-on-pastel font-mono text-mono-sm hover:opacity-90 active:scale-95 transition-transform cursor-pointer"
+                    className="px-2.5 py-1 rounded-md bg-pastel-coral text-on-pastel font-mono text-mono-sm hover:opacity-90 active:scale-95 transition-transform cursor-pointer"
                   >
                     X
                   </button>
                   <button
                     type="button"
                     onClick={() => handleHeroGate('Z')}
-                    className="px-2.5 py-1 rounded-full bg-pastel-lilac text-on-pastel font-mono text-mono-sm hover:opacity-90 active:scale-95 transition-transform cursor-pointer"
+                    className="px-2.5 py-1 rounded-md bg-pastel-lilac text-on-pastel font-mono text-mono-sm hover:opacity-90 active:scale-95 transition-transform cursor-pointer"
                   >
                     Z
                   </button>
                   <button
                     type="button"
                     onClick={() => handleHeroGate('M')}
-                    className="px-2.5 py-1 rounded-full bg-pastel-butter text-on-pastel font-mono text-mono-sm hover:opacity-90 active:scale-95 transition-transform cursor-pointer"
+                    className="px-2.5 py-1 rounded-md bg-pastel-butter text-on-pastel font-mono text-mono-sm hover:opacity-90 active:scale-95 transition-transform cursor-pointer"
                   >
                     Measure
                   </button>
                   <button
                     type="button"
                     onClick={() => handleHeroGate('R')}
-                    className="px-2.5 py-1 rounded-full text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm hover:border-pastel-sky cursor-pointer transition-colors"
+                    className="px-2.5 py-1 rounded-md text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm hover:border-pastel-sky cursor-pointer transition-colors"
                   >
                     Reset
                   </button>
@@ -434,7 +443,7 @@ export const Hero: React.FC<HeroProps> = ({
             <span className="font-mono text-mono-md text-light-on-surface dark:text-pastel-lilac">
               |11⟩ {probReadout.p11}
             </span>
-            <span className="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-pastel-butter text-on-pastel">
+            <span className="font-mono text-mono-sm text-light-tertiary dark:text-pastel-butter font-semibold">
               1,000 shots live
             </span>
           </div>

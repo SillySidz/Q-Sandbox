@@ -778,6 +778,7 @@ export default function App({ initialPath }: AppProps = {}) {
           experienceLevel={experienceLevel}
           holderName={deviceRecord.holderName}
           avatarStyle={profilePrefs.avatarStyle}
+          avatarId={profilePrefs.avatarId}
           themeMode={themeMode}
           onToggleTheme={handleToggleTheme}
           savedIndicatorVisible={savedIndicatorVisible}

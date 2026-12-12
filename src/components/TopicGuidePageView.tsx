@@ -28,11 +28,12 @@ export const TopicGuidePageView: React.FC<TopicGuidePageViewProps> = ({
 
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-lg">
             <div className="space-y-3 max-w-2xl">
-              <div className="inline-flex flex-wrap items-center gap-2">
-                <span className="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-pastel-sky text-on-pastel uppercase font-semibold">
+              <div className="inline-flex flex-wrap items-center gap-2 font-mono text-mono-sm uppercase font-semibold">
+                <span className="text-light-secondary dark:text-pastel-sky">
                   {guide.eyebrow}
                 </span>
-                <span className="font-mono text-mono-sm text-light-secondary dark:text-pastel-mint">
+                <span aria-hidden="true" className="text-light-outline dark:text-dark-outline">·</span>
+                <span className="normal-case font-normal text-light-secondary dark:text-pastel-mint">
                   {guide.readingTime}
                 </span>
               </div>
@@ -55,7 +56,7 @@ export const TopicGuidePageView: React.FC<TopicGuidePageViewProps> = ({
                     onNavigate('/studio');
                   }
                 }}
-                className="min-h-[42px] inline-flex items-center px-5 py-1.5 rounded-full bg-pastel-mint text-on-pastel font-label text-label-md font-bold whitespace-nowrap shrink-0"
+                className="min-h-[42px] inline-flex items-center px-5 py-1.5 rounded-lg bg-pastel-mint text-on-pastel font-label text-label-md font-bold whitespace-nowrap shrink-0"
               >
                 Open Circuit Studio
               </a>
@@ -65,7 +66,7 @@ export const TopicGuidePageView: React.FC<TopicGuidePageViewProps> = ({
                   e.preventDefault();
                   onNavigate('/labs');
                 }}
-                className="min-h-[42px] inline-flex items-center px-4 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface font-label text-label-md font-semibold hover:border-pastel-sky whitespace-nowrap shrink-0"
+                className="min-h-[42px] inline-flex items-center px-4 py-1.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface font-label text-label-md font-semibold hover:border-pastel-sky whitespace-nowrap shrink-0"
               >
                 Explore 10 Quantum Labs
               </a>
@@ -113,7 +114,7 @@ export const TopicGuidePageView: React.FC<TopicGuidePageViewProps> = ({
                       onNavigate('/studio');
                     }
                   }}
-                  className="min-h-[42px] inline-flex items-center gap-2 px-5 py-2 rounded-full bg-light-primary dark:bg-pastel-mint text-white dark:text-on-pastel font-label text-label-md font-bold cursor-pointer hover:brightness-95 transition"
+                  className="min-h-[42px] inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-light-primary dark:bg-pastel-mint text-white dark:text-on-pastel font-label text-label-md font-bold cursor-pointer hover:brightness-95 transition"
                 >
                   <Cpu className="w-4 h-4 shrink-0" />
                   <span>{guide.tryInStudioLabel}</span>
@@ -126,7 +127,7 @@ export const TopicGuidePageView: React.FC<TopicGuidePageViewProps> = ({
                     e.preventDefault();
                     onNavigate('/basics');
                   }}
-                  className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low font-label text-label-md font-semibold text-light-on-surface dark:text-dark-on-surface hover:border-pastel-sky"
+                  className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low font-label text-label-md font-semibold text-light-on-surface dark:text-dark-on-surface hover:border-pastel-sky"
                 >
                   <BookOpen className="w-3.5 h-3.5 text-light-secondary dark:text-pastel-sky" />
                   <span>Try Level 0 Analogies</span>
@@ -233,7 +234,7 @@ export const TopicGuidePageView: React.FC<TopicGuidePageViewProps> = ({
                   e.preventDefault();
                   onNavigate('/institutions');
                 }}
-                className="min-h-[40px] w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-pastel-peach text-on-pastel font-label text-label-md font-bold"
+                className="min-h-[40px] w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-pastel-peach text-on-pastel font-label text-label-md font-bold"
               >
                 <span>Request a Workshop Demo</span>
                 <ArrowRight className="w-3.5 h-3.5" />

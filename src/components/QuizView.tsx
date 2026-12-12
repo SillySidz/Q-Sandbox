@@ -186,7 +186,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
                   <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
                     Question {idx + 1}
                   </span>
-                  <span className="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-pastel-sky text-on-pastel uppercase">
+                  <span className="font-mono text-mono-sm text-light-secondary dark:text-pastel-sky font-semibold uppercase tracking-wider">
                     {q.concept}
                   </span>
                 </div>
@@ -273,7 +273,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
                     type="button"
                     disabled={isSubmitted}
                     onClick={() => item.setVal(v)}
-                    className={`flex items-center gap-1 px-3 py-1.5 rounded-full border font-mono text-mono-sm cursor-pointer transition-colors ${
+                    className={`flex items-center gap-1 px-3 py-1.5 rounded-lg border font-mono text-mono-sm cursor-pointer transition-colors ${
                       item.val === v
                         ? 'bg-pastel-butter border-pastel-butter text-on-pastel font-bold'
                         : 'border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant'
@@ -299,7 +299,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
             <button
               type="button"
               onClick={handleRetake}
-              className="px-4 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-on-surface dark:text-dark-on-surface cursor-pointer"
+              className="px-4 py-2 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-on-surface dark:text-dark-on-surface cursor-pointer"
             >
               Change Answers
             </button>
@@ -310,7 +310,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
               type="button"
               disabled={Object.keys(answers).length < 8}
               onClick={handleSubmit}
-              className="px-5 py-2 rounded-full bg-pastel-mint text-on-pastel disabled:opacity-40 disabled:cursor-not-allowed font-label text-label-md cursor-pointer"
+              className="px-5 py-2 rounded-lg bg-pastel-mint text-on-pastel disabled:opacity-40 disabled:cursor-not-allowed font-label text-label-md cursor-pointer"
             >
               Submit {phase === 'pre' ? 'Pre-Quiz' : 'Post-Quiz & Survey'}
             </button>
@@ -318,7 +318,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
             <button
               type="button"
               onClick={onStartLevel1}
-              className="flex items-center gap-2 px-5 py-2 rounded-full bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-md cursor-pointer"
+              className="flex items-center gap-2 px-5 py-2 rounded-lg bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-md cursor-pointer"
             >
               <span>Begin Level 1</span>
               <ArrowRight className="w-4 h-4" />

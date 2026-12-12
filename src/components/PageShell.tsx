@@ -26,7 +26,7 @@ export const PageShell: React.FC<PageShellProps> = ({
   showBreadcrumb = false,
   onNavigate,
   eyebrow,
-  eyebrowBadgeClass = 'bg-pastel-sky text-on-pastel',
+  eyebrowBadgeClass = 'text-light-secondary dark:text-pastel-sky',
   heading,
   subtitle,
   primaryAction,
@@ -83,7 +83,7 @@ export const PageShell: React.FC<PageShellProps> = ({
               <div className="space-y-3 max-w-2xl">
                 {eyebrow && (
                   <div className="inline-flex flex-wrap items-center gap-2">
-                    <span className={`font-mono text-mono-sm px-2.5 py-0.5 rounded-full ${eyebrowBadgeClass}`}>
+                    <span className={`font-mono text-mono-sm uppercase font-semibold tracking-wider ${eyebrowBadgeClass}`}>
                       {eyebrow}
                     </span>
                   </div>
@@ -108,7 +108,7 @@ export const PageShell: React.FC<PageShellProps> = ({
                           e.preventDefault();
                           primaryAction.onClick();
                         }}
-                        className="min-h-[42px] inline-flex items-center px-4 py-2 rounded-full bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-md hover:opacity-90 active:scale-95 transition-transform whitespace-nowrap cursor-pointer"
+                        className="min-h-[42px] inline-flex items-center px-4 py-2 rounded-lg bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-md hover:opacity-90 active:scale-95 transition-transform whitespace-nowrap cursor-pointer"
                       >
                         {primaryAction.label}
                       </a>
@@ -116,7 +116,7 @@ export const PageShell: React.FC<PageShellProps> = ({
                       <button
                         type="button"
                         onClick={primaryAction.onClick}
-                        className="min-h-[42px] inline-flex items-center px-4 py-2 rounded-full bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-md hover:opacity-90 active:scale-95 transition-transform whitespace-nowrap cursor-pointer"
+                        className="min-h-[42px] inline-flex items-center px-4 py-2 rounded-lg bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-md hover:opacity-90 active:scale-95 transition-transform whitespace-nowrap cursor-pointer"
                       >
                         {primaryAction.label}
                       </button>
@@ -129,7 +129,7 @@ export const PageShell: React.FC<PageShellProps> = ({
                           e.preventDefault();
                           secondaryAction.onClick();
                         }}
-                        className="min-h-[42px] inline-flex items-center px-4 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:border-pastel-sky font-label text-label-md whitespace-nowrap cursor-pointer transition-colors"
+                        className="min-h-[42px] inline-flex items-center px-4 py-2 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:border-pastel-sky font-label text-label-md whitespace-nowrap cursor-pointer transition-colors"
                       >
                         {secondaryAction.label}
                       </a>
@@ -137,7 +137,7 @@ export const PageShell: React.FC<PageShellProps> = ({
                       <button
                         type="button"
                         onClick={secondaryAction.onClick}
-                        className="min-h-[42px] inline-flex items-center px-4 py-2 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:border-pastel-sky font-label text-label-md whitespace-nowrap cursor-pointer transition-colors"
+                        className="min-h-[42px] inline-flex items-center px-4 py-2 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:border-pastel-sky font-label text-label-md whitespace-nowrap cursor-pointer transition-colors"
                       >
                         {secondaryAction.label}
                       </button>

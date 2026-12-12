@@ -183,11 +183,12 @@ export const LabsPageView: React.FC<LabsPageViewProps> = ({
         <div className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-10 space-y-gutter-lg">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-lg">
             <div className="space-y-2 max-w-2xl">
-              <div className="inline-flex items-center gap-2">
-                <span className="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-pastel-peach text-on-pastel">
+              <div className="inline-flex flex-wrap items-center gap-2 font-mono text-mono-sm uppercase tracking-wider">
+                <span className="font-semibold text-light-tertiary dark:text-pastel-peach">
                   10-LAB BOOTCAMP
                 </span>
-                <span className="font-mono text-mono-sm text-light-secondary dark:text-pastel-mint">
+                <span aria-hidden="true" className="text-light-outline dark:text-dark-outline">·</span>
+                <span className="normal-case text-light-secondary dark:text-pastel-mint">
                   Verified in Browser
                 </span>
               </div>
@@ -221,7 +222,7 @@ export const LabsPageView: React.FC<LabsPageViewProps> = ({
                     />
                   </div>
                 </div>
-                <span className="font-mono text-mono-sm px-3 py-1.5 rounded-full bg-pastel-butter text-on-pastel tabular-nums">
+                <span className="font-mono text-mono-sm font-semibold text-light-tertiary dark:text-pastel-butter tabular-nums">
                   Foundations: {completedCore}/5
                 </span>
               </div>
@@ -230,7 +231,7 @@ export const LabsPageView: React.FC<LabsPageViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowSkillsMatrix((v) => !v)}
-                  className="min-h-9 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container font-label text-label-md text-light-on-surface dark:text-dark-on-surface cursor-pointer"
+                  className="min-h-9 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container font-label text-label-md text-light-on-surface dark:text-dark-on-surface cursor-pointer"
                 >
                   <span>Skills Matrix (10)</span>
                   {showSkillsMatrix ? (
@@ -242,7 +243,7 @@ export const LabsPageView: React.FC<LabsPageViewProps> = ({
                 <button
                   type="button"
                   onClick={onOpenCertificate}
-                  className="min-h-9 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-md hover:opacity-90 active:scale-95 transition-transform cursor-pointer"
+                  className="min-h-9 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-md hover:opacity-90 active:scale-95 transition-transform cursor-pointer"
                 >
                   <Award className="w-3.5 h-3.5" />
                   <span>{hasAnyCredential ? 'View Certificate' : 'Preview Certificate'}</span>
@@ -323,7 +324,7 @@ export const LabsPageView: React.FC<LabsPageViewProps> = ({
             </div>
           )}
 
-          {/* Filter Pills & Search */}
+          {/* Filter Tabs & Search */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
             <div className="flex flex-wrap items-center gap-gutter-sm" role="tablist" aria-label="Filter labs">
               {(
@@ -339,7 +340,7 @@ export const LabsPageView: React.FC<LabsPageViewProps> = ({
                   role="tab"
                   aria-selected={trackFilter === tab.key}
                   onClick={() => onChangeTrackFilter(tab.key)}
-                  className={`px-4 py-1.5 rounded-full font-label text-label-md transition-colors cursor-pointer ${
+                  className={`px-4 py-1.5 rounded-lg font-label text-label-md transition-colors cursor-pointer ${
                     trackFilter === tab.key
                       ? tab.activeClass
                       : 'border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-pastel-sky'
@@ -358,7 +359,7 @@ export const LabsPageView: React.FC<LabsPageViewProps> = ({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Filter by topic or skill..."
                 aria-label="Filter labs"
-                className="w-full pl-9 pr-4 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:border-pastel-mint"
+                className="w-full pl-9 pr-4 py-1.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:border-pastel-mint"
               />
             </div>
           </div>
@@ -423,7 +424,7 @@ export const LabsPageView: React.FC<LabsPageViewProps> = ({
             {/* Active Lab Header */}
             <div className="space-y-2 pb-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-pastel-sky text-on-pastel">
+                <span className="font-mono text-mono-sm font-semibold uppercase tracking-wider text-light-secondary dark:text-pastel-sky">
                   LAB {String(selectedModule.id).padStart(2, '0')} ·{' '}
                   {selectedModule.track === 'advanced' ? 'LEVEL 3 ADVANCED' : 'LEVEL 2 CORE'}
                 </span>
@@ -557,7 +558,7 @@ export const LabsPageView: React.FC<LabsPageViewProps> = ({
               <button
                 type="button"
                 onClick={() => onStartModuleTest(selectedModule)}
-                className="min-h-[46px] w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-lg hover:opacity-90 active:scale-[0.99] transition-transform cursor-pointer"
+                className="min-h-[46px] w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-lg hover:opacity-90 active:scale-[0.99] transition-transform cursor-pointer"
               >
                 <span>
                   {selectedIsPassed ? 'Re-open Lab in Circuit Studio' : 'Open in Circuit Studio'}

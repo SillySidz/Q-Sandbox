@@ -100,7 +100,7 @@ export const ExperienceLevelModal: React.FC<ExperienceLevelModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close placement modal"
-            className="p-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors cursor-pointer"
+            className="p-2 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>

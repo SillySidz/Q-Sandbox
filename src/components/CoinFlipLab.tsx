@@ -64,7 +64,7 @@ export const CoinFlipLab: React.FC<CoinFlipLabProps> = ({
 
   return (
     <div className="space-y-4">
-      <div className="inline-flex items-center p-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+      <div className="inline-flex items-center p-1 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
         {(
           [
             { key: 'classical', label: 'Classical bit' },
@@ -76,7 +76,7 @@ export const CoinFlipLab: React.FC<CoinFlipLabProps> = ({
             key={m.key}
             type="button"
             onClick={() => handleSelectMode(m.key)}
-            className={`px-3 py-1 rounded-full font-label text-label-md transition-colors cursor-pointer whitespace-nowrap ${
+            className={`px-3 py-1 rounded-md font-label text-label-md transition-colors cursor-pointer whitespace-nowrap ${
               mode === m.key
                 ? 'bg-pastel-sky text-on-pastel'
                 : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface'
@@ -141,7 +141,7 @@ export const CoinFlipLab: React.FC<CoinFlipLabProps> = ({
         <button
           type="button"
           onClick={handleFlipCoin}
-          className="min-h-10 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-pastel-butter text-on-pastel font-label text-label-md hover:opacity-90 active:scale-95 transition-transform cursor-pointer shrink-0"
+          className="min-h-10 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-pastel-butter text-on-pastel font-label text-label-md hover:opacity-90 active:scale-95 transition-transform cursor-pointer shrink-0"
         >
           <RotateCw className="w-3.5 h-3.5" />
           <span>{mode === 'classical' ? 'Flip Bit' : 'Flip & Catch'}</span>

@@ -528,11 +528,12 @@ export const CareersPageView: React.FC<CareersPageViewProps> = ({
 
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-lg">
             <div className="space-y-3 max-w-2xl">
-              <div className="inline-flex flex-wrap items-center gap-2">
-                <span className="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-pastel-butter text-on-pastel uppercase font-semibold">
+              <div className="inline-flex flex-wrap items-center gap-2 font-mono text-mono-sm">
+                <span className="text-light-tertiary dark:text-pastel-butter uppercase font-semibold tracking-wider">
                   Quantum Careers &amp; Dispatches
                 </span>
-                <span className="font-mono text-mono-sm text-light-secondary dark:text-pastel-mint">
+                <span aria-hidden="true" className="text-light-outline dark:text-dark-outline">·</span>
+                <span className="text-light-secondary dark:text-pastel-mint">
                   B P K Siddharth · Founder Blog
                 </span>
               </div>
@@ -548,13 +549,13 @@ export const CareersPageView: React.FC<CareersPageViewProps> = ({
             <div className="flex flex-wrap items-center gap-2.5 shrink-0">
               <a
                 href="#career-atlas-section"
-                className="px-4 py-1.5 rounded-full bg-pastel-mint text-on-pastel font-label text-label-md font-semibold whitespace-nowrap shrink-0"
+                className="px-4 py-1.5 rounded-lg bg-pastel-mint text-on-pastel font-label text-label-md font-semibold whitespace-nowrap shrink-0"
               >
                 5 Career Tracks
               </a>
               <a
                 href="#dispatches-section"
-                className="px-4 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface font-label text-label-md font-semibold hover:border-pastel-mint whitespace-nowrap shrink-0"
+                className="px-4 py-1.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface font-label text-label-md font-semibold hover:border-pastel-mint whitespace-nowrap shrink-0"
               >
                 Founder Dispatches
               </a>
@@ -595,12 +596,12 @@ export const CareersPageView: React.FC<CareersPageViewProps> = ({
             </div>
 
             {isCareersUnlocked ? (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pastel-mint text-on-pastel font-label text-label-md font-semibold">
+              <span className="inline-flex items-center gap-1.5 font-label text-label-md font-semibold text-light-primary dark:text-pastel-mint">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>All 5 Blueprints Unlocked</span>
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pastel-coral text-on-pastel font-label text-label-md font-semibold">
+              <span className="inline-flex items-center gap-1.5 font-label text-label-md font-semibold text-red-600 dark:text-pastel-coral">
                 <Lock className="w-3.5 h-3.5 shrink-0" />
                 <span>Enter Name &amp; Gmail above to unlock roadmaps</span>
               </span>
@@ -660,7 +661,7 @@ export const CareersPageView: React.FC<CareersPageViewProps> = ({
                         <button
                           type="button"
                           onClick={() => onLaunchModuleById(track.recommendedModuleId)}
-                          className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-light-primary dark:bg-pastel-mint text-white dark:text-on-pastel font-label text-label-md font-semibold cursor-pointer hover:brightness-95 transition whitespace-nowrap"
+                          className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-light-primary dark:bg-pastel-mint text-white dark:text-on-pastel font-label text-label-md font-semibold cursor-pointer hover:brightness-95 transition whitespace-nowrap"
                         >
                           <Cpu className="w-3.5 h-3.5 shrink-0" />
                           <span>{track.recommendedLabLabel}</span>
@@ -669,7 +670,7 @@ export const CareersPageView: React.FC<CareersPageViewProps> = ({
                         <button
                           type="button"
                           onClick={() => setExpandedTrackId(isOpen ? null : track.id)}
-                          className={`min-h-[40px] inline-flex items-center gap-1 px-4 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low font-label text-label-md font-semibold text-light-on-surface dark:text-dark-on-surface ${track.borderHoverClass} cursor-pointer whitespace-nowrap`}
+                          className={`min-h-[40px] inline-flex items-center gap-1 px-4 py-1.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low font-label text-label-md font-semibold text-light-on-surface dark:text-dark-on-surface ${track.borderHoverClass} cursor-pointer whitespace-nowrap`}
                         >
                           <span>{isOpen ? 'Less' : 'Roadmap'}</span>
                           {isOpen ? (
@@ -744,21 +745,21 @@ export const CareersPageView: React.FC<CareersPageViewProps> = ({
                 type="button"
                 disabled={authBusy}
                 onClick={handleCreatorSignIn}
-                className="min-h-[40px] inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant hover:border-pastel-sky font-label text-label-md font-semibold text-light-on-surface dark:text-dark-on-surface cursor-pointer whitespace-nowrap"
+                className="min-h-[40px] inline-flex items-center gap-2 px-4 py-1.5 rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant hover:border-pastel-sky font-label text-label-md font-semibold text-light-on-surface dark:text-dark-on-surface cursor-pointer whitespace-nowrap"
               >
                 <LogIn className="w-3.5 h-3.5 text-light-secondary dark:text-pastel-sky" />
                 <span>{authBusy ? 'Signing in...' : 'Creator Sign-In'}</span>
               </button>
             ) : (
-              <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pastel-mint text-on-pastel font-mono text-mono-sm font-semibold">
+              <div className="flex items-center gap-3">
+                <span className="inline-flex items-center gap-1.5 font-mono text-mono-sm font-semibold text-light-primary dark:text-pastel-mint">
                   <ShieldCheck className="w-3.5 h-3.5" />
                   <span>{user.email}</span>
                 </span>
                 <button
                   type="button"
                   onClick={() => void signOutCreator()}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface cursor-pointer"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface cursor-pointer"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   <span>Sign Out</span>
@@ -876,7 +877,7 @@ export const CareersPageView: React.FC<CareersPageViewProps> = ({
                 <button
                   type="submit"
                   disabled={postSaving}
-                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-pastel-mint text-on-pastel font-label text-label-md font-bold cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-pastel-mint text-on-pastel font-label text-label-md font-bold cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>{postSaving ? 'Saving...' : editingPostId ? 'Save Changes' : 'Publish'}</span>
@@ -900,7 +901,7 @@ export const CareersPageView: React.FC<CareersPageViewProps> = ({
                   type="button"
                   disabled={subscribers.length === 0}
                   onClick={() => void handleCopyAllEmails()}
-                  className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md font-semibold cursor-pointer"
+                  className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md font-semibold cursor-pointer"
                 >
                   {copiedEmails ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
                   <span>{copiedEmails ? 'Copied' : 'Copy Gmails'}</span>
@@ -909,14 +910,14 @@ export const CareersPageView: React.FC<CareersPageViewProps> = ({
                   type="button"
                   disabled={subscribers.length === 0}
                   onClick={handleExportCsv}
-                  className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md font-semibold cursor-pointer"
+                  className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md font-semibold cursor-pointer"
                 >
                   <Download className="w-3 h-3" />
                   <span>CSV</span>
                 </button>
                 <a
                   href={mailtoBccHref}
-                  className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-pastel-sky text-on-pastel font-label text-label-md font-semibold"
+                  className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-pastel-sky text-on-pastel font-label text-label-md font-semibold"
                 >
                   <Mail className="w-3 h-3" />
                   <span>Email BCC</span>
@@ -986,7 +987,7 @@ export const CareersPageView: React.FC<CareersPageViewProps> = ({
                 >
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between font-mono text-mono-sm text-light-secondary dark:text-pastel-mint">
-                      <span className="px-2.5 py-0.5 rounded-full bg-pastel-lilac text-on-pastel font-semibold">
+                      <span className="text-light-secondary dark:text-pastel-lilac uppercase tracking-wider font-semibold">
                         {post.category}
                       </span>
                       <span>

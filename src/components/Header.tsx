@@ -21,9 +21,10 @@ import {
 import {
   AvatarStyle,
   ExperienceLevel,
+  ScienceAvatarId,
   ThemeMode,
-  getInitialsFromName,
 } from '../lib/deviceCredential';
+import { ScienceAvatar } from './ScienceAvatar';
 import { getCurrentAuthRole } from '../lib/storage';
 import { PageId } from '../lib/routes';
 
@@ -35,6 +36,7 @@ interface HeaderProps {
   experienceLevel?: ExperienceLevel | null;
   holderName?: string;
   avatarStyle?: AvatarStyle;
+  avatarId?: ScienceAvatarId;
   themeMode?: ThemeMode;
   onToggleTheme?: () => void;
   savedIndicatorVisible?: boolean;
@@ -194,8 +196,8 @@ const HEADER_AVATAR_BG: Record<AvatarStyle, string> = {
 
 export const Header: React.FC<HeaderProps> = ({
   activePageId,
-  holderName,
   avatarStyle = 'navy',
+  avatarId = 'atom',
   themeMode = 'light',
   onToggleTheme,
   savedIndicatorVisible = false,
@@ -268,10 +270,6 @@ export const Header: React.FC<HeaderProps> = ({
     }
   };
 
-  const hasCustomName = Boolean(
-    holderName && holderName.trim() && holderName.trim() !== 'Quantum Explorer'
-  );
-  const initials = getInitialsFromName(holderName);
   const compactHeader = scrolled && activePageId !== 'studio';
 
   // Match Stitch context primary CTA across screens
@@ -428,16 +426,12 @@ export const Header: React.FC<HeaderProps> = ({
                 : 'border-transparent hover:border-light-outline-variant dark:hover:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface'
             }`}
           >
-            {hasCustomName ? (
-              <span
-                aria-hidden="true"
-                className={`w-5 h-5 rounded-full inline-flex items-center justify-center text-[10px] font-bold tracking-tight ${HEADER_AVATAR_BG[avatarStyle]}`}
-              >
-                {initials}
-              </span>
-            ) : (
-              <User className="w-4 h-4 text-light-secondary dark:text-pastel-peach" />
-            )}
+            <span
+              aria-hidden="true"
+              className={`w-6 h-6 rounded-full inline-flex items-center justify-center shrink-0 ${HEADER_AVATAR_BG[avatarStyle]}`}
+            >
+              <ScienceAvatar avatarId={avatarId} className="w-4 h-4" />
+            </span>
             <span className="font-label text-label-lg">Profile</span>
           </a>
         </nav>
@@ -622,7 +616,12 @@ export const Header: React.FC<HeaderProps> = ({
                   : 'border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface'
               }`}
             >
-              <User className="w-3.5 h-3.5 text-light-secondary dark:text-pastel-peach" />
+              <span
+                aria-hidden="true"
+                className={`w-5 h-5 rounded-full inline-flex items-center justify-center shrink-0 ${HEADER_AVATAR_BG[avatarStyle]}`}
+              >
+                <ScienceAvatar avatarId={avatarId} className="w-3.5 h-3.5" />
+              </span>
               <span>Profile &amp; Stats</span>
             </a>
             <a

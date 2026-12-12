@@ -29,11 +29,12 @@ export const AboutPageView: React.FC<AboutPageViewProps> = ({
 
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-lg">
             <div className="space-y-3 max-w-2xl">
-              <div className="inline-flex flex-wrap items-center gap-2">
-                <span className="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-pastel-mint text-on-pastel uppercase font-semibold">
+              <div className="inline-flex flex-wrap items-center gap-2 font-mono text-mono-sm uppercase font-semibold">
+                <span className="text-light-secondary dark:text-pastel-mint">
                   About Founder
                 </span>
-                <span className="font-mono text-mono-sm text-light-secondary dark:text-pastel-sky">
+                <span aria-hidden="true" className="text-light-outline dark:text-dark-outline">·</span>
+                <span className="lowercase font-normal text-light-secondary dark:text-pastel-sky">
                   @qsandbox.in
                 </span>
               </div>
@@ -53,7 +54,7 @@ export const AboutPageView: React.FC<AboutPageViewProps> = ({
                   e.preventDefault();
                   onNavigate('/careers');
                 }}
-                className="min-h-[42px] inline-flex items-center px-5 py-1.5 rounded-full bg-pastel-mint text-on-pastel font-label text-label-md font-bold whitespace-nowrap shrink-0"
+                className="min-h-[42px] inline-flex items-center px-5 py-1.5 rounded-lg bg-pastel-mint text-on-pastel font-label text-label-md font-bold whitespace-nowrap shrink-0"
               >
                 Read Newsletter Dispatches
               </a>
@@ -63,7 +64,7 @@ export const AboutPageView: React.FC<AboutPageViewProps> = ({
                   e.preventDefault();
                   onNavigate('/studio');
                 }}
-                className="min-h-[42px] inline-flex items-center px-4 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface font-label text-label-md font-semibold hover:border-pastel-sky whitespace-nowrap shrink-0"
+                className="min-h-[42px] inline-flex items-center px-4 py-1.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface font-label text-label-md font-semibold hover:border-pastel-sky whitespace-nowrap shrink-0"
               >
                 Open Circuit Studio
               </a>
@@ -107,7 +108,7 @@ export const AboutPageView: React.FC<AboutPageViewProps> = ({
                 href={LINKEDIN_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-between gap-2 px-4 py-2.5 rounded-full bg-light-primary dark:bg-pastel-sky text-white dark:text-on-pastel font-label text-label-md font-semibold transition hover:brightness-95"
+                className="w-full inline-flex items-center justify-between gap-2 px-4 py-2.5 rounded-lg bg-light-primary dark:bg-pastel-sky text-white dark:text-on-pastel font-label text-label-md font-semibold transition hover:brightness-95"
               >
                 <span className="inline-flex items-center gap-2">
                   <Linkedin className="w-4 h-4" />
@@ -120,7 +121,7 @@ export const AboutPageView: React.FC<AboutPageViewProps> = ({
                 href={INSTAGRAM_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-between gap-2 px-4 py-2.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant hover:border-pastel-coral font-label text-label-md font-semibold text-light-on-surface dark:text-dark-on-surface transition-colors"
+                className="w-full inline-flex items-center justify-between gap-2 px-4 py-2.5 rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant hover:border-pastel-coral font-label text-label-md font-semibold text-light-on-surface dark:text-dark-on-surface transition-colors"
               >
                 <span className="inline-flex items-center gap-2">
                   <Instagram className="w-4 h-4 text-pastel-coral" />

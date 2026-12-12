@@ -162,7 +162,7 @@ export const QuantumPasswordCheckerView: React.FC<QuantumPasswordCheckerViewProp
         badge: 'At risk today',
         summary:
           'Too short or narrow—classical GPU clusters can brute-force this quickly even before quantum computers scale up.',
-        pillClass: 'bg-pastel-coral text-on-pastel',
+        pillClass: 'text-red-600 dark:text-pastel-coral',
         icon: 'danger',
       };
     } else if (groverBits < 64) {
@@ -170,7 +170,7 @@ export const QuantumPasswordCheckerView: React.FC<QuantumPasswordCheckerViewProp
         badge: 'Borderline — lengthen to 14+',
         summary:
           'Safe from current classical guessing if salted, but under the 64-bit Grover safety target. Extending to 14–16 mixed characters fixes it.',
-        pillClass: 'bg-pastel-butter text-on-pastel',
+        pillClass: 'text-light-tertiary dark:text-pastel-butter',
         icon: 'warn',
       };
     } else {
@@ -178,7 +178,7 @@ export const QuantumPasswordCheckerView: React.FC<QuantumPasswordCheckerViewProp
         badge: 'Quantum-resilient (Grover-safe)',
         summary:
           'Even an idealized fault-tolerant quantum computer running Grover’s algorithm would need trillions of years of sequential oracle queries.',
-        pillClass: 'bg-pastel-mint text-on-pastel',
+        pillClass: 'text-light-primary dark:text-pastel-mint',
         icon: 'safe',
       };
     }
@@ -207,11 +207,12 @@ export const QuantumPasswordCheckerView: React.FC<QuantumPasswordCheckerViewProp
 
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-lg">
             <div className="space-y-3 max-w-2xl">
-              <div className="inline-flex flex-wrap items-center gap-2">
-                <span className="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-pastel-coral text-on-pastel uppercase font-semibold">
+              <div className="inline-flex flex-wrap items-center gap-2 font-mono text-mono-sm">
+                <span className="text-red-600 dark:text-pastel-coral uppercase font-semibold tracking-wider">
                   Post-Quantum Security Estimator
                 </span>
-                <span className="font-mono text-mono-sm text-light-secondary dark:text-pastel-mint">
+                <span aria-hidden="true" className="text-light-outline dark:text-dark-outline">·</span>
+                <span className="text-light-secondary dark:text-pastel-mint">
                   100% Local · Zero Network Calls
                 </span>
               </div>
@@ -231,7 +232,7 @@ export const QuantumPasswordCheckerView: React.FC<QuantumPasswordCheckerViewProp
                   e.preventDefault();
                   onNavigate('/basics');
                 }}
-                className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-light-primary dark:bg-dark-primary text-white dark:text-on-pastel font-label text-label-md font-semibold whitespace-nowrap shrink-0"
+                className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-light-primary dark:bg-dark-primary text-white dark:text-on-pastel font-label text-label-md font-semibold whitespace-nowrap shrink-0"
               >
                 <span>Learn Quantum Basics</span>
               </a>
@@ -241,7 +242,7 @@ export const QuantumPasswordCheckerView: React.FC<QuantumPasswordCheckerViewProp
                   e.preventDefault();
                   onNavigate('/studio');
                 }}
-                className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface font-label text-label-md font-semibold hover:border-pastel-sky whitespace-nowrap shrink-0"
+                className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface font-label text-label-md font-semibold hover:border-pastel-sky whitespace-nowrap shrink-0"
               >
                 <span>Try Circuit Studio</span>
               </a>
@@ -281,7 +282,7 @@ export const QuantumPasswordCheckerView: React.FC<QuantumPasswordCheckerViewProp
                   >
                     Password Length
                   </label>
-                  <span className="font-mono text-mono-sm font-bold px-2.5 py-0.5 rounded-full bg-pastel-mint text-on-pastel tabular-nums">
+                  <span className="font-mono text-mono-sm font-bold text-light-primary dark:text-pastel-mint tabular-nums">
                     {analysis.effectiveLength} characters
                   </span>
                 </div>
@@ -384,7 +385,7 @@ export const QuantumPasswordCheckerView: React.FC<QuantumPasswordCheckerViewProp
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <span
-                    className={`inline-flex items-center gap-2 px-3 py-1 rounded-full font-label text-label-md font-bold ${analysis.verdict.pillClass}`}
+                    className={`inline-flex items-center gap-2 font-label text-label-md font-bold ${analysis.verdict.pillClass}`}
                   >
                     {analysis.verdict.icon === 'danger' && <ShieldAlert className="w-4 h-4 shrink-0" />}
                     {analysis.verdict.icon === 'warn' && <AlertTriangle className="w-4 h-4 shrink-0" />}

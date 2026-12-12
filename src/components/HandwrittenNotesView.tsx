@@ -90,7 +90,7 @@ export const HandwrittenNotesView: React.FC<HandwrittenNotesViewProps> = ({
           <button
             type="button"
             onClick={handlePrint}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container hover:border-pastel-sky text-light-on-surface dark:text-dark-on-surface font-label text-label-md cursor-pointer transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container hover:border-pastel-sky text-light-on-surface dark:text-dark-on-surface font-label text-label-md cursor-pointer transition-colors"
             title="Print or Save Notebook as PDF"
           >
             <Printer className="w-3.5 h-3.5 text-light-secondary dark:text-pastel-sky" />
@@ -340,7 +340,7 @@ export const HandwrittenNotesView: React.FC<HandwrittenNotesViewProps> = ({
                   <button
                     type="button"
                     onClick={handleSaveMarginalia}
-                    className="px-4 py-1.5 rounded-full bg-pastel-mint text-on-pastel font-label text-label-md cursor-pointer"
+                    className="px-4 py-1.5 rounded-lg bg-pastel-mint text-on-pastel font-label text-label-md cursor-pointer"
                   >
                     Save Note
                   </button>

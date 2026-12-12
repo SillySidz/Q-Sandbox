@@ -182,11 +182,12 @@ export const OpenQasmVisualizerView: React.FC<OpenQasmVisualizerViewProps> = ({
 
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-lg">
             <div className="space-y-3 max-w-2xl">
-              <div className="inline-flex flex-wrap items-center gap-2">
-                <span className="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-pastel-sky text-on-pastel uppercase font-semibold">
+              <div className="inline-flex flex-wrap items-center gap-2 font-mono text-mono-sm">
+                <span className="text-light-secondary dark:text-pastel-sky uppercase font-semibold tracking-wider">
                   Live Code-to-Circuit Converter
                 </span>
-                <span className="font-mono text-mono-sm text-light-secondary dark:text-pastel-mint">
+                <span aria-hidden="true" className="text-light-outline dark:text-dark-outline">·</span>
+                <span className="text-light-secondary dark:text-pastel-mint">
                   OpenQASM 2.0 · Instant Parse
                 </span>
               </div>
@@ -203,7 +204,7 @@ export const OpenQasmVisualizerView: React.FC<OpenQasmVisualizerViewProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenCircuitInStudio(parsed.grid, parsed.numQubits)}
-                className="min-h-[42px] inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-pastel-mint text-on-pastel font-label text-label-md font-bold whitespace-nowrap shrink-0 cursor-pointer hover:brightness-95 transition"
+                className="min-h-[42px] inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-pastel-mint text-on-pastel font-label text-label-md font-bold whitespace-nowrap shrink-0 cursor-pointer hover:brightness-95 transition"
               >
                 <Cpu className="w-4 h-4 shrink-0" />
                 <span>Open in Circuit Studio</span>
@@ -214,7 +215,7 @@ export const OpenQasmVisualizerView: React.FC<OpenQasmVisualizerViewProps> = ({
                   e.preventDefault();
                   onNavigate('/tools');
                 }}
-                className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface font-label text-label-md font-semibold hover:border-pastel-sky whitespace-nowrap shrink-0"
+                className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface font-label text-label-md font-semibold hover:border-pastel-sky whitespace-nowrap shrink-0"
               >
                 <span>All Quantum Tools</span>
               </a>
@@ -231,7 +232,7 @@ export const OpenQasmVisualizerView: React.FC<OpenQasmVisualizerViewProps> = ({
                     key={example.id}
                     type="button"
                     onClick={() => handleLoadExample(example.code)}
-                    className={`px-3.5 py-1.5 rounded-full font-label text-label-md font-semibold cursor-pointer transition-colors ${
+                    className={`px-3.5 py-1.5 rounded-lg font-label text-label-md font-semibold cursor-pointer transition-colors ${
                       isSelected
                         ? 'bg-light-primary dark:bg-pastel-sky text-white dark:text-on-pastel'
                         : 'border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:border-pastel-sky'
@@ -247,7 +248,7 @@ export const OpenQasmVisualizerView: React.FC<OpenQasmVisualizerViewProps> = ({
               <button
                 type="button"
                 onClick={handleCopyCode}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low font-label text-label-md font-semibold text-light-on-surface dark:text-dark-on-surface cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low font-label text-label-md font-semibold text-light-on-surface dark:text-dark-on-surface cursor-pointer"
               >
                 {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copied ? 'Copied' : 'Copy QASM'}</span>
@@ -255,7 +256,7 @@ export const OpenQasmVisualizerView: React.FC<OpenQasmVisualizerViewProps> = ({
               <button
                 type="button"
                 onClick={() => handleLoadExample(OPENQASM_EXAMPLES[0].code)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low font-label text-label-md font-semibold text-light-on-surface dark:text-dark-on-surface cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low font-label text-label-md font-semibold text-light-on-surface dark:text-dark-on-surface cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Reset</span>
@@ -278,7 +279,7 @@ export const OpenQasmVisualizerView: React.FC<OpenQasmVisualizerViewProps> = ({
                     OpenQASM 2.0 Code
                   </h2>
                 </div>
-                <span className="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-pastel-sky text-on-pastel font-semibold tabular-nums">
+                <span className="font-mono text-mono-sm text-light-secondary dark:text-pastel-sky font-semibold tabular-nums">
                   {parsed.numQubits}Q · {parsed.gateCount} gates
                 </span>
               </div>
@@ -303,7 +304,7 @@ export const OpenQasmVisualizerView: React.FC<OpenQasmVisualizerViewProps> = ({
                         key={snippet}
                         type="button"
                         onClick={() => handleAppendSnippet(snippet)}
-                        className="px-2.5 py-1 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container hover:border-pastel-sky font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface cursor-pointer"
+                        className="px-2.5 py-1 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container hover:border-pastel-sky font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface cursor-pointer"
                       >
                         + {snippet}
                       </button>
@@ -329,7 +330,7 @@ export const OpenQasmVisualizerView: React.FC<OpenQasmVisualizerViewProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenCircuitInStudio(parsed.grid, parsed.numQubits)}
-                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-light-primary dark:bg-pastel-mint text-white dark:text-on-pastel font-label text-label-md font-bold cursor-pointer hover:brightness-95 transition"
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-light-primary dark:bg-pastel-mint text-white dark:text-on-pastel font-label text-label-md font-bold cursor-pointer hover:brightness-95 transition"
               >
                 <Cpu className="w-4 h-4 shrink-0" />
                 <span>Open in Full Circuit Studio</span>
@@ -355,7 +356,7 @@ export const OpenQasmVisualizerView: React.FC<OpenQasmVisualizerViewProps> = ({
                         key={gate.type}
                         type="button"
                         onClick={() => setSelectedGate(gate.type)}
-                        className={`px-2.5 py-1 rounded-full font-mono text-mono-sm font-bold cursor-pointer transition-colors ${
+                        className={`px-2.5 py-1 rounded-md font-mono text-mono-sm font-bold cursor-pointer transition-colors ${
                           selectedGate === gate.type
                             ? 'bg-light-primary dark:bg-pastel-sky text-white dark:text-on-pastel'
                             : 'border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:border-pastel-sky'

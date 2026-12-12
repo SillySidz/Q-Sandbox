@@ -146,14 +146,14 @@ export const VideoExplainerSection: React.FC<VideoExplainerSectionProps> = ({
               {/* Top Source + Open on YouTube Bar & 16:9 Cinema Video Player */}
               <div className="rounded-xl overflow-hidden bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant">
                 <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-dark-surface-container border-b border-dark-outline-variant">
-                  <span className="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-pastel-sky text-on-pastel">
+                  <span className="font-mono text-mono-sm text-pastel-sky font-semibold">
                     {currentVideo.source} · {currentVideo.duration}
                   </span>
                   <a
                     href={currentVideo.youtubeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant hover:border-pastel-mint font-label text-label-md transition-colors whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant hover:border-pastel-mint font-label text-label-md transition-colors whitespace-nowrap"
                   >
                     <span>Open on YouTube</span>
                     <ExternalLink className="w-3.5 h-3.5" />
@@ -197,7 +197,7 @@ export const VideoExplainerSection: React.FC<VideoExplainerSectionProps> = ({
                     type="button"
                     onClick={handlePrev}
                     disabled={levelId <= 1 && selectedVideoIndex === 0}
-                    className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-pastel-sky disabled:opacity-40 cursor-pointer transition-colors"
+                    className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-pastel-sky disabled:opacity-40 cursor-pointer transition-colors"
                   >
                     <ArrowLeft className="w-4 h-4" />
                     <span className="font-label text-label-md">Previous</span>
@@ -206,7 +206,7 @@ export const VideoExplainerSection: React.FC<VideoExplainerSectionProps> = ({
                     type="button"
                     onClick={handleNext}
                     disabled={levelId >= COURSE_LEVELS.length && selectedVideoIndex >= videos.length - 1}
-                    className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-pastel-mint text-on-pastel hover:opacity-90 disabled:opacity-40 cursor-pointer transition-opacity"
+                    className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-pastel-mint text-on-pastel hover:opacity-90 disabled:opacity-40 cursor-pointer transition-opacity"
                   >
                     <span className="font-label text-label-md">Next Lesson</span>
                     <ArrowRight className="w-4 h-4" />
@@ -248,10 +248,10 @@ export const VideoExplainerSection: React.FC<VideoExplainerSectionProps> = ({
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <span
-                          className={`font-mono text-mono-sm px-2 py-0.5 rounded-full shrink-0 ${
+                          className={`font-mono text-mono-sm font-semibold tabular-nums shrink-0 ${
                             isSel
-                              ? 'bg-pastel-mint text-on-pastel'
-                              : 'bg-light-surface-container dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant'
+                              ? 'text-light-primary dark:text-pastel-mint'
+                              : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'
                           }`}
                         >
                           0{idx + 1}
@@ -343,7 +343,7 @@ export const VideoExplainerSection: React.FC<VideoExplainerSectionProps> = ({
                       : 'hover:bg-light-surface-container-low/50 dark:hover:bg-dark-surface-container/50'
                   }`}
                 >
-                  <span className="font-mono text-mono-sm px-2 py-0.5 rounded-full bg-pastel-sky text-on-pastel shrink-0 tabular-nums">
+                  <span className="font-mono text-mono-sm font-semibold text-light-secondary dark:text-pastel-sky shrink-0 tabular-nums pt-0.5">
                     {ch.time}
                   </span>
                   <div className="min-w-0">
@@ -384,7 +384,7 @@ export const VideoExplainerSection: React.FC<VideoExplainerSectionProps> = ({
                   Lock It In · Quick Check
                 </span>
               </div>
-              <span className="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-pastel-butter text-on-pastel">
+              <span className="font-mono text-mono-sm font-bold text-light-tertiary dark:text-pastel-butter tabular-nums">
                 +10 XP
               </span>
             </div>
@@ -430,7 +430,7 @@ export const VideoExplainerSection: React.FC<VideoExplainerSectionProps> = ({
               <button
                 type="button"
                 onClick={() => onPracticeInSimulator(levelId)}
-                className="min-h-10 inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-md hover:opacity-90 cursor-pointer transition-opacity"
+                className="min-h-10 inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-md hover:opacity-90 cursor-pointer transition-opacity"
               >
                 <span>Practice Level {levelId} in Circuit Studio</span>
                 <ArrowRight className="w-4 h-4" />
@@ -494,7 +494,7 @@ export const VideoExplainerSection: React.FC<VideoExplainerSectionProps> = ({
               type="button"
               aria-pressed={showMath}
               onClick={onToggleShowMath}
-              className="min-h-9 px-4 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:border-pastel-mint cursor-pointer"
+              className="min-h-9 px-4 py-1.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:border-pastel-mint cursor-pointer"
             >
               {showMath ? 'Hide math' : 'Show math'}
             </button>

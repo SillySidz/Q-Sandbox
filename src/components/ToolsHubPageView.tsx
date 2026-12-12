@@ -34,23 +34,23 @@ function analyzeInlinePassword(pw: string) {
   const groverBits = Math.round(classicalBits / 2);
 
   let statusLabel = 'Strong';
-  let badgeClass = 'bg-pastel-mint text-on-pastel';
+  let badgeClass = 'text-light-primary dark:text-pastel-mint';
   let classicalText = '~4.8 × 10^14 Years';
   let groverText = '~190,000 Years';
 
   if (groverBits < 32) {
     statusLabel = `Weak · ${classicalBits} bits`;
-    badgeClass = 'bg-pastel-coral text-on-pastel';
+    badgeClass = 'text-red-600 dark:text-pastel-coral';
     classicalText = '< 1 Second';
     groverText = 'Instant (< 1 ms)';
   } else if (groverBits < 56) {
     statusLabel = `Moderate · ${classicalBits} bits`;
-    badgeClass = 'bg-pastel-butter text-on-pastel';
+    badgeClass = 'text-light-tertiary dark:text-pastel-butter';
     classicalText = '~120 Million Years';
     groverText = '~4.2 Hours';
   } else {
     statusLabel = `Resilient · ${classicalBits} bits`;
-    badgeClass = 'bg-pastel-mint text-on-pastel';
+    badgeClass = 'text-light-primary dark:text-pastel-mint';
     classicalText = '~10^22+ Years';
     groverText = '~3.6 × 10^5 Years';
   }
@@ -94,11 +94,12 @@ export const ToolsHubPageView: React.FC<ToolsHubPageViewProps> = ({
 
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-lg">
             <div className="space-y-3 max-w-2xl">
-              <div className="inline-flex flex-wrap items-center gap-2">
-                <span className="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-pastel-lilac text-on-pastel uppercase font-semibold">
+              <div className="inline-flex flex-wrap items-center gap-2 font-mono text-mono-sm">
+                <span className="text-light-secondary dark:text-pastel-lilac uppercase font-semibold tracking-wider">
                   Free Quantum Tools
                 </span>
-                <span className="font-mono text-mono-sm text-light-secondary dark:text-pastel-mint">
+                <span aria-hidden="true" className="text-light-outline dark:text-dark-outline">·</span>
+                <span className="text-light-secondary dark:text-pastel-mint">
                   Browser-Local · Zero Sign-In
                 </span>
               </div>
@@ -118,7 +119,7 @@ export const ToolsHubPageView: React.FC<ToolsHubPageViewProps> = ({
                   e.preventDefault();
                   onNavigate('/tools/quantum-password-checker');
                 }}
-                className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-pastel-coral text-on-pastel font-label text-label-md font-semibold whitespace-nowrap shrink-0 hover:brightness-95 transition"
+                className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-pastel-coral text-on-pastel font-label text-label-md font-semibold whitespace-nowrap shrink-0 hover:brightness-95 transition"
               >
                 <ShieldCheck className="w-4 h-4 shrink-0" />
                 <span>Password Checker</span>
@@ -129,7 +130,7 @@ export const ToolsHubPageView: React.FC<ToolsHubPageViewProps> = ({
                   e.preventDefault();
                   onNavigate('/tools/openqasm-visualizer');
                 }}
-                className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface font-label text-label-md font-semibold hover:border-pastel-sky whitespace-nowrap shrink-0 transition-colors"
+                className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface font-label text-label-md font-semibold hover:border-pastel-sky whitespace-nowrap shrink-0 transition-colors"
               >
                 <Code2 className="w-4 h-4 shrink-0" />
                 <span>OpenQASM Visualizer</span>
@@ -179,7 +180,7 @@ export const ToolsHubPageView: React.FC<ToolsHubPageViewProps> = ({
                       e.preventDefault();
                       onNavigate('/tools/quantum-password-checker');
                     }}
-                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-pastel-coral text-on-pastel font-label text-label-md font-bold whitespace-nowrap shrink-0 hover:brightness-95 transition"
+                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-pastel-coral text-on-pastel font-label text-label-md font-bold whitespace-nowrap shrink-0 hover:brightness-95 transition"
                   >
                     <span>Full Calculator</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -192,7 +193,7 @@ export const ToolsHubPageView: React.FC<ToolsHubPageViewProps> = ({
                       key={sample}
                       type="button"
                       onClick={() => setPreviewPassword(sample)}
-                      className="px-2.5 py-1 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-pastel-coral cursor-pointer transition-colors"
+                      className="px-2.5 py-1 rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-pastel-coral cursor-pointer transition-colors"
                     >
                       {sample}
                     </button>
@@ -208,7 +209,7 @@ export const ToolsHubPageView: React.FC<ToolsHubPageViewProps> = ({
                   Classical vs. Quantum Crack Estimate
                 </span>
                 <span
-                  className={`px-2.5 py-0.5 rounded-full font-mono text-mono-sm font-semibold tabular-nums ${pwAnalysis.badgeClass}`}
+                  className={`font-mono text-mono-sm font-semibold tabular-nums ${pwAnalysis.badgeClass}`}
                 >
                   {pwAnalysis.statusLabel}
                 </span>
@@ -298,7 +299,7 @@ export const ToolsHubPageView: React.FC<ToolsHubPageViewProps> = ({
                       key={ex.id}
                       type="button"
                       onClick={() => setQasmSnippet(ex.code)}
-                      className="px-3 py-1 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface hover:border-pastel-sky cursor-pointer transition-colors"
+                      className="px-3 py-1 rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface hover:border-pastel-sky cursor-pointer transition-colors"
                     >
                       {ex.label}
                     </button>
@@ -346,7 +347,7 @@ export const ToolsHubPageView: React.FC<ToolsHubPageViewProps> = ({
                         cell ? (
                           <span
                             key={s}
-                            className={`relative z-10 w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs ${
+                            className={`relative z-10 w-8 h-8 rounded-md flex items-center justify-center font-bold text-xs ${
                               cell.type === 'H'
                                 ? 'bg-pastel-sky text-on-pastel'
                                 : cell.type === 'CNOT'
@@ -361,7 +362,7 @@ export const ToolsHubPageView: React.FC<ToolsHubPageViewProps> = ({
                         ) : (
                           <span
                             key={s}
-                            className="relative z-10 w-8 h-8 rounded-full border border-dashed border-light-outline-variant/60 dark:border-dark-outline-variant/60"
+                            className="relative z-10 w-8 h-8 rounded-md border border-dashed border-light-outline-variant/60 dark:border-dark-outline-variant/60"
                           />
                         )
                       )}

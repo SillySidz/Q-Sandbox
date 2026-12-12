@@ -30,19 +30,19 @@ interface InstitutionsPageViewProps {
 const AGENDA_PHASES = [
   {
     time: '00–12 MIN',
-    badgeClass: 'bg-pastel-mint text-on-pastel',
+    badgeClass: 'text-light-secondary dark:text-pastel-mint',
     title: 'Level 0 Visual Hook',
     desc: 'Students play with the Spinning Coin and Canceling Ripples demos to grasp superposition and interference without equations.',
   },
   {
     time: '12–30 MIN',
-    badgeClass: 'bg-pastel-sky text-on-pastel',
+    badgeClass: 'text-light-secondary dark:text-pastel-sky',
     title: 'Live Circuit Studio',
     desc: 'Guided walkthrough of Hadamard and CNOT gates as students build their first entangled Bell pair on screen.',
   },
   {
     time: '30–45 MIN',
-    badgeClass: 'bg-pastel-peach text-on-pastel',
+    badgeClass: 'text-light-tertiary dark:text-pastel-peach',
     title: 'Lab 1 Verification',
     desc: 'Every student verifies Lab 1 in their browser to start their Device Credential and explore CBSE Class 9–12 project ideas.',
   },
@@ -284,11 +284,12 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
 
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-lg">
             <div className="space-y-3 max-w-2xl">
-              <div className="inline-flex flex-wrap items-center gap-2">
-                <span className="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-pastel-peach text-on-pastel uppercase font-semibold">
+              <div className="inline-flex flex-wrap items-center gap-2 font-mono text-mono-sm">
+                <span className="text-light-tertiary dark:text-pastel-peach uppercase font-semibold tracking-wider">
                   Schools &amp; Institutions
                 </span>
-                <span className="font-mono text-mono-sm text-light-secondary dark:text-pastel-mint">
+                <span aria-hidden="true" className="text-light-outline dark:text-dark-outline">·</span>
+                <span className="text-light-secondary dark:text-pastel-mint">
                   CBSE Class 9–12 &amp; ATL Labs
                 </span>
               </div>
@@ -308,14 +309,14 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
               <button
                 type="button"
                 onClick={scrollToForm}
-                className="min-h-[42px] px-5 py-1.5 rounded-full bg-pastel-mint text-on-pastel font-label text-label-md font-bold cursor-pointer hover:brightness-95 transition whitespace-nowrap shrink-0"
+                className="min-h-[42px] px-5 py-1.5 rounded-lg bg-pastel-mint text-on-pastel font-label text-label-md font-bold cursor-pointer hover:brightness-95 transition whitespace-nowrap shrink-0"
               >
                 Get a free 45-min class demo
               </button>
               <button
                 type="button"
                 onClick={handleDownloadBrochure}
-                className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface font-label text-label-md font-semibold hover:border-pastel-peach cursor-pointer whitespace-nowrap shrink-0"
+                className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface font-label text-label-md font-semibold hover:border-pastel-peach cursor-pointer whitespace-nowrap shrink-0"
               >
                 <Download className="w-3.5 h-3.5 shrink-0" />
                 <span>Download sample certificate + syllabus</span>
@@ -398,7 +399,7 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
                 }`}
               >
                 <span
-                  className={`inline-block font-mono text-mono-sm px-2.5 py-0.5 rounded-full font-semibold ${phase.badgeClass}`}
+                  className={`inline-block font-mono text-mono-sm font-semibold uppercase tracking-wider ${phase.badgeClass}`}
                 >
                   {phase.time}
                 </span>
@@ -594,7 +595,7 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
                   <span className="font-mono text-mono-sm text-light-secondary dark:text-pastel-mint uppercase">
                     Direct Founder Coordination
                   </span>
-                  <span className="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-pastel-butter text-on-pastel font-semibold">
+                  <span className="font-mono text-mono-sm text-light-tertiary dark:text-pastel-butter font-semibold">
                     Replies within 2 working days
                   </span>
                 </div>
@@ -630,7 +631,7 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
                   <div className="flex flex-wrap items-center gap-3 pt-1">
                     <a
                       href={mailtoHref}
-                      className="min-h-[42px] inline-flex items-center gap-2 px-5 py-2 rounded-full bg-pastel-mint text-on-pastel font-label text-label-md font-bold"
+                      className="min-h-[42px] inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-pastel-mint text-on-pastel font-label text-label-md font-bold"
                     >
                       <Mail className="w-4 h-4" />
                       <span>Send via Email ({PRIMARY_CREATOR_EMAIL})</span>
@@ -640,7 +641,7 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
                     <button
                       type="button"
                       onClick={handleCopyRequestEmail}
-                      className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container font-label text-label-md font-semibold cursor-pointer"
+                      className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container font-label text-label-md font-semibold cursor-pointer"
                     >
                       {briefCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                       <span>{briefCopied ? 'Copied request email' : 'Copy request email'}</span>
@@ -649,7 +650,7 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setSubmittedRecord(null)}
-                      className="min-h-[42px] px-4 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant cursor-pointer"
+                      className="min-h-[42px] px-4 py-2 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant cursor-pointer"
                     >
                       Edit
                     </button>
@@ -784,7 +785,7 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
                           Select Cohort / Plan Track
                         </span>
                         {planTrack === 'school' && (
-                          <span className="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-pastel-butter text-on-pastel font-semibold">
+                          <span className="font-mono text-mono-sm text-light-tertiary dark:text-pastel-butter font-semibold">
                             Most schools start here
                           </span>
                         )}
@@ -887,7 +888,7 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
                   <div className="flex flex-wrap items-center gap-3 pt-1">
                     <button
                       type="submit"
-                      className="min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-pastel-mint text-on-pastel font-label text-label-md font-bold cursor-pointer hover:brightness-95 transition whitespace-nowrap"
+                      className="min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-pastel-mint text-on-pastel font-label text-label-md font-bold cursor-pointer hover:brightness-95 transition whitespace-nowrap"
                     >
                       <Send className="w-4 h-4 shrink-0" />
                       <span>Get a free 45-min class demo</span>
@@ -895,7 +896,7 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
 
                     <a
                       href={mailtoHref}
-                      className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low font-label text-label-md font-semibold hover:border-pastel-peach whitespace-nowrap"
+                      className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low font-label text-label-md font-semibold hover:border-pastel-peach whitespace-nowrap"
                     >
                       <Mail className="w-3.5 h-3.5 text-pastel-peach shrink-0" />
                       <span>Email directly</span>
@@ -904,7 +905,7 @@ export const InstitutionsPageView: React.FC<InstitutionsPageViewProps> = ({
                     <button
                       type="button"
                       onClick={handleCopyRequestEmail}
-                      className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low font-label text-label-md font-semibold hover:border-pastel-sky cursor-pointer whitespace-nowrap"
+                      className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low font-label text-label-md font-semibold hover:border-pastel-sky cursor-pointer whitespace-nowrap"
                     >
                       {briefCopied ? (
                         <Check className="w-3.5 h-3.5 text-pastel-mint shrink-0" />

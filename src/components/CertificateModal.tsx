@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import {
   DeviceBootcampRecord,
+  createDefaultUserName,
   formatCertificateHolderName,
 } from '../lib/deviceCredential';
 import { BOOTCAMP_MODULES } from '../lib/quantumEngine';
@@ -45,7 +46,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
 
   const handleSaveName = (e: React.FormEvent) => {
     e.preventDefault();
-    const cleaned = draftName.trim() || 'B P K Siddharth';
+    const cleaned = draftName.trim() || record.holderName || createDefaultUserName();
     onUpdateHolderName(cleaned);
     setDraftName(cleaned);
     setIsEditingName(false);
@@ -111,7 +112,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
                   setDraftName(record.holderName);
                   setIsEditingName(true);
                 }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-light-surface-container-low dark:bg-dark-surface-container hover:border-pastel-mint text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-full font-label text-label-md font-semibold cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-light-surface-container-low dark:bg-dark-surface-container hover:border-pastel-mint text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-lg font-label text-label-md font-semibold cursor-pointer transition-colors"
               >
                 <Edit3 className="w-3.5 h-3.5 text-light-secondary dark:text-pastel-sky" />
                 <span>Personalize Name</span>
@@ -124,12 +125,12 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
                   onChange={(e) => setDraftName(e.target.value)}
                   maxLength={48}
                   placeholder="Enter full name"
-                  className="px-3 py-1 text-xs rounded-full border border-light-outline dark:border-dark-outline bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-on-surface dark:text-dark-on-surface focus:outline-none"
+                  className="px-3 py-1 text-xs rounded-md border border-light-outline dark:border-dark-outline bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-on-surface dark:text-dark-on-surface focus:outline-none"
                   autoFocus
                 />
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-pastel-mint text-on-pastel text-xs font-bold cursor-pointer"
+                  className="inline-flex items-center gap-1 px-3 py-1 rounded-md bg-pastel-mint text-on-pastel text-xs font-bold cursor-pointer"
                 >
                   <Check className="w-3.5 h-3.5" />
                   <span>Save</span>
@@ -140,7 +141,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
             <button
               type="button"
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-light-primary dark:bg-pastel-mint text-white dark:text-on-pastel rounded-full font-label text-label-md font-bold cursor-pointer hover:brightness-95 transition"
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-light-primary dark:bg-pastel-mint text-white dark:text-on-pastel rounded-lg font-label text-label-md font-bold cursor-pointer hover:brightness-95 transition"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>Print / Save PDF</span>
@@ -150,7 +151,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close certificate modal"
-              className="text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface p-1.5 rounded-full hover:bg-light-surface-container dark:hover:bg-dark-surface-container cursor-pointer"
+              className="text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface p-1.5 rounded-lg hover:bg-light-surface-container dark:hover:bg-dark-surface-container cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>

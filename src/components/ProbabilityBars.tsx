@@ -88,7 +88,7 @@ export const ProbabilityBars: React.FC<ProbabilityBarsProps> = ({
                   onMarkSeen={onMarkGlossarySeen}
                 />{' '}
                 · Last:{' '}
-                <span className="px-2 py-0.5 rounded-full bg-pastel-butter text-on-pastel font-mono text-mono-sm">
+                <span className="font-mono text-mono-sm font-bold text-light-tertiary dark:text-pastel-butter">
                   {shotResults.lastCollapsedLabel}
                 </span>
               </span>
@@ -109,7 +109,7 @@ export const ProbabilityBars: React.FC<ProbabilityBarsProps> = ({
         <button
           type="button"
           onClick={onRunShots}
-          className="min-h-[36px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-md hover:opacity-90 active:scale-95 transition-transform cursor-pointer whitespace-nowrap shrink-0"
+          className="min-h-[36px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-md hover:opacity-90 active:scale-95 transition-transform cursor-pointer whitespace-nowrap shrink-0"
         >
           <Zap className="w-3.5 h-3.5" />
           <span>Run 1,000 Shots</span>

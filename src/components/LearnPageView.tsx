@@ -338,7 +338,7 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
             <button
               type="button"
               onClick={() => onToggleChapterComplete(selectedChapterId)}
-              className={`min-h-10 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border font-label text-label-md transition-colors cursor-pointer whitespace-nowrap ${
+              className={`min-h-10 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg border font-label text-label-md transition-colors cursor-pointer whitespace-nowrap ${
                 isSelectedComplete
                   ? 'border-pastel-mint bg-pastel-mint text-on-pastel'
                   : 'border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-pastel-mint'
@@ -468,14 +468,14 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
                 }}
                 placeholder="Search qubit, waves, gates..."
                 aria-label="Search lesson library"
-                className="w-full pl-10 pr-4 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant/60 dark:placeholder:text-dark-on-surface-variant/60 focus:outline-none focus:border-pastel-mint"
+                className="w-full pl-10 pr-4 py-2 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant/60 dark:placeholder:text-dark-on-surface-variant/60 focus:outline-none focus:border-pastel-mint"
               />
             </div>
           </div>
 
           {/* Filter Strip */}
           <div className="flex flex-wrap items-center gap-3">
-            <div className="inline-flex items-center gap-1 border border-light-outline-variant dark:border-dark-outline-variant rounded-full p-1">
+            <div className="inline-flex items-center gap-1 border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-1">
               {(
                 [
                   { key: 'all', label: 'All Levels' },
@@ -490,7 +490,7 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
                     setLevelRangeFilter(tab.key);
                     setVisibleCount(6);
                   }}
-                  className={`px-3 py-1 rounded-full font-label text-label-md cursor-pointer transition-colors ${
+                  className={`px-3 py-1 rounded-md font-label text-label-md cursor-pointer transition-colors ${
                     levelRangeFilter === tab.key
                       ? 'bg-pastel-mint text-on-pastel'
                       : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface'
@@ -501,7 +501,7 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
               ))}
             </div>
 
-            <div className="inline-flex items-center gap-1 border border-light-outline-variant dark:border-dark-outline-variant rounded-full p-1">
+            <div className="inline-flex items-center gap-1 border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-1">
               {(
                 [
                   { key: 'all', label: 'Any Length' },
@@ -516,7 +516,7 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
                     setDurationFilter(tab.key);
                     setVisibleCount(6);
                   }}
-                  className={`px-3 py-1 rounded-full font-label text-label-md cursor-pointer transition-colors ${
+                  className={`px-3 py-1 rounded-md font-label text-label-md cursor-pointer transition-colors ${
                     durationFilter === tab.key
                       ? 'bg-pastel-sky text-on-pastel'
                       : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface'
@@ -527,7 +527,7 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
               ))}
             </div>
 
-            <div className="inline-flex items-center gap-1 border border-light-outline-variant dark:border-dark-outline-variant rounded-full p-1">
+            <div className="inline-flex items-center gap-1 border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-1">
               {(
                 [
                   { key: 'all', label: 'All Media' },
@@ -542,7 +542,7 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
                     setTypeFilter(tab.key);
                     setVisibleCount(6);
                   }}
-                  className={`px-3 py-1 rounded-full font-label text-label-md cursor-pointer transition-colors ${
+                  className={`px-3 py-1 rounded-md font-label text-label-md cursor-pointer transition-colors ${
                     typeFilter === tab.key
                       ? 'bg-pastel-butter text-on-pastel'
                       : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface'
@@ -591,9 +591,12 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
                           Level {lesson.levelId} · {lesson.friendlyChapterTitle}
                         </span>
                         {lesson.levelId >= 4 && (
-                          <span className="px-2 py-0.5 rounded-full bg-pastel-butter text-on-pastel text-[10px]">
-                            Pro
-                          </span>
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="font-semibold uppercase tracking-wider text-light-tertiary dark:text-pastel-butter text-[10px]">
+                              Pro
+                            </span>
+                          </>
                         )}
                       </span>
                       <span className="inline-flex items-center gap-1 tabular-nums">
@@ -619,7 +622,7 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
                           onClick={() =>
                             openLessonInPlayer(lesson.levelId, lesson.videoIndex, 'handwritten_notes')
                           }
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-light-outline-variant dark:border-dark-outline-variant hover:border-pastel-sky text-light-on-surface dark:text-dark-on-surface font-label text-label-md cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant hover:border-pastel-sky text-light-on-surface dark:text-dark-on-surface font-label text-label-md cursor-pointer"
                         >
                           <FileText className="w-3 h-3 text-light-secondary dark:text-pastel-sky" />
                           <span>Notes</span>
@@ -633,7 +636,7 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
                               playerRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
                             }
                           }}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-light-outline-variant dark:border-dark-outline-variant hover:border-pastel-butter text-light-on-surface dark:text-dark-on-surface font-label text-label-md cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant hover:border-pastel-butter text-light-on-surface dark:text-dark-on-surface font-label text-label-md cursor-pointer"
                         >
                           <AlertCircle className="w-3 h-3 text-light-tertiary dark:text-pastel-butter" />
                           <span>Myths</span>
@@ -685,7 +688,7 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
               <button
                 type="button"
                 onClick={() => setVisibleCount((prev) => prev + 6)}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant hover:border-pastel-mint font-label text-label-md text-light-on-surface dark:text-dark-on-surface transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant hover:border-pastel-mint font-label text-label-md text-light-on-surface dark:text-dark-on-surface transition-colors cursor-pointer"
               >
                 <Layers className="w-4 h-4 text-light-secondary dark:text-pastel-mint" />
                 <span>Load more lessons ({filteredLessons.length - visibleCount} remaining)</span>
@@ -806,7 +809,7 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onUpdateUxPrefs({ showMath: true })}
-                    className="min-h-10 px-5 py-2 rounded-full bg-pastel-mint text-on-pastel font-label text-label-md cursor-pointer"
+                    className="min-h-10 px-5 py-2 rounded-lg bg-pastel-mint text-on-pastel font-label text-label-md cursor-pointer"
                   >
                     Show math formulas
                   </button>
@@ -1041,7 +1044,7 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
               <button
                 type="button"
                 onClick={onOpenCertificate}
-                className="min-h-10 px-5 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:border-pastel-sky cursor-pointer whitespace-nowrap"
+                className="min-h-10 px-5 py-2 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:border-pastel-sky cursor-pointer whitespace-nowrap"
               >
                 Preview Certificate
               </button>
@@ -1051,7 +1054,7 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
                   e.preventDefault();
                   onNavigate('/labs');
                 }}
-                className="min-h-10 inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-md hover:opacity-90 cursor-pointer whitespace-nowrap"
+                className="min-h-10 inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-md hover:opacity-90 cursor-pointer whitespace-nowrap"
               >
                 <span>Open 10-Lab Bootcamp</span>
                 <ArrowRight className="w-4 h-4" />
@@ -1112,7 +1115,7 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
                 href={LINKEDIN_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant hover:border-pastel-sky font-label text-label-md text-light-on-surface dark:text-dark-on-surface"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant hover:border-pastel-sky font-label text-label-md text-light-on-surface dark:text-dark-on-surface"
               >
                 <Linkedin className="w-3.5 h-3.5 text-light-secondary dark:text-pastel-sky" />
                 <span>LinkedIn</span>
@@ -1121,7 +1124,7 @@ export const LearnPageView: React.FC<LearnPageViewProps> = ({
                 href={INSTAGRAM_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant hover:border-pastel-coral font-label text-label-md text-light-on-surface dark:text-dark-on-surface"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant hover:border-pastel-coral font-label text-label-md text-light-on-surface dark:text-dark-on-surface"
               >
                 <Instagram className="w-3.5 h-3.5 text-red-500 dark:text-pastel-coral" />
                 <span>@qsandbox.in</span>

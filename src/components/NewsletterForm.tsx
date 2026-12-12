@@ -105,7 +105,7 @@ export const NewsletterForm: React.FC<NewsletterFormProps> = ({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
       <div className="lg:col-span-5 space-y-3">
-        <span className="inline-block font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-pastel-mint text-on-pastel uppercase font-semibold">
+        <span className="inline-block font-mono text-mono-sm text-light-secondary dark:text-pastel-mint uppercase font-semibold tracking-wider">
           Newsletter &amp; Roadmap Access
         </span>
         <h2 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface leading-snug">
@@ -208,7 +208,7 @@ export const NewsletterForm: React.FC<NewsletterFormProps> = ({
             <button
               type="submit"
               disabled={submitting}
-              className="w-full min-h-[42px] inline-flex items-center justify-center gap-2 px-5 py-2 rounded-full bg-pastel-butter text-on-pastel font-label text-label-md font-bold transition hover:brightness-95 disabled:opacity-60 cursor-pointer whitespace-nowrap"
+              className="w-full min-h-[42px] inline-flex items-center justify-center gap-2 px-5 py-2 rounded-lg bg-pastel-butter text-on-pastel font-label text-label-md font-bold transition hover:brightness-95 disabled:opacity-60 cursor-pointer whitespace-nowrap"
             >
               <Send className="w-3.5 h-3.5 shrink-0" />
               <span>

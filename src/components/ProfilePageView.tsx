@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Activity,
   Award,
@@ -6,11 +6,9 @@ import {
   BookOpen,
   Check,
   CheckCircle2,
-  Cpu,
   Download,
   Edit3,
   Moon,
-  Palette,
   RotateCcw,
   Sliders,
   Sparkles,
@@ -33,15 +31,17 @@ import {
   FontScale,
   MotionIntensity,
   ProfileRole,
+  ScienceAvatarId,
   StreakState,
   ThemeMode,
   UserProfilePreferences,
   UserUxPreferences,
   calculateCertificateProgressPct,
+  createDefaultUserName,
   formatCertificateHolderName,
-  getInitialsFromName,
 } from '../lib/deviceCredential';
 import { Breadcrumbs } from './Breadcrumbs';
+import { SCIENCE_AVATARS, ScienceAvatar } from './ScienceAvatar';
 
 interface ProfilePageViewProps {
   breadcrumbs: BreadcrumbItem[];
@@ -175,16 +175,36 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<ProfileTab>('stats');
   const [inlineEditOpen, setInlineEditOpen] = useState<boolean>(false);
+  const [inlineAvatarOpen, setInlineAvatarOpen] = useState<boolean>(false);
 
-  const [draftName, setDraftName] = useState<string>(
-    deviceRecord.holderName === 'Quantum Explorer' ? 'B P K Siddharth' : deviceRecord.holderName
-  );
+  const [draftName, setDraftName] = useState<string>(deviceRecord.holderName);
   const [draftRole, setDraftRole] = useState<ProfileRole>(profilePrefs.roleLabel);
   const [draftOrg, setDraftOrg] = useState<string>(profilePrefs.gradeOrOrg);
   const [draftBio, setDraftBio] = useState<string>(profilePrefs.bio);
   const [draftAvatarStyle, setDraftAvatarStyle] = useState<AvatarStyle>(profilePrefs.avatarStyle);
+  const [draftAvatarId, setDraftAvatarId] = useState<ScienceAvatarId>(profilePrefs.avatarId);
   const [draftWeeklyGoal, setDraftWeeklyGoal] = useState<number>(profilePrefs.weeklyGoalLabs);
   const [profileSavedBanner, setProfileSavedBanner] = useState<boolean>(false);
+
+  useEffect(() => {
+    setDraftName(deviceRecord.holderName);
+  }, [deviceRecord.holderName]);
+
+  useEffect(() => {
+    setDraftRole(profilePrefs.roleLabel);
+    setDraftOrg(profilePrefs.gradeOrOrg);
+    setDraftBio(profilePrefs.bio);
+    setDraftAvatarStyle(profilePrefs.avatarStyle);
+    setDraftAvatarId(profilePrefs.avatarId);
+    setDraftWeeklyGoal(profilePrefs.weeklyGoalLabs);
+  }, [
+    profilePrefs.roleLabel,
+    profilePrefs.gradeOrOrg,
+    profilePrefs.bio,
+    profilePrefs.avatarStyle,
+    profilePrefs.avatarId,
+    profilePrefs.weeklyGoalLabs,
+  ]);
 
   const [hoveredRadarIdx, setHoveredRadarIdx] = useState<number | null>(null);
   const [hoveredBarIdx, setHoveredBarIdx] = useState<number | null>(null);
@@ -283,22 +303,26 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
   const displayName =
     deviceRecord.holderName && deviceRecord.holderName !== 'Quantum Explorer'
       ? deviceRecord.holderName
-      : 'B P K Siddharth';
+      : 'User_QS7B42';
 
-  const initials = getInitialsFromName(displayName);
   const avatarCfg =
     AVATAR_STYLE_OPTIONS.find((a) => a.id === profilePrefs.avatarStyle) || AVATAR_STYLE_OPTIONS[0];
+  const activeScienceAvatar =
+    SCIENCE_AVATARS.find((a) => a.id === profilePrefs.avatarId) || SCIENCE_AVATARS[3];
 
-  const handleCycleAvatar = () => {
-    const idx = AVATAR_STYLE_OPTIONS.findIndex((a) => a.id === profilePrefs.avatarStyle);
-    const next = AVATAR_STYLE_OPTIONS[(idx + 1) % AVATAR_STYLE_OPTIONS.length];
-    setDraftAvatarStyle(next.id);
-    onUpdateProfilePrefs({ avatarStyle: next.id });
+  const handleSelectAvatarId = (id: ScienceAvatarId) => {
+    setDraftAvatarId(id);
+    onUpdateProfilePrefs({ avatarId: id });
+  };
+
+  const handleSelectAvatarStyle = (style: AvatarStyle) => {
+    setDraftAvatarStyle(style);
+    onUpdateProfilePrefs({ avatarStyle: style });
   };
 
   const handleSaveInlineName = (e: React.FormEvent) => {
     e.preventDefault();
-    const cleaned = draftName.trim() || 'B P K Siddharth';
+    const cleaned = draftName.trim() || deviceRecord.holderName || createDefaultUserName();
     onUpdateHolderName(cleaned);
     setInlineEditOpen(false);
     setProfileSavedBanner(true);
@@ -307,13 +331,14 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
 
   const handleSaveProfileForm = (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanedName = draftName.trim() || 'B P K Siddharth';
+    const cleanedName = draftName.trim() || deviceRecord.holderName || createDefaultUserName();
     onUpdateHolderName(cleanedName);
     onUpdateProfilePrefs({
       roleLabel: draftRole,
       gradeOrOrg: draftOrg.trim().slice(0, 64),
       bio: draftBio.trim().slice(0, 180),
       avatarStyle: draftAvatarStyle,
+      avatarId: draftAvatarId,
       weeklyGoalLabs: draftWeeklyGoal,
     });
     setProfileSavedBanner(true);
@@ -327,6 +352,7 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
       deviceId: deviceRecord.deviceId,
       role: profilePrefs.roleLabel,
       organization: profilePrefs.gradeOrOrg,
+      avatarId: profilePrefs.avatarId,
       completedLabs: deviceRecord.completedModules,
       completedChapters,
       totalXp,
@@ -403,18 +429,22 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
 
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-lg">
             <div className="flex items-start sm:items-center gap-5">
-              <div
-                className={`w-16 h-16 rounded-full font-headline text-headline-md flex items-center justify-center shrink-0 ring-2 ${avatarCfg.bgClass} ${avatarCfg.ringClass}`}
+              <button
+                type="button"
+                onClick={() => setInlineAvatarOpen((v) => !v)}
+                aria-label={`Change science avatar (${activeScienceAvatar.label})`}
+                title={`${activeScienceAvatar.label} · Click to change avatar`}
+                className={`w-16 h-16 rounded-full flex items-center justify-center shrink-0 ring-2 cursor-pointer transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-offset-2 focus-visible:ring-pastel-sky ${avatarCfg.bgClass} ${avatarCfg.ringClass}`}
               >
-                {initials}
-              </div>
+                <ScienceAvatar avatarId={profilePrefs.avatarId} className="w-11 h-11" />
+              </button>
               <div className="space-y-1.5 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-pastel-peach text-on-pastel">
+                  <span className="font-mono text-mono-sm font-bold uppercase tracking-wider text-light-tertiary dark:text-pastel-peach">
                     DEVICE RECORD
                   </span>
                   <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-pastel-sky">
-                    ID: {deviceRecord.deviceId}
+                    · ID: {deviceRecord.deviceId}
                   </span>
                   <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
                     · {profilePrefs.roleLabel}
@@ -437,24 +467,35 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
             <div className="flex flex-wrap items-center gap-2.5 shrink-0">
               <button
                 type="button"
-                onClick={() => setInlineEditOpen((v) => !v)}
-                className="min-h-10 inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-md hover:border-pastel-sky transition-colors cursor-pointer whitespace-nowrap"
+                onClick={() => {
+                  setInlineEditOpen((v) => !v);
+                  setInlineAvatarOpen(false);
+                }}
+                className="min-h-10 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-md hover:border-pastel-sky transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Edit3 className="w-4 h-4" />
                 <span>Edit Name &amp; Info</span>
               </button>
               <button
                 type="button"
-                onClick={handleCycleAvatar}
-                className="min-h-10 inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-md hover:border-pastel-butter transition-colors cursor-pointer whitespace-nowrap"
+                onClick={() => {
+                  setInlineAvatarOpen((v) => !v);
+                  setInlineEditOpen(false);
+                }}
+                aria-expanded={inlineAvatarOpen}
+                className={`min-h-10 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border font-label text-label-md transition-colors cursor-pointer whitespace-nowrap ${
+                  inlineAvatarOpen
+                    ? 'border-pastel-butter bg-pastel-butter/20 text-light-on-surface dark:text-dark-on-surface'
+                    : 'border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-pastel-butter'
+                }`}
               >
-                <Palette className="w-4 h-4" />
-                <span>Avatar Color</span>
+                <ScienceAvatar avatarId={profilePrefs.avatarId} className="w-4 h-4" />
+                <span>Choose Avatar</span>
               </button>
               <button
                 type="button"
                 onClick={onOpenCertificate}
-                className="min-h-10 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-md hover:opacity-90 transition-opacity cursor-pointer whitespace-nowrap"
+                className="min-h-10 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-md hover:opacity-90 transition-opacity cursor-pointer whitespace-nowrap"
               >
                 <Award className="w-4 h-4" />
                 <span>Device Credentials</span>
@@ -477,16 +518,84 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
                 maxLength={48}
                 value={draftName}
                 onChange={(e) => setDraftName(e.target.value)}
-                placeholder="Enter your name for credentials"
+                placeholder="Enter your display name"
                 className="flex-1 min-h-10 px-4 py-2 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:border-pastel-mint focus:outline-none"
               />
               <button
                 type="submit"
-                className="min-h-10 px-5 py-2 rounded-full bg-pastel-mint text-on-pastel font-label text-label-md hover:opacity-90 cursor-pointer"
+                className="min-h-10 px-5 py-2 rounded-lg bg-pastel-mint text-on-pastel font-label text-label-md hover:opacity-90 cursor-pointer"
               >
                 Save Name
               </button>
             </form>
+          )}
+
+          {/* Inline Science Avatar & Backdrop Picker */}
+          {inlineAvatarOpen && (
+            <div className="pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant space-y-4 animate-panel-enter">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <span className="font-mono text-mono-sm uppercase tracking-wider text-light-secondary dark:text-pastel-butter">
+                    Science Avatar Collection (7)
+                  </span>
+                  <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    Pick a science emblem and badge backdrop — updates instantly across QSandbox.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mr-1">
+                    Backdrop:
+                  </span>
+                  {AVATAR_STYLE_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => handleSelectAvatarStyle(opt.id)}
+                      title={opt.label}
+                      aria-label={`Select ${opt.label} backdrop`}
+                      className={`w-7 h-7 rounded-full cursor-pointer transition-transform ${opt.bgClass} ${
+                        profilePrefs.avatarStyle === opt.id
+                          ? 'ring-2 ring-offset-2 ring-light-primary dark:ring-pastel-mint dark:ring-offset-dark-surface scale-110'
+                          : 'opacity-80 hover:opacity-100'
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+                {SCIENCE_AVATARS.map((av) => {
+                  const selected = profilePrefs.avatarId === av.id;
+                  return (
+                    <button
+                      key={av.id}
+                      type="button"
+                      onClick={() => handleSelectAvatarId(av.id)}
+                      aria-pressed={selected}
+                      className={`p-3 rounded-xl border text-center flex flex-col items-center gap-2 cursor-pointer transition-all ${
+                        selected
+                          ? 'border-light-primary dark:border-pastel-mint bg-pastel-mint/15 ring-1 ring-pastel-mint'
+                          : 'border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container hover:border-pastel-sky'
+                      }`}
+                    >
+                      <span
+                        className={`w-11 h-11 rounded-full flex items-center justify-center ${avatarCfg.bgClass}`}
+                      >
+                        <ScienceAvatar avatarId={av.id} className="w-8 h-8" />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface leading-tight">
+                          {av.label}
+                        </div>
+                        <div className="font-body text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant leading-tight mt-0.5">
+                          {av.tagline}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           )}
 
           {/* Segmented Hairline Profile Sub-Tabs */}
@@ -732,7 +841,7 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
                           </div>
                         </div>
                       </div>
-                      <span className="font-mono text-mono-sm px-3 py-1 rounded-full bg-pastel-butter text-on-pastel tabular-nums">
+                      <span className="font-mono text-mono-sm font-bold text-light-tertiary dark:text-pastel-butter tabular-nums">
                         {foundationsCount} / 5 Labs
                       </span>
                     </div>
@@ -759,7 +868,7 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
                           </div>
                         </div>
                       </div>
-                      <span className="font-mono text-mono-sm px-3 py-1 rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+                      <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
                         {completedLabsCount} / {totalLabsCount} Labs
                       </span>
                     </div>
@@ -1290,7 +1399,7 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
                     maxLength={48}
                     value={draftName}
                     onChange={(e) => setDraftName(e.target.value)}
-                    placeholder="B P K Siddharth"
+                    placeholder="Enter your display name"
                     className="w-full px-3.5 py-2.5 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:border-pastel-mint"
                   />
                 </div>
@@ -1324,7 +1433,7 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
                       key={role}
                       type="button"
                       onClick={() => setDraftRole(role)}
-                      className={`py-2 px-3 rounded-full border font-label text-label-md cursor-pointer transition-colors ${
+                      className={`py-2 px-3 rounded-lg border font-label text-label-md cursor-pointer transition-colors ${
                         draftRole === role
                           ? 'bg-pastel-mint border-pastel-mint text-on-pastel'
                           : 'bg-light-surface-container-lowest dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-pastel-sky'
@@ -1354,10 +1463,52 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
                 />
               </div>
 
+              {/* Science Avatar Picker (7 Options) */}
+              <div className="space-y-2.5 pt-1">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="block font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface">
+                    Science Avatar
+                  </span>
+                  <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    {SCIENCE_AVATARS.find((a) => a.id === draftAvatarId)?.label}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  {SCIENCE_AVATARS.map((av) => {
+                    const selected = draftAvatarId === av.id;
+                    const activeBg =
+                      AVATAR_STYLE_OPTIONS.find((s) => s.id === draftAvatarStyle) ||
+                      AVATAR_STYLE_OPTIONS[0];
+                    return (
+                      <button
+                        key={av.id}
+                        type="button"
+                        onClick={() => setDraftAvatarId(av.id)}
+                        aria-pressed={selected}
+                        className={`p-2.5 rounded-xl border text-left flex items-center gap-2.5 cursor-pointer transition-all ${
+                          selected
+                            ? 'border-light-primary dark:border-pastel-mint bg-pastel-mint/15 ring-1 ring-pastel-mint'
+                            : 'border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container hover:border-pastel-sky'
+                        }`}
+                      >
+                        <span
+                          className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${activeBg.bgClass}`}
+                        >
+                          <ScienceAvatar avatarId={av.id} className="w-7 h-7" />
+                        </span>
+                        <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface leading-tight truncate">
+                          {av.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
                 <div className="space-y-2">
                   <span className="block font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface">
-                    Avatar Pastel Badge
+                    Avatar Backdrop Color
                   </span>
                   <div className="flex flex-wrap items-center gap-2.5">
                     {AVATAR_STYLE_OPTIONS.map((opt) => (
@@ -1366,7 +1517,8 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
                         type="button"
                         onClick={() => setDraftAvatarStyle(opt.id)}
                         title={opt.label}
-                        className={`w-10 h-10 rounded-full font-headline text-xs font-bold flex items-center justify-center cursor-pointer transition-transform ${
+                        aria-label={`Select ${opt.label} backdrop`}
+                        className={`w-10 h-10 rounded-full flex items-center justify-center cursor-pointer transition-transform ${
                           opt.bgClass
                         } ${
                           draftAvatarStyle === opt.id
@@ -1374,7 +1526,7 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
                             : 'opacity-80 hover:opacity-100'
                         }`}
                       >
-                        {getInitialsFromName(draftName || 'B P K Siddharth')}
+                        <ScienceAvatar avatarId={draftAvatarId} className="w-6 h-6" />
                       </button>
                     ))}
                   </div>
@@ -1402,7 +1554,7 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
               <div className="pt-2">
                 <button
                   type="submit"
-                  className="min-h-10 inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-md hover:opacity-90 cursor-pointer"
+                  className="min-h-10 inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-md hover:opacity-90 cursor-pointer"
                 >
                   <Check className="w-4 h-4" />
                   <span>Save Profile Changes</span>
@@ -1438,7 +1590,7 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
               <button
                 type="button"
                 onClick={onOpenCertificate}
-                className="w-full min-h-10 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant hover:border-pastel-mint font-label text-label-md text-light-on-surface dark:text-dark-on-surface cursor-pointer"
+                className="w-full min-h-10 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant hover:border-pastel-mint font-label text-label-md text-light-on-surface dark:text-dark-on-surface cursor-pointer"
               >
                 <Award className="w-4 h-4 text-pastel-butter" />
                 <span>Open Full Certificate Modal</span>
@@ -1639,7 +1791,7 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
                         key={mode}
                         type="button"
                         onClick={() => onUpdateUxPrefs({ motionIntensity: mode })}
-                        className={`py-2 px-3 rounded-full border font-label text-label-md capitalize cursor-pointer ${
+                        className={`py-2 px-3 rounded-lg border font-label text-label-md capitalize cursor-pointer ${
                           uxPrefs.motionIntensity === mode
                             ? 'bg-pastel-mint border-pastel-mint text-on-pastel'
                             : 'border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface'
@@ -1671,7 +1823,7 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
                     role="switch"
                     aria-checked={uxPrefs.soundEnabled}
                     onClick={() => onUpdateUxPrefs({ soundEnabled: !uxPrefs.soundEnabled })}
-                    className={`min-h-9 px-4 rounded-full border font-label text-label-md cursor-pointer transition-colors ${
+                    className={`min-h-9 px-4 rounded-lg border font-label text-label-md cursor-pointer transition-colors ${
                       uxPrefs.soundEnabled
                         ? 'bg-pastel-mint border-pastel-mint text-on-pastel'
                         : 'border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant'
@@ -1696,7 +1848,7 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
                     role="switch"
                     aria-checked={uxPrefs.showMath}
                     onClick={() => onUpdateUxPrefs({ showMath: !uxPrefs.showMath })}
-                    className={`min-h-9 px-4 rounded-full border font-label text-label-md cursor-pointer transition-colors ${
+                    className={`min-h-9 px-4 rounded-lg border font-label text-label-md cursor-pointer transition-colors ${
                       uxPrefs.showMath
                         ? 'bg-pastel-mint border-pastel-mint text-on-pastel'
                         : 'border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant'
@@ -1722,7 +1874,7 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
                   <button
                     type="button"
                     onClick={handleDownloadBackup}
-                    className="flex-1 min-h-10 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant hover:border-pastel-sky font-label text-label-md text-light-on-surface dark:text-dark-on-surface cursor-pointer whitespace-nowrap"
+                    className="flex-1 min-h-10 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant hover:border-pastel-sky font-label text-label-md text-light-on-surface dark:text-dark-on-surface cursor-pointer whitespace-nowrap"
                   >
                     <Download className="w-4 h-4" />
                     <span>Export Progress JSON</span>
@@ -1732,7 +1884,7 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setConfirmResetStep(true)}
-                      className="min-h-10 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full border border-pastel-coral text-red-600 dark:text-pastel-coral font-label text-label-md cursor-pointer whitespace-nowrap hover:bg-pastel-coral/15"
+                      className="min-h-10 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg border border-pastel-coral text-red-600 dark:text-pastel-coral font-label text-label-md cursor-pointer whitespace-nowrap hover:bg-pastel-coral/15"
                     >
                       <RotateCcw className="w-4 h-4" />
                       <span>Reset Progress</span>
@@ -1745,14 +1897,14 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
                           onResetAllData();
                           setConfirmResetStep(false);
                         }}
-                        className="flex-1 min-h-9 px-3 py-1.5 rounded-full bg-pastel-coral text-on-pastel font-label text-label-md cursor-pointer"
+                        className="flex-1 min-h-9 px-3 py-1.5 rounded-lg bg-pastel-coral text-on-pastel font-label text-label-md cursor-pointer"
                       >
                         Confirm Clear All Progress
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmResetStep(false)}
-                        className="min-h-9 px-4 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md cursor-pointer"
+                        className="min-h-9 px-4 py-1.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md cursor-pointer"
                       >
                         Cancel
                       </button>

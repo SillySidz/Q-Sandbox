@@ -226,11 +226,12 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
         <div className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-10 space-y-gutter-lg">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-lg">
             <div className="space-y-3 max-w-2xl">
-              <div className="inline-flex flex-wrap items-center gap-2">
-                <span className="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-pastel-mint text-on-pastel">
+              <div className="inline-flex flex-wrap items-center gap-2 font-mono text-mono-sm uppercase tracking-wider">
+                <span className="font-semibold text-light-secondary dark:text-pastel-mint">
                   LEVEL 0 · FIRST CONTACT
                 </span>
-                <span className="font-mono text-mono-sm text-light-secondary dark:text-pastel-sky">
+                <span aria-hidden="true" className="text-light-outline dark:text-dark-outline">·</span>
+                <span className="normal-case text-light-secondary dark:text-pastel-sky">
                   Zero Math · Zero Code
                 </span>
               </div>
@@ -245,29 +246,29 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
               </p>
             </div>
 
-            {/* Chapter Quick-Jump Pills */}
+            {/* Chapter Quick-Jump Links */}
             <div className="flex flex-wrap items-center gap-2 shrink-0">
               <a
                 href="#concept-superposition"
-                className="px-3.5 py-1.5 rounded-full bg-pastel-mint text-on-pastel font-label text-label-md hover:opacity-90 transition-opacity"
+                className="px-3.5 py-1.5 rounded-lg bg-pastel-mint text-on-pastel font-label text-label-md hover:opacity-90 transition-opacity"
               >
                 01 Superposition
               </a>
               <a
                 href="#concept-interference"
-                className="px-3.5 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-pastel-sky font-label text-label-md transition-colors"
+                className="px-3.5 py-1.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-pastel-sky font-label text-label-md transition-colors"
               >
                 02 Interference
               </a>
               <a
                 href="#concept-entanglement"
-                className="px-3.5 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-pastel-lilac font-label text-label-md transition-colors"
+                className="px-3.5 py-1.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-pastel-lilac font-label text-label-md transition-colors"
               >
                 03 Entanglement
               </a>
               <a
                 href="#concept-check"
-                className="px-3.5 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-pastel-butter font-label text-label-md transition-colors"
+                className="px-3.5 py-1.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-pastel-butter font-label text-label-md transition-colors"
               >
                 Quick Check
               </a>
@@ -369,14 +370,14 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
                     <button
                       type="button"
                       onClick={handleMeasureCoin}
-                      className="min-h-10 px-4 py-1.5 rounded-full bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-md hover:opacity-90 active:scale-95 transition-transform cursor-pointer"
+                      className="min-h-10 px-4 py-1.5 rounded-lg bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-md hover:opacity-90 active:scale-95 transition-transform cursor-pointer"
                     >
                       Catch Coin
                     </button>
                     <button
                       type="button"
                       onClick={() => setCoinState('spinning')}
-                      className="min-h-10 px-3 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-md hover:border-pastel-mint transition-colors cursor-pointer"
+                      className="min-h-10 px-3 py-1.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-md hover:border-pastel-mint transition-colors cursor-pointer"
                     >
                       Spin
                     </button>
@@ -464,7 +465,7 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setPhaseDeg(0)}
-                  className={`px-3 py-1 rounded-full font-mono text-mono-sm cursor-pointer transition-colors ${
+                  className={`px-3 py-1.5 rounded-lg font-mono text-mono-sm cursor-pointer transition-colors ${
                     phaseDeg === 0
                       ? 'bg-pastel-sky text-on-pastel'
                       : 'border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-pastel-sky'
@@ -475,7 +476,7 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setPhaseDeg(90)}
-                  className={`px-3 py-1 rounded-full font-mono text-mono-sm cursor-pointer transition-colors ${
+                  className={`px-3 py-1.5 rounded-lg font-mono text-mono-sm cursor-pointer transition-colors ${
                     phaseDeg === 90
                       ? 'bg-pastel-sky text-on-pastel'
                       : 'border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-pastel-sky'
@@ -486,7 +487,7 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setPhaseDeg(180)}
-                  className={`px-3 py-1 rounded-full font-mono text-mono-sm cursor-pointer transition-colors ${
+                  className={`px-3 py-1.5 rounded-lg font-mono text-mono-sm cursor-pointer transition-colors ${
                     phaseDeg === 180
                       ? 'bg-pastel-coral text-on-pastel'
                       : 'border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-pastel-coral'
@@ -504,10 +505,10 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
                   Combined Wave Amplitude
                 </span>
                 <span
-                  className={`font-mono text-mono-sm px-3 py-1 rounded-full tabular-nums ${
+                  className={`font-mono text-mono-sm font-semibold tabular-nums ${
                     waveSvgPaths.strength < 20
-                      ? 'bg-pastel-coral text-on-pastel'
-                      : 'bg-pastel-sky text-on-pastel'
+                      ? 'text-red-600 dark:text-pastel-coral'
+                      : 'text-light-secondary dark:text-pastel-sky'
                   }`}
                 >
                   {waveSvgPaths.strength >= 85
@@ -600,7 +601,7 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
               </p>
 
               {/* Mode toggle */}
-              <div className="inline-flex items-center p-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+              <div className="inline-flex items-center p-1 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
                 <button
                   type="button"
                   onClick={() => {
@@ -608,7 +609,7 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
                     setPairResult(null);
                     setPairStats({ matched: 0, total: 0 });
                   }}
-                  className={`px-3 py-1 rounded-full font-label text-label-md transition-colors cursor-pointer ${
+                  className={`px-3 py-1 rounded-md font-label text-label-md transition-colors cursor-pointer ${
                     entangleMode === 'entangled'
                       ? 'bg-pastel-lilac text-on-pastel'
                       : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'
@@ -623,7 +624,7 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
                     setPairResult(null);
                     setPairStats({ matched: 0, total: 0 });
                   }}
-                  className={`px-3 py-1 rounded-full font-label text-label-md transition-colors cursor-pointer ${
+                  className={`px-3 py-1 rounded-md font-label text-label-md transition-colors cursor-pointer ${
                     entangleMode === 'independent'
                       ? 'bg-pastel-lilac text-on-pastel'
                       : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'
@@ -637,14 +638,14 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
                 <button
                   type="button"
                   onClick={handleOpenPair}
-                  className="min-h-10 px-5 py-2 rounded-full bg-pastel-lilac text-on-pastel font-label text-label-md hover:opacity-90 active:scale-95 transition-transform cursor-pointer"
+                  className="min-h-10 px-5 py-2 rounded-lg bg-pastel-lilac text-on-pastel font-label text-label-md hover:opacity-90 active:scale-95 transition-transform cursor-pointer"
                 >
                   Open Left Box
                 </button>
                 <button
                   type="button"
                   onClick={() => setPairResult(null)}
-                  className="min-h-10 px-4 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-md hover:border-pastel-lilac transition-colors cursor-pointer"
+                  className="min-h-10 px-4 py-2 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-md hover:border-pastel-lilac transition-colors cursor-pointer"
                 >
                   Reset Pair
                 </button>
@@ -728,7 +729,7 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
                   setMiniGates((p) => [...p, 'H']);
                   setMiniSample(null);
                 }}
-                className="px-4 py-2 rounded-full bg-pastel-mint text-on-pastel disabled:opacity-45 font-label text-label-md hover:opacity-90 cursor-pointer"
+                className="px-4 py-2 rounded-lg bg-pastel-mint text-on-pastel disabled:opacity-45 font-label text-label-md hover:opacity-90 cursor-pointer"
               >
                 + Spin (H)
               </button>
@@ -739,7 +740,7 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
                   setMiniGates((p) => [...p, 'X']);
                   setMiniSample(null);
                 }}
-                className="px-4 py-2 rounded-full bg-pastel-coral text-on-pastel disabled:opacity-45 font-label text-label-md hover:opacity-90 cursor-pointer"
+                className="px-4 py-2 rounded-lg bg-pastel-coral text-on-pastel disabled:opacity-45 font-label text-label-md hover:opacity-90 cursor-pointer"
               >
                 + Flip (X)
               </button>
@@ -749,7 +750,7 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
                   setMiniGates([]);
                   setMiniSample(null);
                 }}
-                className="px-3.5 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-pastel-coral cursor-pointer transition-colors"
+                className="px-3.5 py-2 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-pastel-coral cursor-pointer transition-colors"
               >
                 Clear
               </button>
@@ -760,7 +761,7 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
               onClick={() =>
                 setMiniSample(Math.random() * 100 < miniOutcomeProbs.p1 ? 1 : 0)
               }
-              className="min-h-10 inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-light-primary-container dark:bg-pastel-butter text-light-on-primary dark:text-on-pastel font-label text-label-md hover:opacity-90 active:scale-95 transition-transform cursor-pointer"
+              className="min-h-10 inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-light-primary-container dark:bg-pastel-butter text-light-on-primary dark:text-on-pastel font-label text-label-md hover:opacity-90 active:scale-95 transition-transform cursor-pointer"
             >
               <Zap className="w-3.5 h-3.5" />
               <span>Measure Wire</span>
@@ -768,7 +769,7 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
           </div>
 
           <div className="border-y border-light-outline-variant dark:border-dark-outline-variant py-5 flex items-center gap-3 overflow-x-auto">
-            <span className="font-mono text-mono-sm px-3 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface shrink-0">
+            <span className="font-mono text-mono-sm font-bold text-light-on-surface dark:text-dark-on-surface shrink-0">
               |0⟩
             </span>
             <div className="relative flex-1 min-w-[220px] flex items-center gap-4">
@@ -805,11 +806,12 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
             <div className="lg:col-span-7 space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="inline-flex items-center gap-2">
-                  <span className="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-pastel-butter text-on-pastel">
+                <div className="inline-flex items-center gap-2 font-mono text-mono-sm">
+                  <span className="font-semibold uppercase tracking-wider text-light-tertiary dark:text-pastel-butter">
                     QUICK CHECK
                   </span>
-                  <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  <span aria-hidden="true" className="text-light-outline dark:text-dark-outline">·</span>
+                  <span className="text-light-on-surface-variant dark:text-dark-on-surface-variant">
                     3 Questions
                   </span>
                 </div>
@@ -890,7 +892,7 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
                     e.preventDefault();
                     onNavigate('/learn');
                   }}
-                  className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-lg hover:opacity-90 active:scale-95 transition-transform cursor-pointer"
+                  className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-lg hover:opacity-90 active:scale-95 transition-transform cursor-pointer"
                 >
                   <BookOpen className="w-4 h-4" />
                   <span>Enter Level 1</span>
@@ -902,7 +904,7 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
                     e.preventDefault();
                     onAdvanceToLevel2();
                   }}
-                  className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-lg hover:border-pastel-sky transition-colors cursor-pointer"
+                  className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-lg hover:border-pastel-sky transition-colors cursor-pointer"
                 >
                   <Cpu className="w-4 h-4" />
                   <span>Open Circuit Studio</span>
@@ -913,7 +915,7 @@ export const BasicsPageView: React.FC<BasicsPageViewProps> = ({
                     e.preventDefault();
                     onStartLab1();
                   }}
-                  className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-pastel-butter/80 text-light-on-surface dark:text-pastel-butter font-label text-label-md hover:bg-pastel-butter/15 transition-colors cursor-pointer"
+                  className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg border border-pastel-butter/80 text-light-on-surface dark:text-pastel-butter font-label text-label-md hover:bg-pastel-butter/15 transition-colors cursor-pointer"
                 >
                   <span>Start Lab 1</span>
                   <ArrowRight className="w-3.5 h-3.5" />

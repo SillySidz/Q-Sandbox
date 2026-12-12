@@ -47,7 +47,7 @@ export const TransportBar: React.FC<TransportBarProps> = ({
           onClick={onTogglePlay}
           aria-label={isPlaying ? 'Pause simulation (Space)' : 'Play simulation (Space)'}
           title="Play / Pause (Space)"
-          className={`min-h-[36px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-label text-label-md transition-transform active:scale-95 cursor-pointer ${
+          className={`min-h-[36px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg font-label text-label-md transition-transform active:scale-95 cursor-pointer ${
             isPlaying
               ? 'bg-pastel-mint text-on-pastel'
               : 'bg-pastel-butter text-on-pastel hover:opacity-90'
@@ -62,7 +62,7 @@ export const TransportBar: React.FC<TransportBarProps> = ({
           onClick={onStepPrev}
           aria-label="Step back (Left Arrow)"
           title="Step back (←)"
-          className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-pastel-sky hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors cursor-pointer"
+          className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-pastel-sky hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
@@ -72,7 +72,7 @@ export const TransportBar: React.FC<TransportBarProps> = ({
           onClick={onStepNext}
           aria-label="Step forward (Right Arrow)"
           title="Step forward (→)"
-          className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-pastel-sky hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors cursor-pointer"
+          className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-pastel-sky hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors cursor-pointer"
         >
           <ChevronRight className="w-4 h-4" />
         </button>
@@ -82,7 +82,7 @@ export const TransportBar: React.FC<TransportBarProps> = ({
           onClick={onReset}
           aria-label="Reset circuit (R)"
           title="Reset circuit (R)"
-          className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-pastel-coral hover:text-light-error dark:hover:text-pastel-coral transition-colors cursor-pointer"
+          className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-pastel-coral hover:text-light-error dark:hover:text-pastel-coral transition-colors cursor-pointer"
         >
           <RotateCcw className="w-3.5 h-3.5" />
         </button>
@@ -128,7 +128,7 @@ export const TransportBar: React.FC<TransportBarProps> = ({
       <button
         type="button"
         onClick={onRunShots}
-        className="min-h-[36px] px-3.5 rounded-full bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-md inline-flex items-center gap-1.5 hover:opacity-90 active:scale-95 transition-transform cursor-pointer whitespace-nowrap"
+        className="min-h-[36px] px-3.5 rounded-lg bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-md inline-flex items-center gap-1.5 hover:opacity-90 active:scale-95 transition-transform cursor-pointer whitespace-nowrap"
       >
         <Zap className="w-3.5 h-3.5" />
         <span>Run 1,000</span>

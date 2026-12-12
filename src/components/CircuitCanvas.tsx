@@ -288,7 +288,7 @@ export const CircuitCanvas: React.FC<CircuitCanvasProps> = ({
                 type="button"
                 onClick={() => onSelectStepCursor(s)}
                 title={`Inspect state after step t${s + 1}`}
-                className={`min-h-[28px] text-center py-0.5 rounded-full transition-colors cursor-pointer tabular-nums ${
+                className={`min-h-[28px] text-center py-0.5 rounded-md transition-colors cursor-pointer tabular-nums ${
                   active
                     ? 'bg-pastel-mint text-on-pastel font-bold'
                     : 'hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface'
@@ -316,7 +316,7 @@ export const CircuitCanvas: React.FC<CircuitCanvasProps> = ({
                   type="button"
                   onClick={() => onSelectInspectQubit(q)}
                   title={`Inspect q[${q}] on Bloch sphere`}
-                  className={`min-h-[38px] text-left font-mono text-mono-md px-2.5 py-1 rounded-full transition-colors cursor-pointer whitespace-nowrap tabular-nums border ${
+                  className={`min-h-[38px] text-left font-mono text-mono-md px-2.5 py-1 rounded-lg transition-colors cursor-pointer whitespace-nowrap tabular-nums border ${
                     inspectQubit === q
                       ? 'bg-pastel-mint/20 dark:bg-pastel-mint/15 border-pastel-mint text-light-on-surface dark:text-pastel-mint font-bold'
                       : 'border-transparent text-light-on-surface-variant dark:text-pastel-sky hover:text-light-on-surface dark:hover:text-dark-on-surface'
@@ -440,7 +440,7 @@ export const CircuitCanvas: React.FC<CircuitCanvasProps> = ({
             <button
               type="button"
               onClick={() => onPlaceGate(0, 0, 'H')}
-              className="min-h-[36px] px-4 py-1.5 rounded-full bg-pastel-mint text-on-pastel font-label text-label-md hover:opacity-90 cursor-pointer"
+              className="min-h-[36px] px-4 py-1.5 rounded-lg bg-pastel-mint text-on-pastel font-label text-label-md hover:opacity-90 cursor-pointer"
             >
               Drop H on q[0]
             </button>

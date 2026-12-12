@@ -37,6 +37,10 @@ function generateHexToken(length: number): string {
   return result;
 }
 
+export function createDefaultUserName(): string {
+  return `User_${generateHexToken(6)}`;
+}
+
 function createDeviceId(): string {
   return `DEV-${generateHexToken(4)}-${generateHexToken(4)}`;
 }
@@ -61,7 +65,7 @@ export const DEFAULT_UX_PREFERENCES: UserUxPreferences = {
 export function createDefaultDeviceBootcampRecord(): DeviceBootcampRecord {
   return {
     deviceId: 'DEV-QSANDBOX',
-    holderName: 'Quantum Explorer',
+    holderName: 'User_QS7B42',
     completedModules: [],
     revealedModules: [],
     credentialId: null,
@@ -92,10 +96,15 @@ export function loadDeviceBootcampRecord(): DeviceBootcampRecord {
       const allTenDone = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].every((id) =>
         completedModules.includes(id)
       );
+      const rawHolder = typeof parsed.holderName === 'string' ? parsed.holderName.trim() : '';
+      const resolvedHolderName =
+        rawHolder && rawHolder !== 'Quantum Explorer'
+          ? rawHolder
+          : createDefaultUserName();
 
-      return {
+      const loadedRecord: DeviceBootcampRecord = {
         deviceId,
-        holderName: parsed.holderName || 'Quantum Explorer',
+        holderName: resolvedHolderName,
         completedModules,
         revealedModules,
         credentialId:
@@ -108,6 +117,10 @@ export function loadDeviceBootcampRecord(): DeviceBootcampRecord {
         advancedIssuedAt:
           parsed.advancedIssuedAt || (allTenDone ? new Date().toISOString() : null),
       };
+      if (resolvedHolderName !== rawHolder) {
+        saveDeviceBootcampRecord(loadedRecord);
+      }
+      return loadedRecord;
     }
 
     localStorage.removeItem(LEGACY_COMPLETED_KEY);
@@ -117,7 +130,7 @@ export function loadDeviceBootcampRecord(): DeviceBootcampRecord {
 
   const fresh: DeviceBootcampRecord = {
     deviceId: createDeviceId(),
-    holderName: 'Quantum Explorer',
+    holderName: createDefaultUserName(),
     completedModules: [],
     revealedModules: [],
     credentialId: null,
@@ -519,6 +532,14 @@ export function saveThemeMode(mode: ThemeMode): void {
 
 export type ProfileRole = 'Student' | 'Educator' | 'Self-Learner' | 'Researcher';
 export type AvatarStyle = 'navy' | 'cyan' | 'gold' | 'violet' | 'emerald';
+export type ScienceAvatarId =
+  | 'ufo'
+  | 'beaker'
+  | 'rocket'
+  | 'atom'
+  | 'planet'
+  | 'dna'
+  | 'telescope';
 export type AccentPalette = 'ocean' | 'gold' | 'cobalt' | 'emerald';
 export type FontScale = 'compact' | 'comfortable' | 'large';
 
@@ -527,6 +548,7 @@ export interface UserProfilePreferences {
   gradeOrOrg: string;
   bio: string;
   avatarStyle: AvatarStyle;
+  avatarId: ScienceAvatarId;
   accentPalette: AccentPalette;
   fontScale: FontScale;
   weeklyGoalLabs: number;
@@ -537,10 +559,21 @@ export const DEFAULT_PROFILE_PREFERENCES: UserProfilePreferences = {
   gradeOrOrg: '',
   bio: '',
   avatarStyle: 'navy',
+  avatarId: 'atom',
   accentPalette: 'ocean',
   fontScale: 'comfortable',
   weeklyGoalLabs: 3,
 };
+
+const VALID_SCIENCE_AVATAR_IDS: ScienceAvatarId[] = [
+  'ufo',
+  'beaker',
+  'rocket',
+  'atom',
+  'planet',
+  'dna',
+  'telescope',
+];
 
 const PROFILE_PREFS_KEY = 'qsandbox_profile_prefs_v1';
 const DAILY_ACTIVITY_KEY = 'qsandbox_daily_activity_v1';
@@ -569,6 +602,11 @@ export function loadProfilePreferences(): UserProfilePreferences {
         parsed.avatarStyle === 'emerald'
           ? parsed.avatarStyle
           : 'navy',
+      avatarId:
+        typeof parsed.avatarId === 'string' &&
+        (VALID_SCIENCE_AVATAR_IDS as string[]).includes(parsed.avatarId)
+          ? (parsed.avatarId as ScienceAvatarId)
+          : 'atom',
       accentPalette:
         parsed.accentPalette === 'gold' ||
         parsed.accentPalette === 'cobalt' ||

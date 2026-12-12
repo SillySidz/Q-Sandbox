@@ -122,13 +122,13 @@ export const BlochSphere: React.FC<BlochSphereProps> = ({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex items-center gap-1 p-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+        <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
           {Array.from({ length: numQubits }, (_, q) => (
             <button
               key={q}
               type="button"
               onClick={() => onSelectQubit(q)}
-              className={`px-3 py-1 font-mono text-mono-sm rounded-full transition-colors cursor-pointer ${
+              className={`px-3 py-1 font-mono text-mono-sm rounded-md transition-colors cursor-pointer ${
                 selectedQubit === q
                   ? 'bg-pastel-mint text-on-pastel font-bold'
                   : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface'
@@ -140,10 +140,10 @@ export const BlochSphere: React.FC<BlochSphereProps> = ({
         </div>
 
         <span
-          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono text-mono-sm ${
+          className={`inline-flex items-center gap-1.5 font-mono text-mono-sm ${
             vector.isEntangled
-              ? 'bg-pastel-lilac text-on-pastel'
-              : 'bg-pastel-sky text-on-pastel'
+              ? 'text-light-secondary dark:text-pastel-lilac'
+              : 'text-light-secondary dark:text-pastel-sky'
           }`}
         >
           <Sparkles className="w-3.5 h-3.5" />
@@ -153,7 +153,7 @@ export const BlochSphere: React.FC<BlochSphereProps> = ({
               label="Mixed (Linked)"
               isFirstUseUnseen={!seenGlossaryTerms.includes('Entanglement')}
               onMarkSeen={onMarkGlossarySeen}
-              className="text-on-pastel [&_button]:text-on-pastel [&_button]:border-on-pastel/40"
+              className="text-light-secondary dark:text-pastel-lilac"
             />
           ) : (
             <GlossaryTooltip
@@ -161,7 +161,7 @@ export const BlochSphere: React.FC<BlochSphereProps> = ({
               label="Pure state"
               isFirstUseUnseen={!seenGlossaryTerms.includes('Bloch sphere')}
               onMarkSeen={onMarkGlossarySeen}
-              className="text-on-pastel [&_button]:text-on-pastel [&_button]:border-on-pastel/40"
+              className="text-light-secondary dark:text-pastel-sky"
             />
           )}
         </span>
@@ -341,7 +341,7 @@ export const BlochSphere: React.FC<BlochSphereProps> = ({
 
         <div className="space-y-2.5 flex-1">
           {collapsedResultLabel && (
-            <span className="inline-block font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-pastel-butter text-on-pastel">
+            <span className="inline-block font-mono text-mono-sm font-semibold text-light-tertiary dark:text-pastel-butter">
               Measured: {collapsedResultLabel}
             </span>
           )}

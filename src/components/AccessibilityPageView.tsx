@@ -30,7 +30,7 @@ export const AccessibilityPageView: React.FC<AccessibilityPageViewProps> = ({
 
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-lg">
             <div className="space-y-3 max-w-2xl">
-              <span className="inline-block font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-pastel-lilac text-on-pastel uppercase font-semibold">
+              <span className="inline-block font-mono text-mono-sm text-light-secondary dark:text-pastel-lilac uppercase font-semibold tracking-wider">
                 Inclusive Design · QSandbox
               </span>
               <h1 className="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">
@@ -49,7 +49,7 @@ export const AccessibilityPageView: React.FC<AccessibilityPageViewProps> = ({
                   e.preventDefault();
                   onNavigate('/studio');
                 }}
-                className="min-h-[42px] inline-flex items-center px-5 py-1.5 rounded-full bg-pastel-mint text-on-pastel font-label text-label-md font-bold whitespace-nowrap shrink-0"
+                className="min-h-[42px] inline-flex items-center px-5 py-1.5 rounded-lg bg-pastel-mint text-on-pastel font-label text-label-md font-bold whitespace-nowrap shrink-0"
               >
                 Open Circuit Studio
               </a>
@@ -59,7 +59,7 @@ export const AccessibilityPageView: React.FC<AccessibilityPageViewProps> = ({
                   e.preventDefault();
                   onNavigate('/basics');
                 }}
-                className="min-h-[42px] inline-flex items-center px-4 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low font-label text-label-md font-semibold hover:border-pastel-sky whitespace-nowrap shrink-0"
+                className="min-h-[42px] inline-flex items-center px-4 py-1.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low font-label text-label-md font-semibold hover:border-pastel-sky whitespace-nowrap shrink-0"
               >
                 Start Level 0 Basics
               </a>
@@ -114,7 +114,7 @@ export const AccessibilityPageView: React.FC<AccessibilityPageViewProps> = ({
               </p>
               <a
                 href={`mailto:${PRIMARY_CREATOR_EMAIL}?subject=QSandbox%20Accessibility%20Feedback`}
-                className="min-h-[42px] w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-light-primary dark:bg-pastel-mint text-white dark:text-on-pastel font-label text-label-md font-bold"
+                className="min-h-[42px] w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-light-primary dark:bg-pastel-mint text-white dark:text-on-pastel font-label text-label-md font-bold"
               >
                 <Mail className="w-3.5 h-3.5" />
                 <span>Email Accessibility Support</span>
