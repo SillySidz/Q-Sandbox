@@ -1,20 +1,30 @@
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   Award,
   BarChart3,
   Check,
   CheckCircle2,
   ChevronDown,
   Copy,
-  Cpu,
+  Download,
   Eye,
+  FileCode,
+  FileJson,
+  FileText,
+  GripVertical,
   HelpCircle,
+  History,
   Link2,
+  Loader2,
   Maximize2,
   Minimize2,
   Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
   Pause,
   Play,
+  Save,
   SlidersHorizontal,
   Sparkles,
   StepBack,
@@ -30,22 +40,31 @@ import {
 import {
   FREE_WEEKLY_AUTOGRADER_LIMIT,
   MotionIntensity,
+  StudioRunHistoryEntry,
   ThemeMode,
   UserUxPreferences,
+  loadStudioLayoutPrefs,
+  loadStudioRunHistory,
+  saveStudioLayoutPrefs,
+  saveStudioRunHistory,
 } from '../lib/deviceCredential';
 import {
   BootcampModule,
   BootcampVerificationResult,
   CircuitGrid,
   MAX_STEPS,
+  STUDIO_PRESETS_META,
   StepSnapshot,
+  StudioPresetId,
   WORKBENCH_GATES,
   WorkbenchGateType,
   buildPreset,
   buildShareableCircuitUrl,
   cloneGrid,
   createEmptyGrid,
+  decodeCircuitCompact,
   detectCircuitMilestone,
+  encodeCircuitCompact,
   evaluateCircuitSteps,
   getLastActiveStep,
   gridToOpenQasm,
@@ -58,9 +77,12 @@ import { CircuitCanvas } from './CircuitCanvas';
 import { ProbabilityBars } from './ProbabilityBars';
 import { InspectorTabId, InspectorTabs } from './InspectorTabs';
 import { TransportBar } from './TransportBar';
-import { StudioToast } from './StudioToast';
+import { StudioToast, StudioToastTone } from './StudioToast';
 import { MilestoneConfetti } from './MilestoneConfetti';
 import { GlossaryConceptKey, GlossaryTooltip } from './GlossaryTooltip';
+import { ErrorBoundary } from './ErrorBoundary';
+import { RecentRunsPanel } from './RecentRunsPanel';
+import { InspectorPanelSkeleton, QuickStartGallery } from './StudioSkeletons';
 
 const BlochSphere = lazy(() =>
   import('./BlochSphere').then((m) => ({ default: m.BlochSphere }))
@@ -96,7 +118,8 @@ interface StudioPageViewProps {
   onChangeNumQubits: (count: number) => void;
   onChangeGrid: (grid: CircuitGrid) => void;
   onChangeInspectQubit: (q: number) => void;
-  onLoadPreset: (presetId: 'superposition' | 'bell' | 'teleportation') => void;
+  onLoadPreset: (presetId: StudioPresetId) => void;
+  onSaveCircuit?: () => void;
   onVerifyTest: () => void;
   onGiveUpTest: () => void;
   onApplyTestSolution: () => void;
@@ -104,7 +127,8 @@ interface StudioPageViewProps {
   onOpenCertificate: () => void;
 }
 
-type MobileSheetTab = 'gates' | 'circuit' | 'results';
+type MobileSheetTab = 'input' | 'output' | 'history';
+type RunStatus = 'idle' | 'running' | 'success' | 'error';
 
 interface UndoEntry {
   grid: CircuitGrid;
@@ -115,9 +139,21 @@ interface UndoEntry {
 
 interface ToastState {
   message: string;
-  tone?: 'mint' | 'gold';
+  tone?: StudioToastTone;
   actionLabel?: string;
   onAction?: () => void;
+}
+
+function downloadTextFile(filename: string, content: string, mimeType: string): void {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  window.setTimeout(() => URL.revokeObjectURL(url), 500);
 }
 
 function gridToQiskitPython(grid: CircuitGrid, numQubits: number): string {
@@ -272,6 +308,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
   onChangeNumQubits,
   onChangeGrid,
   onChangeInspectQubit,
+  onSaveCircuit,
   onVerifyTest,
   onGiveUpTest,
   onApplyTestSolution,
@@ -285,8 +322,21 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
   const [isPlaying, setIsPlaying] = useState(false);
   const [inspectorTab, setInspectorTab] = useState<InspectorTabId>('probabilities');
   const [codeTab, setCodeTab] = useState<'qasm' | 'qiskit'>('qasm');
-  const [mobileTab, setMobileTab] = useState<MobileSheetTab>('circuit');
-  const [presetSelectVal, setPresetSelectVal] = useState<string>('bell');
+  const [mobileTab, setMobileTab] = useState<MobileSheetTab>('input');
+  const [presetSelectVal, setPresetSelectVal] = useState<StudioPresetId>('bell');
+
+  // Split-pane layout & collapsible sidebar (persisted in localStorage)
+  const [layoutPrefs, setLayoutPrefs] = useState(() => loadStudioLayoutPrefs());
+  const sidebarCollapsed = layoutPrefs.sidebarCollapsed;
+  const splitRatio = layoutPrefs.splitRatio;
+  const [isDraggingSplit, setIsDraggingSplit] = useState(false);
+
+  // Explicit simulation run status + history
+  const [runStatus, setRunStatus] = useState<RunStatus>('idle');
+  const [runHistory, setRunHistory] = useState<StudioRunHistoryEntry[]>(() =>
+    loadStudioRunHistory()
+  );
+  const [comparingRunId, setComparingRunId] = useState<string | null>(null);
 
   const [lastRippleKey, setLastRippleKey] = useState<string | null>(null);
   const [dissolvingKey, setDissolvingKey] = useState<string | null>(null);
@@ -310,13 +360,17 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
   const [showTaskDrawer, setShowTaskDrawer] = useState(true);
   const [whatChangedOpen, setWhatChangedOpen] = useState(false);
   const [prefsOpen, setPrefsOpen] = useState(false);
+  const [exportMenuOpen, setExportMenuOpen] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
   const [codeCopied, setCodeCopied] = useState(false);
   const [milestoneCopied, setMilestoneCopied] = useState(false);
 
   const presetTimersRef = useRef<number[]>([]);
   const toastTimerRef = useRef<number | null>(null);
+  const runTimerRef = useRef<number | null>(null);
   const prefsRef = useRef<HTMLDivElement>(null);
+  const exportRef = useRef<HTMLDivElement>(null);
+  const splitContainerRef = useRef<HTMLDivElement>(null);
 
   const showToast = useCallback((nextToast: ToastState) => {
     setToast(nextToast);
@@ -352,15 +406,49 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
   ]);
 
   useEffect(() => {
-    if (!prefsOpen) return;
+    if (!prefsOpen && !exportMenuOpen) return;
     const onDown = (e: MouseEvent) => {
-      if (prefsRef.current && !prefsRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (prefsOpen && prefsRef.current && !prefsRef.current.contains(target)) {
         setPrefsOpen(false);
+      }
+      if (exportMenuOpen && exportRef.current && !exportRef.current.contains(target)) {
+        setExportMenuOpen(false);
       }
     };
     document.addEventListener('mousedown', onDown);
     return () => document.removeEventListener('mousedown', onDown);
-  }, [prefsOpen]);
+  }, [prefsOpen, exportMenuOpen]);
+
+  // Persist split-pane & sidebar layout preferences
+  useEffect(() => {
+    saveStudioLayoutPrefs(layoutPrefs);
+  }, [layoutPrefs]);
+
+  // Pointer drag resizing for desktop split pane
+  useEffect(() => {
+    if (!isDraggingSplit) return;
+    const handlePointerMove = (e: PointerEvent) => {
+      const rect = splitContainerRef.current?.getBoundingClientRect();
+      if (!rect || rect.width <= 0) return;
+      const rawRatio = (e.clientX - rect.left) / rect.width;
+      const clamped = Math.max(0.38, Math.min(0.72, rawRatio));
+      setLayoutPrefs((prev) => ({ ...prev, splitRatio: clamped }));
+    };
+    const handlePointerUp = () => {
+      setIsDraggingSplit(false);
+    };
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', handlePointerUp);
+    document.body.style.userSelect = 'none';
+    document.body.style.cursor = 'col-resize';
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
+      document.body.style.userSelect = '';
+      document.body.style.cursor = '';
+    };
+  }, [isDraggingSplit]);
 
   const clearPresetTimers = useCallback(() => {
     presetTimersRef.current.forEach((id) => window.clearTimeout(id));
@@ -372,6 +460,9 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
       clearPresetTimers();
       if (toastTimerRef.current) {
         window.clearTimeout(toastTimerRef.current);
+      }
+      if (runTimerRef.current) {
+        window.clearTimeout(runTimerRef.current);
       }
     };
   }, [clearPresetTimers]);
@@ -498,6 +589,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
 
   useEffect(() => {
     setShotResults(null);
+    setRunStatus((prev) => (prev === 'running' ? prev : 'idle'));
   }, [grid, numQubits, stepCursor]);
 
   useEffect(() => {
@@ -578,19 +670,153 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
   }, []);
 
   const handleRunShots = useCallback(() => {
-    const sim = runMonteCarloShots(currentSnapshot.probabilities, 1000);
-    setShotResults({
-      counts: sim.counts,
-      lastCollapsedLabel: sim.lastCollapsedLabel,
-      totalShots: 1000,
-    });
-    setCollapsePulseKey((k) => k + 1);
-    playUiSound('shots', uxPrefs.soundEnabled);
-    showToast({
-      message: `Sampled 1,000 shots — collapsed to ${sim.lastCollapsedLabel}`,
-      tone: 'mint',
-    });
-  }, [currentSnapshot.probabilities, showToast, uxPrefs.soundEnabled]);
+    if (runTimerRef.current) {
+      window.clearTimeout(runTimerRef.current);
+    }
+
+    const reduced =
+      uxPrefs.motionIntensity === 'off' ||
+      (typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+    const executeSample = () => {
+      try {
+        const sim = runMonteCarloShots(currentSnapshot.probabilities, 1000);
+        setShotResults({
+          counts: sim.counts,
+          lastCollapsedLabel: sim.lastCollapsedLabel,
+          totalShots: 1000,
+        });
+        setCollapsePulseKey((k) => k + 1);
+        setRunStatus('success');
+
+        const topOutcomes = Object.entries(sim.counts)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 6)
+          .map(([label, count]) => ({
+            label,
+            count,
+            pct: Math.round((count / 1000) * 100),
+          }));
+
+        const entry: StudioRunHistoryEntry = {
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          label:
+            circuitMilestone?.label ||
+            (activeTestModule ? `Lab ${activeTestModule.id}` : `${numQubits}Q Circuit`),
+          timestamp: new Date().toISOString(),
+          numQubits,
+          inspectQubit,
+          gateCount: circuitStats.totalGates,
+          encodedCircuit: encodeCircuitCompact(grid, numQubits),
+          totalShots: 1000,
+          lastCollapsedLabel: sim.lastCollapsedLabel,
+          topOutcomes,
+          openQasm: fullOpenQasmCode,
+        };
+
+        setRunHistory((prev) => {
+          const next = [entry, ...prev].slice(0, 20);
+          saveStudioRunHistory(next);
+          return next;
+        });
+
+        playUiSound('shots', uxPrefs.soundEnabled);
+        showToast({
+          message: `Sampled 1,000 shots — collapsed to ${sim.lastCollapsedLabel}`,
+          tone: 'mint',
+        });
+      } catch {
+        setRunStatus('error');
+        showToast({
+          message: 'Simulation failed. Check circuit gates and retry.',
+          tone: 'error',
+        });
+      }
+    };
+
+    if (reduced) {
+      executeSample();
+      return;
+    }
+
+    setRunStatus('running');
+    runTimerRef.current = window.setTimeout(executeSample, 210);
+  }, [
+    activeTestModule,
+    circuitMilestone?.label,
+    circuitStats.totalGates,
+    currentSnapshot.probabilities,
+    fullOpenQasmCode,
+    grid,
+    inspectQubit,
+    numQubits,
+    showToast,
+    uxPrefs.motionIntensity,
+    uxPrefs.soundEnabled,
+  ]);
+
+  const handleSaveNow = useCallback(() => {
+    try {
+      if (onSaveCircuit) {
+        onSaveCircuit();
+      }
+      playUiSound('place', uxPrefs.soundEnabled);
+      showToast({ message: 'Circuit saved to browser ✓', tone: 'mint' });
+    } catch {
+      showToast({ message: 'Could not save circuit in this browser.', tone: 'error' });
+    }
+  }, [onSaveCircuit, showToast, uxPrefs.soundEnabled]);
+
+  const handleRestoreRun = useCallback(
+    (entry: StudioRunHistoryEntry) => {
+      const decoded = decodeCircuitCompact(entry.encodedCircuit, entry.numQubits);
+      if (!decoded) {
+        showToast({ message: 'Could not decode that saved circuit.', tone: 'error' });
+        return;
+      }
+      pushUndoSnapshot(`restore ${entry.label}`);
+      if (activeTestModule) {
+        onExitTest();
+      }
+      onChangeNumQubits(entry.numQubits);
+      onChangeInspectQubit(Math.min(entry.inspectQubit ?? 0, entry.numQubits - 1));
+      onChangeGrid(decoded);
+      setStepCursor(null);
+      setIsPlaying(false);
+      setRunStatus('success');
+      showToast({ message: `Loaded saved run: ${entry.label}`, tone: 'mint' });
+    },
+    [
+      activeTestModule,
+      onChangeGrid,
+      onChangeInspectQubit,
+      onChangeNumQubits,
+      onExitTest,
+      pushUndoSnapshot,
+      showToast,
+    ]
+  );
+
+  const handleDeleteRun = useCallback(
+    (id: string) => {
+      setRunHistory((prev) => {
+        const next = prev.filter((item) => item.id !== id);
+        saveStudioRunHistory(next);
+        return next;
+      });
+      setComparingRunId((prev) => (prev === id ? null : prev));
+      showToast({ message: 'Removed run from history.', tone: 'mint' });
+    },
+    [showToast]
+  );
+
+  const handleClearHistory = useCallback(() => {
+    setRunHistory([]);
+    saveStudioRunHistory([]);
+    setComparingRunId(null);
+    showToast({ message: 'Run history cleared.', tone: 'mint' });
+  }, [showToast]);
 
   const handlePlaceGate = useCallback(
     (q: number, s: number, gateType: WorkbenchGateType) => {
@@ -795,35 +1021,191 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
     uxPrefs.soundEnabled,
   ]);
 
+  const buildOutputSummaryText = useCallback(() => {
+    const title =
+      circuitMilestone?.label ||
+      (activeTestModule ? `Lab ${activeTestModule.id}` : `QSandbox ${numQubits}Q Circuit`);
+    const probs = currentSnapshot.probabilities
+      .filter((p) => p.probability > 0.001)
+      .map((p) => {
+        const shotCount = shotResults?.counts[p.label];
+        const shotPart = shotCount !== undefined ? ` (${shotCount}/${shotResults?.totalShots} shots)` : '';
+        return `  ${p.label}: ${(p.probability * 100).toFixed(1)}%${shotPart}`;
+      });
+    return [
+      `# ${title}`,
+      `Qubits: ${numQubits} | Gates: ${circuitStats.totalGates} | Depth: ${circuitStats.depth}`,
+      `State Vector: ${stateVectorText}`,
+      '',
+      'Outcome Probabilities:',
+      ...(probs.length > 0 ? probs : ['  |0…0⟩: 100.0%']),
+      '',
+      'OpenQASM 2.0:',
+      fullOpenQasmCode,
+    ].join('\n');
+  }, [
+    activeTestModule,
+    circuitMilestone?.label,
+    circuitStats.depth,
+    circuitStats.totalGates,
+    currentSnapshot.probabilities,
+    fullOpenQasmCode,
+    numQubits,
+    shotResults,
+    stateVectorText,
+  ]);
+
   const handleCopyCircuitLink = useCallback(async () => {
     const shareUrl = buildShareableCircuitUrl(grid, numQubits, inspectQubit);
     if (!shareUrl) return;
+    try {
+      const parsed = new URL(shareUrl);
+      window.history.replaceState({}, '', `${parsed.pathname}${parsed.search}`);
+    } catch {
+      // Ignore history errors in restricted frames
+    }
     try {
       await navigator.clipboard.writeText(shareUrl);
       setLinkCopied(true);
       window.setTimeout(() => setLinkCopied(false), 2200);
       showToast({
-        message: 'Circuit link copied — anyone can open this exact circuit.',
+        message: 'Share link copied — anyone can open this exact circuit.',
         tone: 'mint',
       });
     } catch {
       showToast({
-        message: 'Copy link ready: use browser share menu to copy URL.',
+        message: 'URL updated in address bar. Copy it from your browser to share.',
         tone: 'gold',
       });
     }
   }, [grid, inspectQubit, numQubits, showToast]);
 
-  const handleCopyCode = useCallback(async () => {
-    const code = codeTab === 'qasm' ? fullOpenQasmCode : fullQiskitCode;
+  const handleCopyCode = useCallback(
+    async (explicitTab?: 'qasm' | 'qiskit') => {
+      const targetTab = explicitTab ?? codeTab;
+      const code = targetTab === 'qasm' ? fullOpenQasmCode : fullQiskitCode;
+      try {
+        await navigator.clipboard.writeText(code);
+        setCodeCopied(true);
+        setExportMenuOpen(false);
+        window.setTimeout(() => setCodeCopied(false), 2200);
+        showToast({
+          message: `Copied ${targetTab === 'qasm' ? 'OpenQASM 2.0' : 'Qiskit Python'} code.`,
+          tone: 'mint',
+        });
+      } catch {
+        showToast({ message: 'Unable to copy code automatically.', tone: 'error' });
+      }
+    },
+    [codeTab, fullOpenQasmCode, fullQiskitCode, showToast]
+  );
+
+  const handleCopyOutputSummary = useCallback(async () => {
     try {
-      await navigator.clipboard.writeText(code);
-      setCodeCopied(true);
-      window.setTimeout(() => setCodeCopied(false), 2200);
+      await navigator.clipboard.writeText(buildOutputSummaryText());
+      setExportMenuOpen(false);
+      showToast({ message: 'Copied output summary to clipboard.', tone: 'mint' });
     } catch {
-      showToast({ message: 'Unable to copy code automatically.', tone: 'gold' });
+      showToast({ message: 'Unable to copy output automatically.', tone: 'error' });
     }
-  }, [codeTab, fullOpenQasmCode, fullQiskitCode, showToast]);
+  }, [buildOutputSummaryText, showToast]);
+
+  const handleDownloadJson = useCallback(() => {
+    const payload = {
+      title: circuitMilestone?.label || `QSandbox ${numQubits}Q Circuit`,
+      exportedAt: new Date().toISOString(),
+      numQubits,
+      inspectQubit,
+      gateCount: circuitStats.totalGates,
+      depth: circuitStats.depth,
+      encodedCircuit: encodeCircuitCompact(grid, numQubits),
+      stateVector: stateVectorText,
+      probabilities: currentSnapshot.probabilities.map((p) => ({
+        state: p.label,
+        probability: Number(p.probability.toFixed(6)),
+      })),
+      shotResults,
+      openQasm: fullOpenQasmCode,
+      qiskit: fullQiskitCode,
+    };
+    downloadTextFile(
+      'qsandbox-circuit.json',
+      JSON.stringify(payload, null, 2),
+      'application/json'
+    );
+    setExportMenuOpen(false);
+    showToast({ message: 'Downloaded qsandbox-circuit.json', tone: 'mint' });
+  }, [
+    circuitMilestone?.label,
+    circuitStats.depth,
+    circuitStats.totalGates,
+    currentSnapshot.probabilities,
+    fullOpenQasmCode,
+    fullQiskitCode,
+    grid,
+    inspectQubit,
+    numQubits,
+    shotResults,
+    showToast,
+    stateVectorText,
+  ]);
+
+  const handleDownloadMarkdown = useCallback(() => {
+    const title = circuitMilestone?.label || `QSandbox ${numQubits}Q Circuit`;
+    const rows = currentSnapshot.probabilities
+      .filter((p) => p.probability > 0.001)
+      .map((p) => {
+        const shots = shotResults?.counts[p.label] ?? '—';
+        return `| \`${p.label}\` | ${(p.probability * 100).toFixed(1)}% | ${shots} |`;
+      })
+      .join('\n');
+    const md = [
+      `# ${title}`,
+      '',
+      `- **Qubits:** ${numQubits}`,
+      `- **Gates:** ${circuitStats.totalGates}`,
+      `- **Depth:** ${circuitStats.depth}`,
+      `- **State Vector:** \`${stateVectorText}\``,
+      '',
+      '## Outcome Probabilities',
+      '',
+      '| State | Probability | Shots |',
+      '| --- | ---: | ---: |',
+      rows || '| `|0…0⟩` | 100.0% | — |',
+      '',
+      '## OpenQASM 2.0',
+      '',
+      '```qasm',
+      fullOpenQasmCode,
+      '```',
+      '',
+      '## Qiskit (Python)',
+      '',
+      '```python',
+      fullQiskitCode,
+      '```',
+    ].join('\n');
+    downloadTextFile('qsandbox-circuit.md', md, 'text/markdown');
+    setExportMenuOpen(false);
+    showToast({ message: 'Downloaded qsandbox-circuit.md', tone: 'mint' });
+  }, [
+    circuitMilestone?.label,
+    circuitStats.depth,
+    circuitStats.totalGates,
+    currentSnapshot.probabilities,
+    fullOpenQasmCode,
+    fullQiskitCode,
+    numQubits,
+    shotResults,
+    showToast,
+    stateVectorText,
+  ]);
+
+  const handleDownloadTxt = useCallback(() => {
+    downloadTextFile('qsandbox-circuit.txt', buildOutputSummaryText(), 'text/plain');
+    setExportMenuOpen(false);
+    showToast({ message: 'Downloaded qsandbox-circuit.txt', tone: 'mint' });
+  }, [buildOutputSummaryText, showToast]);
 
   const handleCopyMilestoneBadge = useCallback(async () => {
     if (!circuitMilestone) return;
@@ -867,7 +1249,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
   }, []);
 
   const handleAnimatedPreset = useCallback(
-    (presetId: 'superposition' | 'bell' | 'teleportation') => {
+    (presetId: StudioPresetId) => {
       clearPresetTimers();
       setPresetSelectVal(presetId);
       pushUndoSnapshot(`load ${presetId}`);
@@ -946,6 +1328,18 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+        e.preventDefault();
+        handleRunShots();
+        return;
+      }
+
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        handleSaveNow();
+        return;
+      }
+
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault();
         handleUndo();
@@ -1019,6 +1413,8 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
     grid,
     handleClearCircuit,
     handleRemoveGate,
+    handleRunShots,
+    handleSaveNow,
     handleStepNext,
     handleStepPrev,
     handleUndo,
@@ -1030,28 +1426,203 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
 
   const coreGates = WORKBENCH_GATES.filter((g) => ['H', 'X', 'CNOT', 'M'].includes(g.type));
   const phaseGates = WORKBENCH_GATES.filter((g) => ['Y', 'Z', 'S', 'T'].includes(g.type));
+  const hasAnyGates = circuitStats.totalGates > 0;
+
+  const statusMeta: Record<
+    RunStatus,
+    { label: string; className: string; icon: React.ReactNode }
+  > = {
+    idle: {
+      label: savedIndicatorVisible ? 'Saved' : 'Idle',
+      className:
+        'text-light-on-surface-variant dark:text-dark-on-surface-variant',
+      icon: savedIndicatorVisible ? (
+        <Check className="w-3.5 h-3.5 text-light-secondary dark:text-pastel-mint" />
+      ) : (
+        <span className="w-2 h-2 rounded-full bg-light-outline-variant dark:bg-dark-outline" />
+      ),
+    },
+    running: {
+      label: 'Running…',
+      className: 'text-light-tertiary dark:text-pastel-butter font-semibold',
+      icon: <Loader2 className="w-3.5 h-3.5 animate-spin text-light-tertiary dark:text-pastel-butter" />,
+    },
+    success: {
+      label: 'Success',
+      className: 'text-light-secondary dark:text-pastel-mint font-semibold',
+      icon: <CheckCircle2 className="w-3.5 h-3.5 text-light-secondary dark:text-pastel-mint" />,
+    },
+    error: {
+      label: 'Error',
+      className: 'text-light-error dark:text-pastel-coral font-semibold',
+      icon: <AlertTriangle className="w-3.5 h-3.5 text-light-error dark:text-pastel-coral" />,
+    },
+  };
+
+  const activeStatus = statusMeta[runStatus];
+
+  const renderInspectorContent = () => (
+    <>
+      {inspectorTab === 'probabilities' &&
+        (runStatus === 'running' ? (
+          <InspectorPanelSkeleton variant="bars" />
+        ) : (
+          <ProbabilityBars
+            probabilities={currentSnapshot.probabilities}
+            shotResults={shotResults}
+            showMath={uxPrefs.showMath}
+            seenGlossaryTerms={uxPrefs.seenGlossaryTerms}
+            onMarkGlossarySeen={handleMarkGlossarySeen}
+            onRunShots={handleRunShots}
+          />
+        ))}
+
+      {inspectorTab === 'bloch' && (
+        <Suspense fallback={<InspectorPanelSkeleton variant="sphere" />}>
+          <BlochSphere
+            vector={activeBloch}
+            numQubits={numQubits}
+            selectedQubit={inspectQubit}
+            collapsePulseKey={collapsePulseKey}
+            collapsedResultLabel={shotResults?.lastCollapsedLabel ?? null}
+            showMath={uxPrefs.showMath}
+            seenGlossaryTerms={uxPrefs.seenGlossaryTerms}
+            onMarkGlossarySeen={handleMarkGlossarySeen}
+            onSelectQubit={onChangeInspectQubit}
+          />
+        </Suspense>
+      )}
+
+      {inspectorTab === 'coin' && (
+        <Suspense fallback={<InspectorPanelSkeleton variant="coin" />}>
+          <CoinFlipLab probZeroOnQ0={q0Prob0} isHActiveOnQ0={isHActiveOnQ0} />
+        </Suspense>
+      )}
+
+      {inspectorTab === 'statevector' && (
+        <div className="space-y-3">
+          <div className="font-mono text-mono-md p-3.5 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-pastel-sky break-all">
+            {stateVectorText}
+          </div>
+          <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            Complex amplitudes before measurement. Squaring each amplitude gives the exact outcome probability.
+          </p>
+        </div>
+      )}
+
+      {inspectorTab === 'history' && (
+        <RecentRunsPanel
+          history={runHistory}
+          currentProbabilities={currentSnapshot.probabilities}
+          comparingId={comparingRunId}
+          onToggleCompare={setComparingRunId}
+          onRestoreRun={handleRestoreRun}
+          onDeleteRun={handleDeleteRun}
+          onClearHistory={handleClearHistory}
+          onRunNow={handleRunShots}
+        />
+      )}
+    </>
+  );
+
+  const renderCodeExportPanel = () => (
+    <div className="space-y-2.5 pt-3 border-t border-light-outline-variant dark:border-dark-outline-variant">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-light-outline-variant dark:border-dark-outline-variant pb-2">
+        <div
+          className="flex items-center gap-4"
+          role="tablist"
+          aria-label="Code export formats"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={codeTab === 'qasm'}
+            onClick={() => setCodeTab('qasm')}
+            className={`pb-2 -mb-2.5 border-b-2 font-label text-label-md cursor-pointer transition-colors whitespace-nowrap ${
+              codeTab === 'qasm'
+                ? 'border-light-primary dark:border-pastel-sky text-light-on-surface dark:text-dark-on-surface'
+                : 'border-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface'
+            }`}
+          >
+            OpenQASM 2.0
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={codeTab === 'qiskit'}
+            onClick={() => setCodeTab('qiskit')}
+            className={`pb-2 -mb-2.5 border-b-2 font-label text-label-md cursor-pointer transition-colors whitespace-nowrap ${
+              codeTab === 'qiskit'
+                ? 'border-light-primary dark:border-pastel-sky text-light-on-surface dark:text-dark-on-surface'
+                : 'border-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface'
+            }`}
+          >
+            Qiskit (Python)
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => handleCopyCode()}
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-pastel-butter text-on-pastel hover:opacity-90 font-label text-label-md cursor-pointer transition-opacity whitespace-nowrap"
+        >
+          {codeCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+          <span>{codeCopied ? 'Copied' : 'Copy Code'}</span>
+        </button>
+      </div>
+
+      <pre className="font-mono text-mono-sm p-3 rounded-lg bg-dark-surface-container-lowest text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant overflow-x-auto leading-relaxed max-h-[210px]">
+        {codeTab === 'qasm' ? fullOpenQasmCode : fullQiskitCode}
+      </pre>
+    </div>
+  );
 
   return (
-    <div className="flex flex-col flex-1 pb-16 lg:pb-10 relative">
+    <div className="flex flex-col flex-1 pb-20 lg:pb-10 relative">
       {/* Subtle Pastel Milestone Confetti strictly on Lab pass */}
       <MilestoneConfetti
         triggerKey={justPassedLabKey}
         motionIntensity={uxPrefs.motionIntensity}
       />
 
-      {/* 1. Studio Top Control Bar (Full-Bleed Hairline Strip) */}
+      {/* 1. Slim Sticky Top Action Bar */}
       <section
         aria-label="Studio controls"
-        className="border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/40 dark:bg-dark-surface-container-low/40 relative z-20"
+        className={`sticky z-30 ${
+          isFocusMode ? 'top-0' : 'top-16'
+        } border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface/95 dark:bg-dark-surface/95 backdrop-blur-md`}
       >
-        <div className="max-w-[1440px] mx-auto px-gutter-md sm:px-gutter-lg py-2.5 flex flex-wrap items-center justify-between gap-gutter-sm">
-          {/* Left: Session Title + Saved Badge + Breadcrumb */}
-          <div className="flex flex-wrap items-center gap-gutter-sm min-w-0">
-            <span className="w-2.5 h-2.5 rounded-full bg-pastel-mint shrink-0" />
-            <h1 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
+        <div className="max-w-[1600px] mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
+          {/* Left: Sidebar Toggle + Title + Breadcrumb + Explicit Status */}
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={() =>
+                setLayoutPrefs((prev) => ({
+                  ...prev,
+                  sidebarCollapsed: !prev.sidebarCollapsed,
+                }))
+              }
+              title={sidebarCollapsed ? 'Show gate sidebar' : 'Collapse gate sidebar'}
+              aria-label={sidebarCollapsed ? 'Show gate sidebar' : 'Collapse gate sidebar'}
+              aria-expanded={!sidebarCollapsed}
+              className="hidden lg:inline-flex min-h-[34px] min-w-[34px] items-center justify-center rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:border-pastel-sky cursor-pointer transition-colors"
+            >
+              {sidebarCollapsed ? (
+                <PanelLeftOpen className="w-4 h-4" />
+              ) : (
+                <PanelLeftClose className="w-4 h-4" />
+              )}
+            </button>
+
+            <h1 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">
               Circuit Studio
             </h1>
-            <nav aria-label="Breadcrumb" className="hidden md:inline-flex items-center gap-1 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+
+            <nav
+              aria-label="Breadcrumb"
+              className="hidden xl:inline-flex items-center gap-1 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+            >
               {breadcrumbs.slice(0, -1).map((crumb) => (
                 <React.Fragment key={crumb.path}>
                   <a
@@ -1068,35 +1639,41 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
                 </React.Fragment>
               ))}
             </nav>
-            <span className="font-mono text-mono-sm font-semibold text-light-secondary dark:text-pastel-sky whitespace-nowrap">
+
+            <span className="hidden sm:inline font-mono text-mono-sm text-light-secondary dark:text-pastel-sky whitespace-nowrap">
               · {circuitMilestone?.label || (activeTestModule ? `Lab ${activeTestModule.id}` : 'Sandbox')}
             </span>
-            {savedIndicatorVisible && (
-              <span className="animate-success-pop hidden sm:inline-flex items-center gap-1 font-mono text-mono-sm text-light-on-surface-variant dark:text-pastel-mint">
-                <Check className="w-3.5 h-3.5" />
-                <span>Saved</span>
-              </span>
-            )}
+
+            <span
+              role="status"
+              aria-live="polite"
+              className={`inline-flex items-center gap-1.5 font-mono text-mono-sm whitespace-nowrap pl-1.5 border-l border-light-outline-variant dark:border-dark-outline-variant ${activeStatus.className}`}
+            >
+              {activeStatus.icon}
+              <span>{activeStatus.label}</span>
+            </span>
           </div>
 
-          {/* Center: Preset & Qubit Selectors + Status Toast */}
-          <div className="flex flex-wrap items-center gap-gutter-sm">
+          {/* Center: 5-Template Preset & Qubit Selectors */}
+          <div className="flex flex-wrap items-center gap-1.5">
             <label className="sr-only" htmlFor="preset-select">
-              Circuit preset
+              Starter template
             </label>
             <select
               id="preset-select"
               value={presetSelectVal}
               onChange={(e) => {
-                const v = e.target.value as 'superposition' | 'bell' | 'teleportation';
+                const v = e.target.value as StudioPresetId;
                 handleAnimatedPreset(v);
               }}
-              aria-label="Circuit preset"
-              className="min-h-[38px] rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-label text-label-md px-3 py-1.5 cursor-pointer focus:border-pastel-mint"
+              aria-label="Starter template"
+              className="min-h-[34px] rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-label text-label-md px-2.5 py-1 cursor-pointer focus:border-pastel-mint"
             >
-              <option value="superposition">Preset: Superposition</option>
-              <option value="bell">Preset: Bell State</option>
-              <option value="teleportation">Preset: Teleportation</option>
+              {STUDIO_PRESETS_META.map((preset) => (
+                <option key={preset.id} value={preset.id}>
+                  Template: {preset.shortLabel}
+                </option>
+              ))}
             </select>
 
             <label className="sr-only" htmlFor="qubit-count-select">
@@ -1107,64 +1684,168 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
               value={numQubits}
               onChange={(e) => onChangeNumQubits(Number(e.target.value))}
               aria-label="Qubit count"
-              className="min-h-[38px] rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-mono text-mono-sm px-3 py-1.5 cursor-pointer focus:border-pastel-butter"
+              className="min-h-[34px] rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-mono text-mono-sm px-2 py-1 cursor-pointer focus:border-pastel-butter"
             >
               <option value={2}>2 Qubits</option>
               <option value={3}>3 Qubits</option>
               <option value={4}>4 Qubits</option>
             </select>
-
-            <div className="hidden xl:block">
-              <StudioToast
-                message={toast?.message ?? null}
-                tone={toast?.tone}
-                actionLabel={toast?.actionLabel}
-                onAction={toast?.onAction}
-              />
-            </div>
           </div>
 
-          {/* Right: Utility Actions & Run 1,000 Shots */}
-          <div className="flex flex-wrap items-center gap-gutter-sm">
+          {/* Right: Grouped Primary Controls */}
+          <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
               onClick={handleUndo}
               disabled={undoStack.length === 0}
               title="Undo last edit (Ctrl/Cmd+Z)"
               aria-label="Undo"
-              className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:border-pastel-sky disabled:opacity-40 cursor-pointer transition-colors"
+              className="min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:border-pastel-sky disabled:opacity-40 cursor-pointer transition-colors"
             >
-              <Undo2 className="w-4 h-4" />
+              <Undo2 className="w-3.5 h-3.5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={handleSaveNow}
+              title="Save circuit to browser (Ctrl/Cmd+S)"
+              aria-label="Save circuit"
+              className="min-h-[34px] inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:border-pastel-mint cursor-pointer transition-colors"
+            >
+              <Save className="w-3.5 h-3.5" />
+              <span className="hidden xl:inline font-label text-label-md">Save</span>
             </button>
 
             <button
               type="button"
               onClick={handleClearCircuit}
-              className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:border-pastel-coral cursor-pointer transition-colors"
+              title="Reset circuit (R)"
+              className="min-h-[34px] inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:border-pastel-coral cursor-pointer transition-colors"
             >
               <Trash2 className="w-3.5 h-3.5" />
-              <span className="font-label text-label-md">Clear</span>
+              <span className="hidden sm:inline font-label text-label-md">Reset</span>
             </button>
 
             <button
               type="button"
               onClick={handleCopyCircuitLink}
-              className="min-h-[38px] hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:border-pastel-lilac cursor-pointer transition-colors"
+              title="Copy shareable link with circuit encoded in URL"
+              className="min-h-[34px] hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:border-pastel-lilac cursor-pointer transition-colors"
             >
               {linkCopied ? <Check className="w-3.5 h-3.5" /> : <Link2 className="w-3.5 h-3.5" />}
-              <span className="font-label text-label-md">{linkCopied ? 'Copied' : 'Share'}</span>
+              <span className="hidden xl:inline font-label text-label-md">
+                {linkCopied ? 'Copied' : 'Share'}
+              </span>
             </button>
 
-            {/* Compact Sound & Motion Popover */}
+            {/* Export / Download Dropdown */}
+            <div ref={exportRef} className="relative">
+              <button
+                type="button"
+                aria-expanded={exportMenuOpen}
+                aria-label="Export or download circuit"
+                onClick={() => setExportMenuOpen((v) => !v)}
+                className="min-h-[34px] inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:border-pastel-butter cursor-pointer transition-colors"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline font-label text-label-md">Export</span>
+                <ChevronDown className="w-3 h-3" />
+              </button>
+
+              {exportMenuOpen && (
+                <div
+                  role="menu"
+                  className="animate-panel-enter absolute right-0 top-full mt-2 w-60 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-1.5 shadow-xl z-50 space-y-0.5 font-body text-body-sm"
+                >
+                  <div className="px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    Copy to Clipboard
+                  </div>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={handleCopyOutputSummary}
+                    className="w-full px-2.5 py-2 rounded-lg flex items-center gap-2 text-left text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high cursor-pointer"
+                  >
+                    <Copy className="w-3.5 h-3.5 text-light-secondary dark:text-pastel-mint" />
+                    <span>Copy Output Summary</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => handleCopyCode('qasm')}
+                    className="w-full px-2.5 py-2 rounded-lg flex items-center gap-2 text-left text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high cursor-pointer"
+                  >
+                    <FileCode className="w-3.5 h-3.5 text-light-secondary dark:text-pastel-sky" />
+                    <span>Copy OpenQASM 2.0</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => handleCopyCode('qiskit')}
+                    className="w-full px-2.5 py-2 rounded-lg flex items-center gap-2 text-left text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high cursor-pointer"
+                  >
+                    <FileCode className="w-3.5 h-3.5 text-light-secondary dark:text-pastel-lilac" />
+                    <span>Copy Qiskit (Python)</span>
+                  </button>
+
+                  <div className="my-1 border-t border-light-outline-variant dark:border-dark-outline-variant" />
+                  <div className="px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    Download File
+                  </div>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={handleDownloadJson}
+                    className="w-full px-2.5 py-2 rounded-lg flex items-center gap-2 text-left text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high cursor-pointer"
+                  >
+                    <FileJson className="w-3.5 h-3.5 text-light-tertiary dark:text-pastel-butter" />
+                    <span>Download JSON (.json)</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={handleDownloadMarkdown}
+                    className="w-full px-2.5 py-2 rounded-lg flex items-center gap-2 text-left text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high cursor-pointer"
+                  >
+                    <FileText className="w-3.5 h-3.5 text-light-secondary dark:text-pastel-sky" />
+                    <span>Download Markdown (.md)</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={handleDownloadTxt}
+                    className="w-full px-2.5 py-2 rounded-lg flex items-center gap-2 text-left text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high cursor-pointer"
+                  >
+                    <FileText className="w-3.5 h-3.5 text-light-on-surface-variant dark:text-dark-on-surface-variant" />
+                    <span>Download Text (.txt)</span>
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Always-visible Theme Toggle */}
+            {onToggleTheme && (
+              <button
+                type="button"
+                onClick={onToggleTheme}
+                title={themeMode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                aria-label={themeMode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                className="min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-pastel-butter hover:border-pastel-butter cursor-pointer transition-colors"
+              >
+                {themeMode === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+              </button>
+            )}
+
+            {/* Sound & Motion Popover */}
             <div ref={prefsRef} className="relative">
               <button
                 type="button"
                 aria-expanded={prefsOpen}
                 aria-label="Sound and motion preferences"
                 onClick={() => setPrefsOpen((v) => !v)}
-                className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:border-pastel-mint cursor-pointer transition-colors"
+                className="min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:border-pastel-mint cursor-pointer transition-colors"
               >
-                <SlidersHorizontal className="w-4 h-4" />
+                <SlidersHorizontal className="w-3.5 h-3.5" />
               </button>
 
               {prefsOpen && (
@@ -1228,23 +1909,13 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
               )}
             </div>
 
-            {isFocusMode && onToggleTheme && (
-              <button
-                type="button"
-                onClick={onToggleTheme}
-                aria-label={themeMode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-                className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-pastel-butter cursor-pointer"
-              >
-                {themeMode === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-              </button>
-            )}
-
             <button
               type="button"
               aria-pressed={isFocusMode}
               onClick={onToggleFocusMode}
               title={isFocusMode ? 'Exit Focus mode' : 'Focus mode'}
-              className={`min-h-[38px] px-2.5 rounded-md border inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
+              aria-label={isFocusMode ? 'Exit Focus mode' : 'Focus mode'}
+              className={`min-h-[34px] min-w-[34px] px-2 rounded-md border inline-flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap transition-colors ${
                 isFocusMode
                   ? 'bg-pastel-sky text-on-pastel border-pastel-sky'
                   : 'border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface'
@@ -1255,18 +1926,23 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
               ) : (
                 <Maximize2 className="w-3.5 h-3.5" />
               )}
-              <span className="hidden xl:inline font-label text-label-md">
-                {isFocusMode ? 'Exit Focus' : 'Focus'}
-              </span>
             </button>
 
             <button
               type="button"
               onClick={handleRunShots}
-              className="min-h-[38px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-md bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel hover:opacity-90 active:scale-95 transition-transform duration-state-change whitespace-nowrap cursor-pointer"
+              disabled={runStatus === 'running'}
+              title="Run 1,000 Monte Carlo shots (Ctrl/Cmd+Enter)"
+              className="min-h-[34px] inline-flex items-center gap-1.5 px-3.5 py-1 rounded-md bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel hover:opacity-90 active:scale-95 disabled:opacity-70 transition-transform duration-state-change whitespace-nowrap cursor-pointer"
             >
-              <Zap className="w-4 h-4" />
-              <span className="font-label text-label-lg">Run 1,000 Shots</span>
+              {runStatus === 'running' ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Zap className="w-3.5 h-3.5" />
+              )}
+              <span className="font-label text-label-md sm:text-label-lg">
+                {runStatus === 'running' ? 'Running…' : 'Run 1,000 Shots'}
+              </span>
             </button>
           </div>
         </div>
@@ -1275,7 +1951,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
       {/* Assessment Strip (when launching a Bootcamp Module Lab) */}
       {activeTestModule && (
         <section className="border-b border-pastel-butter/60 bg-pastel-butter/15 dark:bg-pastel-butter/10">
-          <div className="max-w-[1440px] mx-auto px-gutter-md sm:px-gutter-lg py-2.5 space-y-2">
+          <div className="max-w-[1600px] mx-auto px-4 sm:px-5 py-2.5 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <Sparkles className="w-4 h-4 text-light-tertiary dark:text-pastel-butter shrink-0" />
@@ -1404,490 +2080,362 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
       )}
 
       {/* ============================================================
-          2. DESKTOP 3-COLUMN OPEN WORKBENCH (lg+)
+          2. DESKTOP COLLAPSIBLE SIDEBAR + RESIZABLE SPLIT-PANE (lg+)
       ============================================================ */}
       <section
-        aria-label="Circuit builder workbench"
-        className="hidden lg:grid lg:grid-cols-12 lg:divide-x divide-light-outline-variant dark:divide-dark-outline-variant border-b border-light-outline-variant dark:border-dark-outline-variant max-w-[1440px] w-full mx-auto"
+        aria-label="Circuit Studio workbench"
+        className="hidden lg:flex w-full max-w-[1600px] mx-auto border-b border-light-outline-variant dark:border-dark-outline-variant min-h-[calc(100vh-128px)]"
       >
-        {/* LEFT RAIL (2 cols): Core Gate Palette + Phase Dropdown + Active Description */}
-        <aside className="lg:col-span-2 p-4 space-y-4">
-          <div className="space-y-2">
-            <h2 className="font-mono text-mono-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              Core Gates
-            </h2>
-            <div className="grid grid-cols-2 gap-gutter-sm">
-              {coreGates.map((gate) => (
-                <GateTile
-                  key={gate.type}
-                  gate={gate}
-                  isSelected={selectedGate === gate.type}
-                  shortcutFlash={shortcutFlashKey === gate.type}
-                  showMath={uxPrefs.showMath}
-                  onSelect={setSelectedGate}
-                  onQuickAppend={handleQuickAppend}
-                  onInspectHover={setHoveredGate}
-                />
-              ))}
+        {/* Collapsible Left Gate Palette */}
+        {!sidebarCollapsed && (
+          <aside className="w-[216px] shrink-0 border-r border-light-outline-variant dark:border-dark-outline-variant p-4 space-y-4 bg-light-surface-container-low/25 dark:bg-dark-surface-container-low/25">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <h2 className="font-mono text-mono-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Core Gates
+                </h2>
+                <span className="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Keys 1–8
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {coreGates.map((gate) => (
+                  <GateTile
+                    key={gate.type}
+                    gate={gate}
+                    isSelected={selectedGate === gate.type}
+                    shortcutFlash={shortcutFlashKey === gate.type}
+                    showMath={uxPrefs.showMath}
+                    onSelect={setSelectedGate}
+                    onQuickAppend={handleQuickAppend}
+                    onInspectHover={setHoveredGate}
+                  />
+                ))}
+              </div>
             </div>
-          </div>
 
-          <div className="space-y-gutter-sm">
-            <label
-              htmlFor="more-gates-select"
-              className="block font-mono text-mono-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant"
-            >
-              Phase &amp; Axis
-            </label>
-            <select
-              id="more-gates-select"
-              value={phaseGates.some((g) => g.type === selectedGate) ? selectedGate : ''}
-              onChange={(e) => {
-                if (e.target.value) {
-                  setSelectedGate(e.target.value as WorkbenchGateType);
-                }
-              }}
-              aria-label="Select phase or axis gate"
-              className="w-full min-h-[40px] rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-mono text-mono-sm px-2.5 py-1.5 focus:border-pastel-lilac cursor-pointer"
-            >
-              <option value="">More gates (Y, Z, S, T)…</option>
-              {phaseGates.map((g) => (
-                <option key={g.type} value={g.type}>
-                  {g.symbol} · {g.name} (key {g.shortcutKey})
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Active Gate Description */}
-          <div className="pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant space-y-2">
-            <div className="font-label text-label-md text-light-on-surface dark:text-pastel-butter">
-              {activeGateDef.symbol} · {activeGateDef.name}
-            </div>
-            <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              {activeGateDef.plainEnglishTip}
-            </p>
-            <button
-              type="button"
-              onClick={() => handleQuickAppend(selectedGate)}
-              className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-md hover:opacity-90 active:scale-95 transition-transform cursor-pointer"
-            >
-              + Add {selectedGate} to q[{inspectQubit}]
-            </button>
-          </div>
-        </aside>
-
-        {/* CENTER CANVAS (7 cols): Interactive Quantum Wires & Step Scrubber */}
-        <div className="lg:col-span-7 p-4 lg:py-4 lg:px-5 space-y-3 flex flex-col">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                Pick a gate on the left, then tap any wire slot to place or remove it.
-              </p>
-              <GlossaryTooltip
-                term="Superposition"
-                label="How gates work"
-                isFirstUseUnseen={!uxPrefs.seenGlossaryTerms.includes('Superposition')}
-                onMarkSeen={handleMarkGlossarySeen}
-                className="text-xs"
-              />
-            </div>
-            <span className="font-mono text-mono-sm text-light-secondary dark:text-pastel-sky">
-              8-Step Register
-            </span>
-          </div>
-
-          <CircuitCanvas
-            numQubits={numQubits}
-            grid={grid}
-            inspectQubit={inspectQubit}
-            selectedGate={selectedGate}
-            hoveredGate={hoveredGate}
-            suggestedNextSlot={suggestedNextSlot}
-            stepCursor={stepCursor}
-            isPlaying={isPlaying}
-            lastRippleKey={lastRippleKey}
-            dissolvingKey={dissolvingKey}
-            focusedSlot={focusedSlot}
-            onFocusSlot={(q, s) => setFocusedSlot({ q, s })}
-            onSelectInspectQubit={onChangeInspectQubit}
-            onSelectStepCursor={(step) => {
-              setIsPlaying(false);
-              setStepCursor((prev) => (prev === step ? null : step));
-            }}
-            onPlaceGate={handlePlaceGate}
-            onRemoveGate={handleRemoveGate}
-            onCycleCnotTarget={handleCycleCnotTarget}
-          />
-
-          <TransportBar
-            isPlaying={isPlaying}
-            stepCursor={stepCursor}
-            maxSteps={MAX_STEPS}
-            onStepPrev={handleStepPrev}
-            onTogglePlay={() => {
-              if (!isPlaying && stepCursor === null) {
-                setStepCursor(-1);
-              }
-              setIsPlaying((p) => !p);
-            }}
-            onStepNext={handleStepNext}
-            onJumpFinal={() => {
-              setIsPlaying(false);
-              setStepCursor(null);
-            }}
-            onReset={handleClearCircuit}
-            onRunShots={handleRunShots}
-          />
-
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-            <span className="inline-flex items-center gap-1.5">
-              <span>Tip: Click ● or ⊕ on</span>
-              <GlossaryTooltip
-                term="CNOT"
-                label="CNOT"
-                isFirstUseUnseen={!uxPrefs.seenGlossaryTerms.includes('CNOT')}
-                onMarkSeen={handleMarkGlossarySeen}
-              />
-              <span>to retarget wire</span>
-            </span>
-
-            <div className="flex items-center gap-3">
-              {circuitMilestone && (
-                <button
-                  type="button"
-                  onClick={handleCopyMilestoneBadge}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-pastel-butter text-on-pastel font-label text-label-md hover:opacity-90 cursor-pointer"
-                >
-                  {milestoneCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                  <span>
-                    {milestoneCopied
-                      ? 'Badge & QASM copied'
-                      : `Verify ${circuitMilestone.label} badge`}
-                  </span>
-                </button>
-              )}
-              <a
-                href="/labs"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate('/labs');
+            <div className="space-y-1.5">
+              <label
+                htmlFor="more-gates-select"
+                className="block font-mono text-mono-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant"
+              >
+                Phase &amp; Axis
+              </label>
+              <select
+                id="more-gates-select"
+                value={phaseGates.some((g) => g.type === selectedGate) ? selectedGate : ''}
+                onChange={(e) => {
+                  if (e.target.value) {
+                    setSelectedGate(e.target.value as WorkbenchGateType);
+                  }
                 }}
-                className="font-label text-label-md text-light-primary dark:text-pastel-mint hover:underline cursor-pointer"
+                aria-label="Select phase or axis gate"
+                className="w-full min-h-[38px] rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-mono text-mono-sm px-2.5 py-1.5 focus:border-pastel-lilac cursor-pointer"
               >
-                Browse 10 Labs →
-              </a>
+                <option value="">More gates (Y, Z, S, T)…</option>
+                {phaseGates.map((g) => (
+                  <option key={g.type} value={g.type}>
+                    {g.symbol} · {g.name} (key {g.shortcutKey})
+                  </option>
+                ))}
+              </select>
             </div>
-          </div>
-        </div>
 
-        {/* RIGHT RAIL (3 cols): What to Notice + Circuit Stats + Qubit Readout */}
-        <aside className="lg:col-span-3 p-4 space-y-3.5">
-          {/* Plain-English Interpretation */}
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-pastel-sky" />
-              <span className="font-mono text-mono-sm uppercase tracking-wider text-light-secondary dark:text-pastel-sky">
-                What to Notice
-              </span>
-            </div>
-            <h2 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
-              {circuitMilestone?.label || (circuitStats.totalGates === 0 ? 'Ground State |0…0⟩' : 'Live Quantum State')}
-            </h2>
-            <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              {statusSummary}
-            </p>
-          </div>
-
-          {/* What Changed Expander + Math Toggle */}
-          <div className="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <button
-                type="button"
-                aria-expanded={whatChangedOpen}
-                onClick={() => setWhatChangedOpen((v) => !v)}
-                className="inline-flex items-center gap-1 font-label text-label-md text-light-on-surface dark:text-dark-on-surface cursor-pointer"
-              >
-                <span>What changed?</span>
-                <ChevronDown
-                  className={`w-4 h-4 transition-transform ${
-                    whatChangedOpen ? 'rotate-180 text-pastel-mint' : ''
-                  }`}
-                />
-              </button>
-
-              <button
-                type="button"
-                aria-pressed={uxPrefs.showMath}
-                onClick={() => onUpdateUxPrefs({ showMath: !uxPrefs.showMath })}
-                className={`px-2.5 py-1 rounded-lg font-mono text-mono-sm cursor-pointer transition-colors ${
-                  uxPrefs.showMath
-                    ? 'bg-pastel-mint text-on-pastel font-bold'
-                    : 'border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-pastel-mint'
-                }`}
-              >
-                {uxPrefs.showMath ? 'Hide math' : 'Show math'}
-              </button>
-            </div>
-            {whatChangedOpen && (
-              <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant animate-panel-enter">
-                {whatChangedSummary}
-              </p>
-            )}
-          </div>
-
-          {/* 2x2 Hairline Metric Strip */}
-          <div className="pt-3 border-t border-light-outline-variant dark:border-dark-outline-variant space-y-2">
-            <div className="font-mono text-mono-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              This Circuit
-            </div>
-            <div className="grid grid-cols-2 divide-x divide-y divide-light-outline-variant dark:divide-dark-outline-variant border border-light-outline-variant dark:border-dark-outline-variant rounded-md">
-              <div className="px-3 py-2">
-                <div className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  QUBITS
-                </div>
-                <div className="font-headline text-title-md text-light-on-surface dark:text-pastel-mint tabular-nums">
-                  {numQubits}
-                </div>
-              </div>
-              <div className="px-3 py-2">
-                <div className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  GATES
-                </div>
-                <div className="font-headline text-title-md text-light-on-surface dark:text-pastel-sky tabular-nums">
-                  {circuitStats.totalGates}
-                </div>
-              </div>
-              <div className="px-3 py-2">
-                <div className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  DEPTH
-                </div>
-                <div className="font-headline text-title-md text-light-on-surface dark:text-pastel-butter tabular-nums">
-                  {circuitStats.depth}
-                </div>
-              </div>
-              <div className="px-3 py-2">
-                <div className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  MEASURED
-                </div>
-                <div className="font-headline text-title-md text-light-on-surface dark:text-pastel-lilac tabular-nums">
-                  {circuitStats.measuredCount}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Inspected Qubit Summary */}
-          <div className="pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-mono-sm text-light-secondary dark:text-pastel-mint">
-                Inspecting q[{inspectQubit}]
-              </span>
-              <span
-                className={`font-mono text-mono-sm font-semibold ${
-                  activeBloch?.isEntangled
-                    ? 'text-light-secondary dark:text-pastel-lilac'
-                    : 'text-light-secondary dark:text-pastel-sky'
-                }`}
-              >
-                {activeBloch?.isEntangled ? 'Entangled' : 'Pure State'}
-              </span>
-            </div>
-            <div className="flex items-center justify-between font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-              <span>P(|0⟩) {Math.round((activeBloch?.prob0 ?? 1) * 100)}%</span>
-              <span>P(|1⟩) {Math.round((activeBloch?.prob1 ?? 0) * 100)}%</span>
-            </div>
-          </div>
-        </aside>
-      </section>
-
-      {/* ============================================================
-          3. LOWER 2-COLUMN ANALYSIS & CODE DECK (lg+)
-      ============================================================ */}
-      <section
-        aria-label="Simulation results and code export"
-        className="hidden lg:grid lg:grid-cols-12 lg:divide-x divide-light-outline-variant dark:divide-dark-outline-variant max-w-[1440px] w-full mx-auto"
-      >
-        {/* LEFT HALF: Probabilities, Bloch Sphere, Coin/Shots, State Vector */}
-        <div className="lg:col-span-6 p-4 lg:py-4 lg:px-6 space-y-3.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <InspectorTabs activeTab={inspectorTab} onSelectTab={setInspectorTab} />
-            <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              q[0]…q[{numQubits - 1}]
-            </span>
-          </div>
-
-          {inspectorTab === 'probabilities' && (
-            <ProbabilityBars
-              probabilities={currentSnapshot.probabilities}
-              shotResults={shotResults}
-              showMath={uxPrefs.showMath}
-              seenGlossaryTerms={uxPrefs.seenGlossaryTerms}
-              onMarkGlossarySeen={handleMarkGlossarySeen}
-              onRunShots={handleRunShots}
-            />
-          )}
-
-          {inspectorTab === 'bloch' && (
-            <Suspense
-              fallback={
-                <div className="h-[220px] flex items-center justify-center font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  Loading Bloch sphere…
-                </div>
-              }
-            >
-              <BlochSphere
-                vector={activeBloch}
-                numQubits={numQubits}
-                selectedQubit={inspectQubit}
-                collapsePulseKey={collapsePulseKey}
-                collapsedResultLabel={shotResults?.lastCollapsedLabel ?? null}
-                showMath={uxPrefs.showMath}
-                seenGlossaryTerms={uxPrefs.seenGlossaryTerms}
-                onMarkGlossarySeen={handleMarkGlossarySeen}
-                onSelectQubit={onChangeInspectQubit}
-              />
-            </Suspense>
-          )}
-
-          {inspectorTab === 'coin' && (
-            <Suspense
-              fallback={
-                <div className="h-[220px] flex items-center justify-center font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  Loading Coin Flip Lab…
-                </div>
-              }
-            >
-              <CoinFlipLab probZeroOnQ0={q0Prob0} isHActiveOnQ0={isHActiveOnQ0} />
-            </Suspense>
-          )}
-
-          {inspectorTab === 'statevector' && (
-            <div className="space-y-gutter-md">
-              <div className="font-mono text-mono-md p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-pastel-sky break-all">
-                {stateVectorText}
+            {/* Active Gate Description */}
+            <div className="pt-3 border-t border-light-outline-variant dark:border-dark-outline-variant space-y-2">
+              <div className="font-label text-label-md text-light-on-surface dark:text-pastel-butter">
+                {activeGateDef.symbol} · {activeGateDef.name}
               </div>
               <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                Complex amplitudes before measurement. Squaring each amplitude gives the exact outcome probability.
+                {activeGateDef.plainEnglishTip}
               </p>
-            </div>
-          )}
-        </div>
-
-        {/* RIGHT HALF: Live Code Export (OpenQASM 2.0 / Qiskit Python) */}
-        <div className="lg:col-span-6 p-4 lg:py-4 lg:px-6 space-y-3.5">
-          <div className="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant dark:border-dark-outline-variant pb-2">
-            <div className="flex items-center gap-gutter-md" role="tablist" aria-label="Code export formats">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={codeTab === 'qasm'}
-                onClick={() => setCodeTab('qasm')}
-                className={`pb-2 -mb-2.5 border-b-2 font-label text-label-lg cursor-pointer transition-colors ${
-                  codeTab === 'qasm'
-                    ? 'border-light-primary dark:border-pastel-sky text-light-on-surface dark:text-dark-on-surface'
-                    : 'border-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface'
-                }`}
-              >
-                OpenQASM 2.0
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={codeTab === 'qiskit'}
-                onClick={() => setCodeTab('qiskit')}
-                className={`pb-2 -mb-2.5 border-b-2 font-label text-label-lg cursor-pointer transition-colors ${
-                  codeTab === 'qiskit'
-                    ? 'border-light-primary dark:border-pastel-sky text-light-on-surface dark:text-dark-on-surface'
-                    : 'border-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface'
-                }`}
-              >
-                Qiskit (Python)
-              </button>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleCopyCode}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-pastel-butter text-on-pastel hover:opacity-90 font-label text-label-md cursor-pointer transition-opacity"
-            >
-              {codeCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-              <span>{codeCopied ? 'Copied' : 'Copy'}</span>
-            </button>
-          </div>
-
-          <pre className="font-mono text-mono-md p-gutter-md rounded-md bg-dark-surface-container-lowest text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant overflow-x-auto leading-relaxed">
-            {codeTab === 'qasm' ? fullOpenQasmCode : fullQiskitCode}
-          </pre>
-        </div>
-      </section>
-
-      {/* ============================================================
-          MOBILE / TABLET SHEET VIEW (lg:hidden)
-      ============================================================ */}
-      <div className="lg:hidden px-gutter-md py-4 space-y-4">
-        {toast && (
-          <StudioToast
-            message={toast.message}
-            tone={toast.tone}
-            actionLabel={toast.actionLabel}
-            onAction={toast.onAction}
-          />
-        )}
-
-        {mobileTab === 'gates' && (
-          <section className="space-y-4 animate-panel-enter">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
-                Quantum Gates
-              </h2>
               <button
                 type="button"
                 onClick={() => handleQuickAppend(selectedGate)}
-                className="min-h-10 px-4 py-1.5 rounded-lg bg-pastel-mint text-on-pastel font-label text-label-md cursor-pointer"
+                className="w-full min-h-[36px] px-3 py-1.5 rounded-lg bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-md hover:opacity-90 active:scale-95 transition-transform cursor-pointer"
               >
                 + Add {selectedGate} to q[{inspectQubit}]
               </button>
             </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              {WORKBENCH_GATES.map((gate) => (
-                <GateTile
-                  key={gate.type}
-                  gate={gate}
-                  isSelected={selectedGate === gate.type}
-                  showMath={uxPrefs.showMath}
-                  onSelect={(type) => {
-                    setSelectedGate(type);
-                    showToast({
-                      message: `${type} selected — switch to Circuit tab to place.`,
-                      tone: 'mint',
-                    });
-                  }}
-                  onQuickAppend={handleQuickAppend}
-                />
-              ))}
-            </div>
-          </section>
+          </aside>
         )}
 
-        {mobileTab === 'circuit' && (
+        {/* Resizable Split-Pane Container: Circuit Config + Live Sandbox Output */}
+        <div ref={splitContainerRef} className="flex-1 min-w-0 flex">
+          {/* LEFT SPLIT PANE: Circuit Canvas, Quick-Start, Transport, Code Export */}
+          <div
+            style={{ width: `${Math.round(splitRatio * 100)}%` }}
+            className="min-w-[360px] max-w-[74%] shrink-0 p-4 lg:p-5 space-y-4 flex flex-col"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+                  {sidebarCollapsed
+                    ? 'Sidebar hidden — expand from top bar to pick gates.'
+                    : 'Pick a gate, then tap any wire slot to place or remove it.'}
+                </p>
+                <GlossaryTooltip
+                  term="Superposition"
+                  label="Guide"
+                  isFirstUseUnseen={!uxPrefs.seenGlossaryTerms.includes('Superposition')}
+                  onMarkSeen={handleMarkGlossarySeen}
+                  className="text-xs shrink-0"
+                />
+              </div>
+              <span className="font-mono text-mono-sm text-light-secondary dark:text-pastel-sky whitespace-nowrap">
+                8-Step Register
+              </span>
+            </div>
+
+            {!hasAnyGates && (
+              <QuickStartGallery
+                onSelectPreset={handleAnimatedPreset}
+                onStartBlankGate={() => handlePlaceGate(0, 0, 'H')}
+              />
+            )}
+
+            <CircuitCanvas
+              numQubits={numQubits}
+              grid={grid}
+              inspectQubit={inspectQubit}
+              selectedGate={selectedGate}
+              hoveredGate={hoveredGate}
+              suggestedNextSlot={suggestedNextSlot}
+              stepCursor={stepCursor}
+              isPlaying={isPlaying}
+              lastRippleKey={lastRippleKey}
+              dissolvingKey={dissolvingKey}
+              focusedSlot={focusedSlot}
+              onFocusSlot={(q, s) => setFocusedSlot({ q, s })}
+              onSelectInspectQubit={onChangeInspectQubit}
+              onSelectStepCursor={(step) => {
+                setIsPlaying(false);
+                setStepCursor((prev) => (prev === step ? null : step));
+              }}
+              onPlaceGate={handlePlaceGate}
+              onRemoveGate={handleRemoveGate}
+              onCycleCnotTarget={handleCycleCnotTarget}
+            />
+
+            <TransportBar
+              isPlaying={isPlaying}
+              stepCursor={stepCursor}
+              maxSteps={MAX_STEPS}
+              onStepPrev={handleStepPrev}
+              onTogglePlay={() => {
+                if (!isPlaying && stepCursor === null) {
+                  setStepCursor(-1);
+                }
+                setIsPlaying((p) => !p);
+              }}
+              onStepNext={handleStepNext}
+              onJumpFinal={() => {
+                setIsPlaying(false);
+                setStepCursor(null);
+              }}
+              onReset={handleClearCircuit}
+              onRunShots={handleRunShots}
+            />
+
+            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span className="inline-flex items-center gap-1.5">
+                <span>Click ● or ⊕ on</span>
+                <GlossaryTooltip
+                  term="CNOT"
+                  label="CNOT"
+                  isFirstUseUnseen={!uxPrefs.seenGlossaryTerms.includes('CNOT')}
+                  onMarkSeen={handleMarkGlossarySeen}
+                />
+                <span>to retarget · Ctrl+Enter run · Ctrl+S save</span>
+              </span>
+
+              <div className="flex items-center gap-3">
+                {circuitMilestone && (
+                  <button
+                    type="button"
+                    onClick={handleCopyMilestoneBadge}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-pastel-butter text-on-pastel font-label text-label-md hover:opacity-90 cursor-pointer"
+                  >
+                    {milestoneCopied ? (
+                      <Check className="w-3.5 h-3.5" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                    <span>
+                      {milestoneCopied
+                        ? 'Badge copied'
+                        : `Verify ${circuitMilestone.label}`}
+                    </span>
+                  </button>
+                )}
+                <a
+                  href="/labs"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/labs');
+                  }}
+                  className="font-label text-label-md text-light-primary dark:text-pastel-mint hover:underline cursor-pointer whitespace-nowrap"
+                >
+                  Browse 10 Labs →
+                </a>
+              </div>
+            </div>
+
+            {renderCodeExportPanel()}
+          </div>
+
+          {/* DRAGGABLE SPLIT-PANE DIVIDER */}
+          <div
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Resize circuit and output panes"
+            aria-valuemin={38}
+            aria-valuemax={72}
+            aria-valuenow={Math.round(splitRatio * 100)}
+            tabIndex={0}
+            title="Drag to resize panes (double-click to reset)"
+            onPointerDown={(e) => {
+              e.preventDefault();
+              setIsDraggingSplit(true);
+            }}
+            onDoubleClick={() => setLayoutPrefs((prev) => ({ ...prev, splitRatio: 0.56 }))}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                setLayoutPrefs((prev) => ({
+                  ...prev,
+                  splitRatio: Math.max(0.38, prev.splitRatio - 0.03),
+                }));
+              } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                setLayoutPrefs((prev) => ({
+                  ...prev,
+                  splitRatio: Math.min(0.72, prev.splitRatio + 0.03),
+                }));
+              }
+            }}
+            className={`group w-2.5 shrink-0 flex items-center justify-center cursor-col-resize select-none border-x border-light-outline-variant/60 dark:border-dark-outline-variant/60 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-pastel-sky ${
+              isDraggingSplit
+                ? 'bg-pastel-sky/25 dark:bg-pastel-sky/20'
+                : 'bg-light-surface-container-low/40 dark:bg-dark-surface-container-low/40 hover:bg-pastel-sky/15'
+            }`}
+          >
+            <GripVertical className="w-3.5 h-3.5 text-light-outline dark:text-dark-outline group-hover:text-light-secondary dark:group-hover:text-pastel-sky transition-colors" />
+          </div>
+
+          {/* RIGHT SPLIT PANE: Live Output (Probabilities Immediately Above the Fold!) */}
+          <aside
+            aria-label="Live sandbox output"
+            className="flex-1 min-w-[320px] p-4 lg:p-5 space-y-4 overflow-x-hidden"
+          >
+            <ErrorBoundary
+              scoped
+              title="Simulation output error"
+              description="An unexpected error occurred while rendering simulation results. Your circuit is safe."
+              onRetry={() => setRunStatus('idle')}
+            >
+              {/* Compact What-to-Notice Header & Unboxed Stats */}
+              <div className="space-y-2.5 pb-3 border-b border-light-outline-variant dark:border-dark-outline-variant">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="font-mono text-[11px] uppercase tracking-wider text-light-secondary dark:text-pastel-sky">
+                      Live Output · Inspecting q[{inspectQubit}]
+                    </div>
+                    <h2 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
+                      {circuitMilestone?.label ||
+                        (circuitStats.totalGates === 0
+                          ? 'Ground State |0…0⟩'
+                          : 'Live Quantum State')}
+                    </h2>
+                  </div>
+
+                  <button
+                    type="button"
+                    aria-pressed={uxPrefs.showMath}
+                    onClick={() => onUpdateUxPrefs({ showMath: !uxPrefs.showMath })}
+                    className={`px-2.5 py-1 rounded-md font-mono text-mono-sm cursor-pointer transition-colors shrink-0 ${
+                      uxPrefs.showMath
+                        ? 'bg-pastel-mint text-on-pastel font-bold'
+                        : 'border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-pastel-mint'
+                    }`}
+                  >
+                    {uxPrefs.showMath ? 'Hide math' : 'Show math'}
+                  </button>
+                </div>
+
+                <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  {statusSummary}
+                </p>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+                  <span>
+                    {numQubits}Q · {circuitStats.totalGates} Gates · Depth {circuitStats.depth} · {circuitStats.measuredCount} Measured
+                  </span>
+                  <span className="font-semibold text-light-secondary dark:text-pastel-lilac">
+                    {activeBloch?.isEntangled ? 'Entangled' : 'Pure State'}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  aria-expanded={whatChangedOpen}
+                  onClick={() => setWhatChangedOpen((v) => !v)}
+                  className="inline-flex items-center gap-1 font-label text-label-md text-light-on-surface dark:text-dark-on-surface cursor-pointer"
+                >
+                  <span>What changed?</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform ${
+                      whatChangedOpen ? 'rotate-180 text-pastel-mint' : ''
+                    }`}
+                  />
+                </button>
+                {whatChangedOpen && (
+                  <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant animate-panel-enter">
+                    {whatChangedSummary}
+                  </p>
+                )}
+              </div>
+
+              {/* Inspector Tabs (Probabilities / Bloch / Coin / State Vector / Recent Runs) */}
+              <div className="space-y-3.5">
+                <InspectorTabs
+                  activeTab={inspectorTab}
+                  historyCount={runHistory.length}
+                  onSelectTab={setInspectorTab}
+                />
+                {renderInspectorContent()}
+              </div>
+            </ErrorBoundary>
+          </aside>
+        </div>
+      </section>
+
+      {/* ============================================================
+          3. MOBILE / TABLET TABBED VIEW (Input / Output / History)
+      ============================================================ */}
+      <div className="lg:hidden px-4 py-4 space-y-4 overflow-x-hidden">
+        {mobileTab === 'input' && (
           <section className="space-y-4 animate-panel-enter">
+            {!hasAnyGates && (
+              <QuickStartGallery
+                onSelectPreset={handleAnimatedPreset}
+                onStartBlankGate={() => handlePlaceGate(0, 0, 'H')}
+              />
+            )}
+
             <div className="flex items-center justify-between gap-2">
               <p className="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">
                 {statusSummary}
               </p>
-              <div className="flex items-center gap-1.5 shrink-0">
-                {undoStack.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={handleUndo}
-                    className="min-h-10 px-3 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-on-surface dark:text-dark-on-surface cursor-pointer"
-                  >
-                    Undo
-                  </button>
-                )}
-              </div>
+              {undoStack.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleUndo}
+                  className="min-h-9 px-3 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-on-surface dark:text-dark-on-surface cursor-pointer shrink-0"
+                >
+                  Undo
+                </button>
+              )}
             </div>
 
             <CircuitCanvas
@@ -1913,7 +2461,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
               onCycleCnotTarget={handleCycleCnotTarget}
             />
 
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
@@ -1948,85 +2496,107 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
                 type="button"
                 onClick={() => {
                   handleRunShots();
-                  setMobileTab('results');
+                  setMobileTab('output');
                   setInspectorTab('probabilities');
                 }}
-                className="min-h-10 px-4 rounded-lg bg-pastel-mint text-on-pastel font-label text-label-md inline-flex items-center gap-1.5 cursor-pointer"
+                className="min-h-10 px-4 rounded-lg bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-md inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Zap className="w-3.5 h-3.5" />
                 <span>Run 1,000</span>
               </button>
             </div>
-          </section>
-        )}
 
-        {mobileTab === 'results' && (
-          <section className="space-y-4 animate-panel-enter">
-            <InspectorTabs activeTab={inspectorTab} onSelectTab={setInspectorTab} />
-            {inspectorTab === 'probabilities' && (
-              <ProbabilityBars
-                probabilities={currentSnapshot.probabilities}
-                shotResults={shotResults}
-                showMath={uxPrefs.showMath}
-                seenGlossaryTerms={uxPrefs.seenGlossaryTerms}
-                onMarkGlossarySeen={handleMarkGlossarySeen}
-                onRunShots={handleRunShots}
-              />
-            )}
-            {inspectorTab === 'bloch' && (
-              <Suspense
-                fallback={
-                  <div className="h-[220px] flex items-center justify-center font-mono text-mono-sm">
-                    Loading Bloch sphere…
-                  </div>
-                }
-              >
-                <BlochSphere
-                  vector={activeBloch}
-                  numQubits={numQubits}
-                  selectedQubit={inspectQubit}
-                  collapsePulseKey={collapsePulseKey}
-                  collapsedResultLabel={shotResults?.lastCollapsedLabel ?? null}
-                  showMath={uxPrefs.showMath}
-                  seenGlossaryTerms={uxPrefs.seenGlossaryTerms}
-                  onMarkGlossarySeen={handleMarkGlossarySeen}
-                  onSelectQubit={onChangeInspectQubit}
-                />
-              </Suspense>
-            )}
-            {inspectorTab === 'coin' && (
-              <Suspense
-                fallback={
-                  <div className="h-[220px] flex items-center justify-center font-mono text-mono-sm">
-                    Loading Coin Flip Lab…
-                  </div>
-                }
-              >
-                <CoinFlipLab probZeroOnQ0={q0Prob0} isHActiveOnQ0={isHActiveOnQ0} />
-              </Suspense>
-            )}
-            {inspectorTab === 'statevector' && (
-              <div className="font-mono text-mono-md p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant break-all">
-                {stateVectorText}
+            {/* Compact Gate Palette below circuit on Mobile/Tablet */}
+            <div className="pt-3 border-t border-light-outline-variant dark:border-dark-outline-variant space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-mono text-mono-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Quantum Gates
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => handleQuickAppend(selectedGate)}
+                  className="min-h-9 px-3 rounded-lg bg-pastel-mint text-on-pastel font-label text-label-md cursor-pointer"
+                >
+                  + Add {selectedGate} to q[{inspectQubit}]
+                </button>
               </div>
-            )}
 
-            <pre className="font-mono text-mono-sm p-3 rounded-md bg-dark-surface-container-lowest text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant overflow-x-auto">
-              {codeTab === 'qasm' ? fullOpenQasmCode : fullQiskitCode}
-            </pre>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {WORKBENCH_GATES.map((gate) => (
+                  <GateTile
+                    key={gate.type}
+                    gate={gate}
+                    isSelected={selectedGate === gate.type}
+                    showMath={uxPrefs.showMath}
+                    onSelect={(type) => {
+                      setSelectedGate(type);
+                      showToast({
+                        message: `${type} selected — tap any wire slot above.`,
+                        tone: 'mint',
+                      });
+                    }}
+                    onQuickAppend={handleQuickAppend}
+                  />
+                ))}
+              </div>
+            </div>
           </section>
         )}
 
-        {/* Mobile Bottom Sheet Tab Bar */}
+        {mobileTab === 'output' && (
+          <section className="space-y-4 animate-panel-enter">
+            <ErrorBoundary
+              scoped
+              title="Simulation output error"
+              description="An unexpected error occurred while rendering simulation results."
+              onRetry={() => setRunStatus('idle')}
+            >
+              <InspectorTabs
+                activeTab={inspectorTab}
+                historyCount={runHistory.length}
+                onSelectTab={setInspectorTab}
+              />
+              {renderInspectorContent()}
+              {renderCodeExportPanel()}
+            </ErrorBoundary>
+          </section>
+        )}
+
+        {mobileTab === 'history' && (
+          <section className="space-y-4 animate-panel-enter">
+            <h2 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
+              Recent Runs
+            </h2>
+            <RecentRunsPanel
+              history={runHistory}
+              currentProbabilities={currentSnapshot.probabilities}
+              comparingId={comparingRunId}
+              onToggleCompare={setComparingRunId}
+              onRestoreRun={(entry) => {
+                handleRestoreRun(entry);
+                setMobileTab('input');
+              }}
+              onDeleteRun={handleDeleteRun}
+              onClearHistory={handleClearHistory}
+              onRunNow={() => {
+                handleRunShots();
+                setMobileTab('output');
+                setInspectorTab('probabilities');
+              }}
+            />
+          </section>
+        )}
+
+        {/* Mobile Bottom Tab Bar: Input / Output / History */}
         <nav
           aria-label="Mobile Studio Panels"
           className="fixed bottom-0 inset-x-0 z-30 border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface/95 dark:bg-dark-surface/95 backdrop-blur-lg px-3 py-2 grid grid-cols-3 gap-2"
         >
           {(
             [
-              { id: 'gates', label: 'Gates', icon: SlidersHorizontal },
-              { id: 'circuit', label: 'Circuit', icon: Cpu },
-              { id: 'results', label: 'Results', icon: BarChart3 },
+              { id: 'input', label: 'Input', icon: SlidersHorizontal },
+              { id: 'output', label: 'Output', icon: BarChart3 },
+              { id: 'history', label: 'History', icon: History },
             ] as const
           ).map((tab) => {
             const Icon = tab.icon;
@@ -2044,11 +2614,31 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
               >
                 <Icon className="w-4 h-4" />
                 <span>{tab.label}</span>
+                {tab.id === 'history' && runHistory.length > 0 && (
+                  <span className="font-mono text-[11px] tabular-nums opacity-80">
+                    {runHistory.length}
+                  </span>
+                )}
               </button>
             );
           })}
         </nav>
       </div>
+
+      {/* Non-intrusive Floating Toast Notifications */}
+      {toast && (
+        <div className="fixed bottom-20 lg:bottom-5 inset-x-4 lg:inset-x-auto lg:right-5 flex justify-center lg:justify-end z-40 pointer-events-none">
+          <div className="pointer-events-auto">
+            <StudioToast
+              message={toast.message}
+              tone={toast.tone}
+              actionLabel={toast.actionLabel}
+              onAction={toast.onAction}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 };
+

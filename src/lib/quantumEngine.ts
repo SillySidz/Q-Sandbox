@@ -433,7 +433,60 @@ export interface CircuitPreset {
   grid: CircuitGrid;
 }
 
-export function buildPreset(presetId: 'superposition' | 'bell' | 'teleportation'): CircuitPreset {
+export type StudioPresetId =
+  | 'superposition'
+  | 'bell'
+  | 'interference'
+  | 'ghz'
+  | 'teleportation';
+
+export interface StudioPresetMeta {
+  id: StudioPresetId;
+  shortLabel: string;
+  label: string;
+  qubits: number;
+  summary: string;
+}
+
+export const STUDIO_PRESETS_META: StudioPresetMeta[] = [
+  {
+    id: 'superposition',
+    shortLabel: 'Superposition',
+    label: 'Superposition (H Gate)',
+    qubits: 2,
+    summary: 'Split q[0] into a balanced 50/50 quantum coin flip.',
+  },
+  {
+    id: 'bell',
+    shortLabel: 'Bell State',
+    label: 'Bell State (Entanglement)',
+    qubits: 2,
+    summary: 'Entangle q[0] and q[1] so outcomes always match.',
+  },
+  {
+    id: 'interference',
+    shortLabel: 'Interference',
+    label: 'Phase Interference (H·Z·H)',
+    qubits: 2,
+    summary: 'Flip phase inside superposition to turn |0⟩ deterministically into |1⟩.',
+  },
+  {
+    id: 'ghz',
+    shortLabel: 'GHZ State',
+    label: '3-Qubit GHZ State',
+    qubits: 3,
+    summary: 'Link three qubits so all readouts collapse to |000⟩ or |111⟩.',
+  },
+  {
+    id: 'teleportation',
+    shortLabel: 'Teleportation',
+    label: 'Quantum Teleportation',
+    qubits: 3,
+    summary: 'Transfer |1⟩ from q[0] onto q[2] using an entangled pair.',
+  },
+];
+
+export function buildPreset(presetId: StudioPresetId): CircuitPreset {
   if (presetId === 'superposition') {
     const grid = createEmptyGrid(2);
     grid[0][0] = { type: 'H' };
@@ -460,6 +513,40 @@ export function buildPreset(presetId: 'superposition' | 'bell' | 'teleportation'
       label: 'Bell State (Entanglement)',
       description: 'H + CNOT creates maximal entanglement: |00⟩ and |11⟩ appear 50% each with correlated outcomes.',
       numQubits: 2,
+      inspectQubit: 0,
+      grid,
+    };
+  }
+
+  if (presetId === 'interference') {
+    const grid = createEmptyGrid(2);
+    grid[0][0] = { type: 'H' };
+    grid[0][1] = { type: 'Z' };
+    grid[0][2] = { type: 'H' };
+    grid[0][4] = { type: 'M' };
+    return {
+      id: 'interference',
+      label: 'Phase Interference (H·Z·H)',
+      description: 'A Z phase flip between two Hadamards causes destructive interference on |0⟩, yielding 100% |10⟩.',
+      numQubits: 2,
+      inspectQubit: 0,
+      grid,
+    };
+  }
+
+  if (presetId === 'ghz') {
+    const grid = createEmptyGrid(3);
+    grid[0][0] = { type: 'H' };
+    grid[0][1] = { type: 'CNOT', targetQubit: 1 };
+    grid[1][2] = { type: 'CNOT', targetQubit: 2 };
+    grid[0][4] = { type: 'M' };
+    grid[1][4] = { type: 'M' };
+    grid[2][4] = { type: 'M' };
+    return {
+      id: 'ghz',
+      label: '3-Qubit GHZ State',
+      description: 'Three-way entanglement where |000⟩ and |111⟩ occur 50% each—flipping one reveals all three.',
+      numQubits: 3,
       inspectQubit: 0,
       grid,
     };
@@ -1326,23 +1413,41 @@ export function buildShareableCircuitUrl(
   return url.toString();
 }
 
-export function parseShareableCircuitFromUrl(search: string): {
+export function parseShareableCircuitFromUrl(
+  search: string,
+  hash = ''
+): {
   numQubits: number;
   inspectQubit: number;
   grid: CircuitGrid;
 } | null {
-  if (!search) return null;
-  const params = new URLSearchParams(search);
-  if (!params.has('c')) return null;
+  const candidates = [search];
+  if (hash) {
+    const qIdx = hash.indexOf('?');
+    if (qIdx >= 0) {
+      candidates.push(hash.slice(qIdx));
+    } else if (hash.includes('c=')) {
+      candidates.push(hash.startsWith('#') ? hash.slice(1) : hash);
+    }
+  }
 
-  const qRaw = Number(params.get('q') || '2');
-  const numQubits = Number.isFinite(qRaw) ? Math.max(2, Math.min(4, Math.round(qRaw))) : 2;
-  const iRaw = Number(params.get('i') || '0');
-  const inspectQubit =
-    Number.isFinite(iRaw) && iRaw >= 0 && iRaw < numQubits ? Math.round(iRaw) : 0;
-  const grid = decodeCircuitCompact(params.get('c') || '', numQubits);
-  if (!grid) return null;
-  return { numQubits, inspectQubit, grid };
+  for (const raw of candidates) {
+    if (!raw) continue;
+    const params = new URLSearchParams(raw);
+    if (!params.has('c')) continue;
+
+    const qRaw = Number(params.get('q') || '2');
+    const numQubits = Number.isFinite(qRaw) ? Math.max(2, Math.min(4, Math.round(qRaw))) : 2;
+    const iRaw = Number(params.get('i') || '0');
+    const inspectQubit =
+      Number.isFinite(iRaw) && iRaw >= 0 && iRaw < numQubits ? Math.round(iRaw) : 0;
+    const grid = decodeCircuitCompact(params.get('c') || '', numQubits);
+    if (grid) {
+      return { numQubits, inspectQubit, grid };
+    }
+  }
+
+  return null;
 }
 
 /**

@@ -28,6 +28,7 @@ import {
   BootcampVerificationResult,
   CircuitGrid,
   MAX_STEPS,
+  StudioPresetId,
   buildPreset,
   createEmptyGrid,
   decodeCircuitCompact,
@@ -216,7 +217,10 @@ export default function App({ initialPath }: AppProps = {}) {
     setWeeklyAutograderRuns(loadWeeklyAutograderRuns().usedCount);
     setThemeMode(loadThemeMode());
 
-    const shared = parseShareableCircuitFromUrl(window.location.search);
+    const shared = parseShareableCircuitFromUrl(
+      window.location.search,
+      window.location.hash
+    );
     if (shared) {
       setNumQubits(shared.numQubits);
       setInspectQubit(shared.inspectQubit);
@@ -484,9 +488,7 @@ export default function App({ initialPath }: AppProps = {}) {
     triggerSavedNotice();
   };
 
-  const handleLoadPreset = (
-    presetId: 'superposition' | 'bell' | 'teleportation'
-  ) => {
+  const handleLoadPreset = (presetId: StudioPresetId) => {
     const preset = buildPreset(presetId);
     setRestoredFromLastSession(false);
     setActiveTestModuleId(null);
@@ -888,6 +890,15 @@ export default function App({ initialPath }: AppProps = {}) {
             }}
             onChangeInspectQubit={setInspectQubit}
             onLoadPreset={handleLoadPreset}
+            onSaveCircuit={() => {
+              saveCircuitSnapshot({
+                numQubits,
+                inspectQubit,
+                encodedCircuit: encodeCircuitCompact(grid, numQubits),
+                updatedAt: new Date().toISOString(),
+              });
+              triggerSavedNotice('Circuit saved to browser ✓');
+            }}
             onVerifyTest={handleVerifyTest}
             onGiveUpTest={handleGiveUpTest}
             onApplyTestSolution={handleApplyTestSolution}

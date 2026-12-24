@@ -693,6 +693,95 @@ export function getInitialsFromName(rawName: string | null | undefined): string 
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
+export interface StudioRunHistoryEntry {
+  id: string;
+  label: string;
+  timestamp: string;
+  numQubits: number;
+  inspectQubit: number;
+  gateCount: number;
+  encodedCircuit: string;
+  totalShots: number;
+  lastCollapsedLabel: string;
+  topOutcomes: { label: string; pct: number; count?: number }[];
+  openQasm: string;
+}
+
+export interface StudioLayoutPrefs {
+  sidebarCollapsed: boolean;
+  splitRatio: number; // 0.38 to 0.72 (left workbench width share)
+}
+
+const STUDIO_RUN_HISTORY_KEY = 'qsandbox_studio_run_history_v1';
+const STUDIO_LAYOUT_PREFS_KEY = 'qsandbox_studio_layout_v1';
+const MAX_STUDIO_RUN_HISTORY = 20;
+
+export function loadStudioRunHistory(): StudioRunHistoryEntry[] {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
+    return [];
+  }
+  try {
+    const raw = localStorage.getItem(STUDIO_RUN_HISTORY_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter(
+        (item): item is StudioRunHistoryEntry =>
+          Boolean(item) &&
+          typeof item.id === 'string' &&
+          typeof item.encodedCircuit === 'string' &&
+          typeof item.numQubits === 'number' &&
+          Array.isArray(item.topOutcomes)
+      )
+      .slice(0, MAX_STUDIO_RUN_HISTORY);
+  } catch {
+    return [];
+  }
+}
+
+export function saveStudioRunHistory(entries: StudioRunHistoryEntry[]): void {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') return;
+  try {
+    localStorage.setItem(
+      STUDIO_RUN_HISTORY_KEY,
+      JSON.stringify(entries.slice(0, MAX_STUDIO_RUN_HISTORY))
+    );
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function loadStudioLayoutPrefs(): StudioLayoutPrefs {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
+    return { sidebarCollapsed: false, splitRatio: 0.56 };
+  }
+  try {
+    const raw = localStorage.getItem(STUDIO_LAYOUT_PREFS_KEY);
+    if (!raw) return { sidebarCollapsed: false, splitRatio: 0.56 };
+    const parsed = JSON.parse(raw) as Partial<StudioLayoutPrefs>;
+    const ratio =
+      typeof parsed.splitRatio === 'number' && Number.isFinite(parsed.splitRatio)
+        ? Math.max(0.38, Math.min(0.72, parsed.splitRatio))
+        : 0.56;
+    return {
+      sidebarCollapsed: Boolean(parsed.sidebarCollapsed),
+      splitRatio: ratio,
+    };
+  } catch {
+    return { sidebarCollapsed: false, splitRatio: 0.56 };
+  }
+}
+
+export function saveStudioLayoutPrefs(prefs: StudioLayoutPrefs): void {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') return;
+  try {
+    localStorage.setItem(STUDIO_LAYOUT_PREFS_KEY, JSON.stringify(prefs));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 export function resetAllLocalQSandboxData(): void {
   if (typeof window === 'undefined' || typeof localStorage === 'undefined') return;
   try {
@@ -707,6 +796,8 @@ export function resetAllLocalQSandboxData(): void {
       STREAK_STORAGE_KEY,
       AUTOGRADER_RUNS_KEY,
       DAILY_ACTIVITY_KEY,
+      STUDIO_RUN_HISTORY_KEY,
+      STUDIO_LAYOUT_PREFS_KEY,
     ];
     keysToRemove.forEach((k) => localStorage.removeItem(k));
   } catch {
