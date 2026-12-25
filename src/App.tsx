@@ -7,6 +7,7 @@ import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 
 import { Analytics } from '@vercel/analytics/react';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
+import { ChristmasOverlay } from './components/ChristmasOverlay';
 import { HomePageView } from './components/HomePageView';
 import { BasicsPageView } from './components/BasicsPageView';
 import { StudioPageView } from './components/StudioPageView';
@@ -770,6 +771,8 @@ export default function App({ initialPath }: AppProps = {}) {
           Skip to Studio
         </a>
       </div>
+
+      {isClient && !(isStudioRoute && isFocusMode) && <ChristmasOverlay />}
 
       {!(isStudioRoute && isFocusMode) && (
         <Header
