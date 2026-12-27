@@ -242,11 +242,7 @@ export const QuantumCareersHub: React.FC<QuantumCareersHubProps> = ({
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (nextUser) => {
       if (nextUser && !isVerifiedCreatorUser(nextUser)) {
-        void signOutCreator();
         setUser(null);
-        setAuthError(
-          `Access denied (${nextUser.email || 'unknown account'}): Only ${PRIMARY_CREATOR_EMAIL} is authorized to sign in as Creator and publish newsletters.`
-        );
         setAuthReady(true);
         return;
       }

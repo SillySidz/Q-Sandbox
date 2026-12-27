@@ -7,7 +7,7 @@ import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 
 import { Analytics } from '@vercel/analytics/react';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
-import { ChristmasOverlay } from './components/ChristmasOverlay';
+import { AuthGateScreen, AuthProvider, useAuth } from './components/AuthGate';
 import { HomePageView } from './components/HomePageView';
 import { BasicsPageView } from './components/BasicsPageView';
 import { StudioPageView } from './components/StudioPageView';
@@ -110,7 +110,16 @@ interface AppProps {
   initialPath?: string;
 }
 
-export default function App({ initialPath }: AppProps = {}) {
+function AppContent({ initialPath }: AppProps = {}) {
+  const {
+    isAuthenticated,
+    authReady,
+    authPromptOpen,
+    pendingPath,
+    requestAuth,
+    closeAuthPrompt,
+    consumePendingPath,
+  } = useAuth();
   const starterPreset = useRef(buildPreset('superposition')).current;
 
   const [currentPath, setCurrentPath] = useState<string>(() =>
@@ -404,9 +413,13 @@ export default function App({ initialPath }: AppProps = {}) {
     saveDeviceBootcampRecord(deviceRecord);
   }, [deviceRecord]);
 
-  const navigateTo = (targetPath: string) => {
+  const navigateTo = (targetPath: string, forceAllow = false) => {
     const normalized = normalizeAppPath(targetPath);
     const route = resolveRoute(normalized);
+    if (!forceAllow && route.id !== 'home' && !isAuthenticated) {
+      requestAuth(route.id === 'notFound' ? normalized : route.canonicalPath);
+      return;
+    }
     if (
       route.id !== 'notFound' &&
       normalizeAppPath(window.location.pathname) !== route.canonicalPath
@@ -744,11 +757,42 @@ export default function App({ initialPath }: AppProps = {}) {
     navigateTo(lastActivity.lastPath);
   };
 
+  // Resume intended destination immediately after sign-in + email verification
+  useEffect(() => {
+    if (!isAuthenticated || !pendingPath) return;
+    const dest = consumePendingPath();
+    if (dest) {
+      navigateTo(dest, true);
+    }
+  }, [isAuthenticated, pendingPath, consumePendingPath]);
+
+  const isHomeRoute = activeRoute.id === 'home';
   const isStudioRoute = activeRoute.id === 'studio';
   const activeTopicGuide =
     activeRoute.id in TOPIC_GUIDES
       ? TOPIC_GUIDES[activeRoute.id as keyof typeof TOPIC_GUIDES]
       : null;
+
+  const handleOpenLevelSelectorGated = () => {
+    if (!isAuthenticated) {
+      requestAuth('/basics');
+      return;
+    }
+    setIsLevelModalOpen(true);
+  };
+
+  if ((authPromptOpen && !isAuthenticated) || (!isHomeRoute && (!authReady || !isAuthenticated))) {
+    return (
+      <AuthGateScreen
+        themeMode={themeMode}
+        onToggleTheme={handleToggleTheme}
+        onBackHome={() => {
+          closeAuthPrompt();
+          navigateTo('/', true);
+        }}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface flex flex-col font-body antialiased transition-colors duration-200">
@@ -772,8 +816,6 @@ export default function App({ initialPath }: AppProps = {}) {
         </a>
       </div>
 
-      {isClient && !(isStudioRoute && isFocusMode) && <ChristmasOverlay />}
-
       {!(isStudioRoute && isFocusMode) && (
         <Header
           activePageId={activeRoute.id}
@@ -789,7 +831,7 @@ export default function App({ initialPath }: AppProps = {}) {
           savedIndicatorVisible={savedIndicatorVisible}
           savedNoticeText={savedNoticeText}
           onNavigate={navigateTo}
-          onOpenLevelSelector={() => setIsLevelModalOpen(true)}
+          onOpenLevelSelector={handleOpenLevelSelectorGated}
         />
       )}
 
@@ -844,7 +886,7 @@ export default function App({ initialPath }: AppProps = {}) {
               onResumeActivity={handleResumeActivity}
               onNavigate={navigateTo}
               onSelectPlacement={handleSelectPlacement}
-              onOpenLevelSelector={() => setIsLevelModalOpen(true)}
+              onOpenLevelSelector={handleOpenLevelSelectorGated}
               onLaunchClassroomDemo={handleLaunchClassroomDemo}
               onLaunchPreset={handleLoadPreset}
             />
@@ -1068,5 +1110,13 @@ export default function App({ initialPath }: AppProps = {}) {
 
       {isClient && <Analytics />}
     </div>
+  );
+}
+
+export default function App(props: AppProps = {}) {
+  return (
+    <AuthProvider>
+      <AppContent {...props} />
+    </AuthProvider>
   );
 }

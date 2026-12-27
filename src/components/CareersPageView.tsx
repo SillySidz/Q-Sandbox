@@ -262,11 +262,7 @@ export const CareersPageView: React.FC<CareersPageViewProps> = ({
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (nextUser) => {
       if (nextUser && !isVerifiedCreatorUser(nextUser)) {
-        void signOutCreator();
         setUser(null);
-        setAuthError(
-          `Access denied (${nextUser.email || 'unknown account'}): Only ${PRIMARY_CREATOR_EMAIL} is authorized to publish or view subscriber emails.`
-        );
         setAuthReady(true);
         return;
       }

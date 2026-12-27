@@ -8,6 +8,8 @@ import {
   CheckCircle2,
   Download,
   Edit3,
+  LogOut,
+  Mail,
   Moon,
   RotateCcw,
   Sliders,
@@ -20,6 +22,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
+import { useAuth } from './AuthGate';
 import { BreadcrumbItem } from '../lib/routes';
 import { COURSE_LEVELS } from '../lib/courseCurriculum';
 import { BOOTCAMP_MODULES, BootcampModule } from '../lib/quantumEngine';
@@ -208,6 +211,7 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
 
   const [hoveredRadarIdx, setHoveredRadarIdx] = useState<number | null>(null);
   const [hoveredBarIdx, setHoveredBarIdx] = useState<number | null>(null);
+  const { user: authUser, signOut } = useAuth();
   const [confirmResetStep, setConfirmResetStep] = useState<boolean>(false);
 
   const completedLabsCount = deviceRecord.completedModules.length;
@@ -1912,6 +1916,33 @@ export const ProfilePageView: React.FC<ProfilePageViewProps> = ({
                   )}
                 </div>
               </div>
+              {/* Signed-In Account & Sign Out */}
+              {authUser?.email && (
+                <div className="pt-5 border-t border-light-outline-variant dark:border-dark-outline-variant space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Mail className="w-4 h-4 text-light-secondary dark:text-pastel-sky shrink-0" />
+                      <div className="min-w-0">
+                        <div className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                          Signed in as
+                        </div>
+                        <div className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate">
+                          {authUser.email}
+                        </div>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => void signOut()}
+                      className="min-h-10 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant hover:border-pastel-coral hover:text-light-error dark:hover:text-pastel-coral font-label text-label-md text-light-on-surface dark:text-dark-on-surface cursor-pointer whitespace-nowrap transition-colors"
+                    >
+                      <LogOut className="w-4 h-4" />
+                      <span>Sign Out</span>
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </section>
