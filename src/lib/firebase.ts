@@ -168,6 +168,13 @@ export function formatFirebaseAuthError(error: unknown): string {
       return 'Your browser blocked the sign-in popup. Please allow popups for this site and try again.';
     case 'auth/account-exists-with-different-credential':
       return 'An account already exists with this email using a different sign-in method.';
+    case 'auth/unauthorized-domain': {
+      const host =
+        typeof window !== 'undefined' && window.location?.hostname
+          ? window.location.hostname
+          : 'this domain';
+      return `Google sign-in is blocked because "${host}" is not in Firebase Console → Authentication → Settings → Authorized domains.`;
+    }
     case 'auth/operation-not-allowed':
       return 'Email/Password sign-in is not yet enabled in Firebase Console. Enable it under Authentication → Sign-in method → Email/Password.';
     default:
