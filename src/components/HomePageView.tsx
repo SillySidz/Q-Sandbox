@@ -717,7 +717,7 @@ export const HomePageView: React.FC<HomePageViewProps> = ({
                 onClick={onLaunchClassroomDemo}
                 className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant hover:border-pastel-butter text-light-on-surface dark:text-dark-on-surface whitespace-nowrap cursor-pointer transition-colors"
               >
-                <span className="font-label text-label-lg">Try 45-Min Class Demo</span>
+                <span className="font-label text-label-lg">Try Free Demo (No Login)</span>
               </button>
             </div>
           </div>

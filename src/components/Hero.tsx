@@ -204,6 +204,18 @@ export const Hero: React.FC<HeroProps> = ({
               <span className="font-label text-label-lg">I already know the basics</span>
             </a>
           </div>
+
+          <a
+            href="/studio"
+            onClick={(e) => {
+              e.preventDefault();
+              onOpenStudio();
+            }}
+            className="inline-flex items-center gap-1.5 font-mono text-mono-sm text-light-secondary dark:text-pastel-mint hover:underline underline-offset-4 cursor-pointer"
+          >
+            <span>Try 1 live demo circuit — no login required</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </a>
         </div>
 
         {/* Right Column: Unboxed Open-Canvas Interactive Bloch Sphere & 2-Wire Circuit */}

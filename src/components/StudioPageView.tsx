@@ -17,6 +17,7 @@ import {
   History,
   Link2,
   Loader2,
+  Lock,
   Maximize2,
   Minimize2,
   Moon,
@@ -120,6 +121,8 @@ interface StudioPageViewProps {
   onChangeInspectQubit: (q: number) => void;
   onLoadPreset: (presetId: StudioPresetId) => void;
   onSaveCircuit?: () => void;
+  isGuestDemo?: boolean;
+  onRequireAuth?: () => void;
   onVerifyTest: () => void;
   onGiveUpTest: () => void;
   onApplyTestSolution: () => void;
@@ -309,6 +312,8 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
   onChangeGrid,
   onChangeInspectQubit,
   onSaveCircuit,
+  isGuestDemo = false,
+  onRequireAuth,
   onVerifyTest,
   onGiveUpTest,
   onApplyTestSolution,
@@ -757,6 +762,10 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
   ]);
 
   const handleSaveNow = useCallback(() => {
+    if (isGuestDemo) {
+      onRequireAuth?.();
+      return;
+    }
     try {
       if (onSaveCircuit) {
         onSaveCircuit();
@@ -766,7 +775,7 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
     } catch {
       showToast({ message: 'Could not save circuit in this browser.', tone: 'error' });
     }
-  }, [onSaveCircuit, showToast, uxPrefs.soundEnabled]);
+  }, [isGuestDemo, onRequireAuth, onSaveCircuit, showToast, uxPrefs.soundEnabled]);
 
   const handleRestoreRun = useCallback(
     (entry: StudioRunHistoryEntry) => {
@@ -1661,9 +1670,13 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
             </label>
             <select
               id="preset-select"
-              value={presetSelectVal}
+              value={isGuestDemo ? 'bell' : presetSelectVal}
               onChange={(e) => {
                 const v = e.target.value as StudioPresetId;
+                if (isGuestDemo && v !== 'bell') {
+                  onRequireAuth?.();
+                  return;
+                }
                 handleAnimatedPreset(v);
               }}
               aria-label="Starter template"
@@ -1671,7 +1684,11 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
             >
               {STUDIO_PRESETS_META.map((preset) => (
                 <option key={preset.id} value={preset.id}>
-                  Template: {preset.shortLabel}
+                  {isGuestDemo
+                    ? preset.id === 'bell'
+                      ? `Demo: ${preset.shortLabel} (Free)`
+                      : `${preset.shortLabel} (Sign in)`
+                    : `Template: ${preset.shortLabel}`}
                 </option>
               ))}
             </select>
@@ -1708,12 +1725,18 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
             <button
               type="button"
               onClick={handleSaveNow}
-              title="Save circuit to browser (Ctrl/Cmd+S)"
-              aria-label="Save circuit"
+              title={
+                isGuestDemo
+                  ? 'Sign in to save circuits'
+                  : 'Save circuit to browser (Ctrl/Cmd+S)'
+              }
+              aria-label={isGuestDemo ? 'Sign in to save circuit' : 'Save circuit'}
               className="min-h-[34px] inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:border-pastel-mint cursor-pointer transition-colors"
             >
-              <Save className="w-3.5 h-3.5" />
-              <span className="hidden xl:inline font-label text-label-md">Save</span>
+              {isGuestDemo ? <Lock className="w-3.5 h-3.5" /> : <Save className="w-3.5 h-3.5" />}
+              <span className="hidden xl:inline font-label text-label-md">
+                {isGuestDemo ? 'Sign in to Save' : 'Save'}
+              </span>
             </button>
 
             <button
@@ -1947,6 +1970,33 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
           </div>
         </div>
       </section>
+
+      {/* Guest Free Demo Banner */}
+      {isGuestDemo && !activeTestModule && (
+        <section
+          aria-label="Free demo notice"
+          className="border-b border-pastel-mint/50 bg-pastel-mint/12 dark:bg-pastel-mint/10"
+        >
+          <div className="max-w-[1600px] mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2 min-w-0 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">
+              <Sparkles className="w-4 h-4 text-light-secondary dark:text-pastel-mint shrink-0" />
+              <span>
+                <strong>Free Demo Mode</strong> — explore 1 live quantum circuit (Bell State) with no login. Sign in to unlock all 5 templates, saving, 10 labs &amp; certificates.
+              </span>
+            </div>
+            {onRequireAuth && (
+              <button
+                type="button"
+                onClick={onRequireAuth}
+                className="min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-light-primary-container dark:bg-pastel-mint text-light-on-primary dark:text-on-pastel font-label text-label-md hover:opacity-90 transition-opacity cursor-pointer whitespace-nowrap"
+              >
+                <Lock className="w-3 h-3" />
+                <span>Sign In to Unlock All</span>
+              </button>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* Assessment Strip (when launching a Bootcamp Module Lab) */}
       {activeTestModule && (
@@ -2189,6 +2239,9 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
 
             {!hasAnyGates && (
               <QuickStartGallery
+                isGuestDemo={isGuestDemo}
+                unlockedPresetId="bell"
+                onRequireAuth={onRequireAuth}
                 onSelectPreset={handleAnimatedPreset}
                 onStartBlankGate={() => handlePlaceGate(0, 0, 'H')}
               />
@@ -2418,6 +2471,9 @@ export const StudioPageView: React.FC<StudioPageViewProps> = ({
           <section className="space-y-4 animate-panel-enter">
             {!hasAnyGates && (
               <QuickStartGallery
+                isGuestDemo={isGuestDemo}
+                unlockedPresetId="bell"
+                onRequireAuth={onRequireAuth}
                 onSelectPreset={handleAnimatedPreset}
                 onStartBlankGate={() => handlePlaceGate(0, 0, 'H')}
               />

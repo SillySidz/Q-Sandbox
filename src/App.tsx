@@ -120,7 +120,7 @@ function AppContent({ initialPath }: AppProps = {}) {
     closeAuthPrompt,
     consumePendingPath,
   } = useAuth();
-  const starterPreset = useRef(buildPreset('superposition')).current;
+  const starterPreset = useRef(buildPreset('bell')).current;
 
   const [currentPath, setCurrentPath] = useState<string>(() =>
     getInitialAppPath(initialPath)
@@ -131,7 +131,7 @@ function AppContent({ initialPath }: AppProps = {}) {
     starterPreset.inspectQubit
   );
   const [activeBannerMessage, setActiveBannerMessage] = useState<string | null>(
-    'Preset Loaded: Superposition (H Gate)'
+    'Demo Circuit Loaded: Bell State Entanglement'
   );
   const [restoredFromLastSession, setRestoredFromLastSession] =
     useState<boolean>(false);
@@ -347,10 +347,10 @@ function AppContent({ initialPath }: AppProps = {}) {
     [experienceLevel]
   );
 
-  // Auto-save circuit edits locally after hydration
+  // Auto-save circuit edits locally after hydration (signed-in users only)
   const skipFirstSaveRef = useRef(true);
   useEffect(() => {
-    if (!hasHydratedRef.current) return;
+    if (!hasHydratedRef.current || !isAuthenticated) return;
     if (skipFirstSaveRef.current) {
       skipFirstSaveRef.current = false;
       return;
@@ -361,7 +361,7 @@ function AppContent({ initialPath }: AppProps = {}) {
       encodedCircuit: encodeCircuitCompact(grid, numQubits),
       updatedAt: new Date().toISOString(),
     });
-  }, [grid, inspectQubit, numQubits]);
+  }, [grid, inspectQubit, isAuthenticated, numQubits]);
 
   const activeTestModule =
     activeTestModuleId !== null
@@ -416,7 +416,8 @@ function AppContent({ initialPath }: AppProps = {}) {
   const navigateTo = (targetPath: string, forceAllow = false) => {
     const normalized = normalizeAppPath(targetPath);
     const route = resolveRoute(normalized);
-    if (!forceAllow && route.id !== 'home' && !isAuthenticated) {
+    const isPublicTarget = route.id === 'home' || route.id === 'studio';
+    if (!forceAllow && !isPublicTarget && !isAuthenticated) {
       requestAuth(route.id === 'notFound' ? normalized : route.canonicalPath);
       return;
     }
@@ -439,7 +440,7 @@ function AppContent({ initialPath }: AppProps = {}) {
         lastLevel: 'level0',
         lastTitle: 'Level 0 · First Contact',
       });
-    } else if (route.id === 'studio') {
+    } else if (route.id === 'studio' && isAuthenticated) {
       recordActivity({
         lastPath: '/studio',
         lastTitle: activeTestModule
@@ -503,15 +504,22 @@ function AppContent({ initialPath }: AppProps = {}) {
   };
 
   const handleLoadPreset = (presetId: StudioPresetId) => {
-    const preset = buildPreset(presetId);
+    const effectivePresetId: StudioPresetId = isAuthenticated ? presetId : 'bell';
+    const preset = buildPreset(effectivePresetId);
     setRestoredFromLastSession(false);
     setActiveTestModuleId(null);
     setTestFeedback(null);
     setNumQubits(preset.numQubits);
     setGrid(preset.grid);
     setInspectQubit(preset.inspectQubit);
-    setActiveBannerMessage(`Preset: ${preset.label}`);
-    triggerSavedNotice();
+    setActiveBannerMessage(
+      isAuthenticated
+        ? `Preset: ${preset.label}`
+        : 'Free Demo Circuit: Bell State Entanglement'
+    );
+    if (isAuthenticated) {
+      triggerSavedNotice();
+    }
     if (activeRoute.id !== 'studio') {
       navigateTo('/studio');
     }
@@ -768,6 +776,7 @@ function AppContent({ initialPath }: AppProps = {}) {
 
   const isHomeRoute = activeRoute.id === 'home';
   const isStudioRoute = activeRoute.id === 'studio';
+  const isPublicRoute = isHomeRoute || isStudioRoute;
   const activeTopicGuide =
     activeRoute.id in TOPIC_GUIDES
       ? TOPIC_GUIDES[activeRoute.id as keyof typeof TOPIC_GUIDES]
@@ -781,7 +790,7 @@ function AppContent({ initialPath }: AppProps = {}) {
     setIsLevelModalOpen(true);
   };
 
-  if ((authPromptOpen && !isAuthenticated) || (!isHomeRoute && (!authReady || !isAuthenticated))) {
+  if ((authPromptOpen && !isAuthenticated) || (!isPublicRoute && (!authReady || !isAuthenticated))) {
     return (
       <AuthGateScreen
         themeMode={themeMode}
@@ -931,11 +940,19 @@ function AppContent({ initialPath }: AppProps = {}) {
             onChangeGrid={(next) => {
               setGrid(next);
               setTestFeedback(null);
-              triggerSavedNotice();
+              if (isAuthenticated) {
+                triggerSavedNotice();
+              }
             }}
             onChangeInspectQubit={setInspectQubit}
             onLoadPreset={handleLoadPreset}
+            isGuestDemo={!isAuthenticated}
+            onRequireAuth={() => requestAuth('/studio')}
             onSaveCircuit={() => {
+              if (!isAuthenticated) {
+                requestAuth('/studio');
+                return;
+              }
               saveCircuitSnapshot({
                 numQubits,
                 inspectQubit,

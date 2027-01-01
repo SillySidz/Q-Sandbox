@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUpRight, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Lock, Sparkles } from 'lucide-react';
 import { STUDIO_PRESETS_META, StudioPresetId } from '../lib/quantumEngine';
 
 export const InspectorPanelSkeleton: React.FC<{ variant?: 'bars' | 'sphere' | 'coin' }> = ({
@@ -69,11 +69,17 @@ export const InspectorPanelSkeleton: React.FC<{ variant?: 'bars' | 'sphere' | 'c
 interface QuickStartGalleryProps {
   onSelectPreset: (presetId: StudioPresetId) => void;
   onStartBlankGate: () => void;
+  isGuestDemo?: boolean;
+  unlockedPresetId?: StudioPresetId;
+  onRequireAuth?: () => void;
 }
 
 export const QuickStartGallery: React.FC<QuickStartGalleryProps> = ({
   onSelectPreset,
   onStartBlankGate,
+  isGuestDemo = false,
+  unlockedPresetId = 'bell',
+  onRequireAuth,
 }) => {
   return (
     <div className="rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/50 dark:bg-dark-surface-container-low/70 p-4 space-y-3">
@@ -81,7 +87,7 @@ export const QuickStartGallery: React.FC<QuickStartGalleryProps> = ({
         <div className="flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-light-tertiary dark:text-pastel-butter shrink-0" />
           <h3 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
-            Quick-Start Templates
+            {isGuestDemo ? 'Free Demo Circuit' : 'Quick-Start Templates'}
           </h3>
         </div>
         <button
@@ -94,31 +100,55 @@ export const QuickStartGallery: React.FC<QuickStartGalleryProps> = ({
       </div>
 
       <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-        Load a working quantum circuit in one click, or pick a gate from the sidebar to build from scratch.
+        {isGuestDemo
+          ? 'Load the free Bell State demo circuit in one click, or sign in to unlock all 5 templates.'
+          : 'Load a working quantum circuit in one click, or pick a gate from the sidebar to build from scratch.'}
       </p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
-        {STUDIO_PRESETS_META.map((preset) => (
-          <button
-            key={preset.id}
-            type="button"
-            onClick={() => onSelectPreset(preset.id)}
-            className="text-left p-3 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container hover:border-light-secondary dark:hover:border-pastel-mint transition-colors cursor-pointer group flex flex-col justify-between gap-1.5"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate">
-                {preset.shortLabel}
-              </span>
-              <span className="inline-flex items-center gap-1 font-mono text-mono-sm text-light-secondary dark:text-pastel-sky shrink-0">
-                <span>{preset.qubits}Q</span>
-                <ArrowUpRight className="w-3 h-3 opacity-60 group-hover:opacity-100 transition-opacity" />
-              </span>
-            </div>
-            <p className="font-body text-[12px] leading-snug text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              {preset.summary}
-            </p>
-          </button>
-        ))}
+        {STUDIO_PRESETS_META.map((preset) => {
+          const isLocked = isGuestDemo && preset.id !== unlockedPresetId;
+          return (
+            <button
+              key={preset.id}
+              type="button"
+              onClick={() => {
+                if (isLocked) {
+                  onRequireAuth?.();
+                } else {
+                  onSelectPreset(preset.id);
+                }
+              }}
+              className={`text-left p-3 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container transition-colors cursor-pointer group flex flex-col justify-between gap-1.5 ${
+                isLocked
+                  ? 'opacity-75 hover:border-pastel-butter'
+                  : 'hover:border-light-secondary dark:hover:border-pastel-mint'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate">
+                  {preset.shortLabel}
+                </span>
+                <span className="inline-flex items-center gap-1 font-mono text-mono-sm text-light-secondary dark:text-pastel-sky shrink-0">
+                  {isLocked ? (
+                    <>
+                      <Lock className="w-3 h-3 text-light-tertiary dark:text-pastel-butter" />
+                      <span className="text-light-tertiary dark:text-pastel-butter">Sign in</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>{isGuestDemo ? 'Free' : `${preset.qubits}Q`}</span>
+                      <ArrowUpRight className="w-3 h-3 opacity-60 group-hover:opacity-100 transition-opacity" />
+                    </>
+                  )}
+                </span>
+              </div>
+              <p className="font-body text-[12px] leading-snug text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                {preset.summary}
+              </p>
+            </button>
+          );
+        })}
       </div>
     </div>
   );
